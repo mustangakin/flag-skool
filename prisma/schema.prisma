@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ------------------------------------------------------------------
+// Enums
+// ------------------------------------------------------------------
+
+enum Role {
+  student
+  creator
+  admin
+}
+
+enum CourseStatus {
+  draft
+  published
+  archived
+}
+
+enum EnrollmentStatus {
+  active
+  expired
+  refunded
+}
+
+enum PaystackStatus {
+  pending
+  success
+  failed
+}
+
+// ------------------------------------------------------------------
+// Models
+// ------------------------------------------------------------------
+
+model Profile {
+  id         String   @id @db.Uuid
+  full_name  String?
+  avatar_url String?
+  role       Role     @default(student)
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @updatedAt @db.Timestamptz
+
+  courses     Course[]
+  enrollments Enrollment[]
+  payments    Payment[]
+  progress    LessonProgress[]
+
+  @@map("profiles")
+}
+
+model Course {
+  id            String       @id @default(uuid()) @db.Uuid
+  creator_id    String       @db.Uuid
+  title         String
+  slug          String       @unique
+  description   String
+  thumbnail_url String?
+  price_ngn     Int
+  status        CourseStatus @default(draft)
+  category      String?
+  created_at    DateTime     @default(now()) @db.Timestamptz
+  updated_at    DateTime     @updatedAt @db.Timestamptz
+
+  creator     Profile      @relation(fields: [creator_id], references: [id])
+  modules     Module[]
+  enrollments Enrollment[]
+  payments    Payment[]
+
+  @@index([status])
+  @@index([creator_id])
+  @@map("courses")
+}
+
+model Module {
+  id         String   @id @default(uuid()) @db.Uuid
+  course_id  String   @db.Uuid
+  title      String
+  sort_order Int
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  course  Course   @relation(fields: [course_id], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([course_id, sort_order])
+  @@map("modules")
+}
+
+model Lesson {
+  id                 String   @id @default(uuid()) @db.Uuid
+  module_id          String   @db.Uuid
+  title              String
+  description        String?
+  video_storage_path String?
+  duration_seconds   Int?
+  sort_order         Int
+  is_preview         Boolean  @default(false)
+  created_at         DateTime @default(now()) @db.Timestamptz
+  updated_at         DateTime @updatedAt @db.Timestamptz
+
+  module    Module           @relation(fields: [module_id], references: [id], onDelete: Cascade)
+  resources Resource[]
+  progress  LessonProgress[]
+
+  @@index([module_id, sort_order])
+  @@map("lessons")
+}
+
+model Resource {
+  id                String   @id @default(uuid()) @db.Uuid
+  lesson_id         String   @db.Uuid
+  title             String
+  file_storage_path String
+  file_type         String
+  created_at        DateTime @default(now()) @db.Timestamptz
+
+  lesson Lesson @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+
+  @@map("resources")
+}
+
+model Enrollment {
+  id          String           @id @default(uuid()) @db.Uuid
+  user_id     String           @db.Uuid
+  course_id   String           @db.Uuid
+  payment_id  String?          @db.Uuid
+  status      EnrollmentStatus @default(active)
+  enrolled_at DateTime         @default(now()) @db.Timestamptz
+  expires_at  DateTime?        @db.Timestamptz
+
+  user    Profile  @relation(fields: [user_id], references: [id])
+  course  Course   @relation(fields: [course_id], references: [id])
+  payment Payment? @relation(fields: [payment_id], references: [id])
+
+  @@unique([user_id, course_id])
+  @@index([user_id, status])
+  @@index([course_id])
+  @@map("enrollments")
+}
+
+model Payment {
+  id                 String         @id @default(uuid()) @db.Uuid
+  user_id            String         @db.Uuid
+  course_id          String         @db.Uuid
+  amount_kobo        Int
+  currency           String         @default("NGN")
+  paystack_reference String         @unique
+  paystack_status    PaystackStatus @default(pending)
+  channel            String?
+  paid_at            DateTime?      @db.Timestamptz
+  created_at         DateTime       @default(now()) @db.Timestamptz
+
+  user        Profile      @relation(fields: [user_id], references: [id])
+  course      Course       @relation(fields: [course_id], references: [id])
+  enrollments Enrollment[]
+
+  @@index([paystack_reference])
+  @@map("payments")
+}
+
+model LessonProgress {
+  id               String   @id @default(uuid()) @db.Uuid
+  user_id          String   @db.Uuid
+  lesson_id        String   @db.Uuid
+  progress_seconds Int      @default(0)
+  completed        Boolean  @default(false)
+  updated_at       DateTime @updatedAt @db.Timestamptz
+
+  user   Profile @relation(fields: [user_id], references: [id])
+  lesson Lesson  @relation(fields: [lesson_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, lesson_id])
+  @@index([user_id, lesson_id])
+  @@map("lesson_progress")
+}

@@ -1,0 +1,198 @@
+'use server'
+
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { prisma } from '@/lib/prisma'
+import { createCourseSchema, updateCourseSchema } from '@/lib/validations/course'
+import { slugify } from '@/lib/utils'
+
+type ActionState = { error?: Record<string, string[]> } | null
+
+async function getAuthenticatedCreator() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Unauthenticated')
+  return user
+}
+
+export async function createCourse(
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const user = await getAuthenticatedCreator()
+
+  const rawPrice = formData.get('price_ngn')
+  const parsed = createCourseSchema.safeParse({
+    title: formData.get('title'),
+    description: formData.get('description'),
+    price_ngn: rawPrice ? Number(rawPrice) : undefined,
+    category: formData.get('category') || undefined,
+    slug: formData.get('slug') || undefined,
+  })
+
+  if (!parsed.success) {
+    return { error: parsed.error.flatten().fieldErrors as Record<string, string[]> }
+  }
+
+  const { title, description, price_ngn, category, slug } = parsed.data
+  const courseSlug = slug || slugify(title)
+
+  // Handle optional thumbnail upload
+  let thumbnailUrl: string | undefined
+  const thumbnailFile = formData.get('thumbnail') as File | null
+  if (thumbnailFile && thumbnailFile.size > 0) {
+    const adminClient = createAdminClient()
+    const ext = thumbnailFile.name.split('.').pop()
+    const path = `${user.id}/${Date.now()}.${ext}`
+    const buffer = Buffer.from(await thumbnailFile.arrayBuffer())
+
+    const { error: uploadError } = await adminClient.storage
+      .from('thumbnails')
+      .upload(path, buffer, { contentType: thumbnailFile.type, upsert: false })
+
+    if (uploadError) {
+      return { error: { thumbnail: [`Upload failed: ${uploadError.message}`] } }
+    }
+
+    const { data: urlData } = adminClient.storage.from('thumbnails').getPublicUrl(path)
+    thumbnailUrl = urlData.publicUrl
+  }
+
+  try {
+    const course = await prisma.course.create({
+      data: {
+        creator_id: user.id,
+        title,
+        slug: courseSlug,
+        description,
+        price_ngn: price_ngn * 100, // NGN → kobo
+        category: category ?? null,
+        thumbnail_url: thumbnailUrl ?? null,
+        status: 'draft',
+      },
+    })
+    redirect(`/admin/courses/${course.id}/lessons`)
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Unknown error'
+    if (msg.includes('Unique constraint') || msg.includes('unique')) {
+      return { error: { slug: ['This slug is already taken. Try a different title.'] } }
+    }
+    return { error: { form: ['Failed to create course. Please try again.'] } }
+  }
+}
+
+export async function updateCourse(
+  id: string,
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const user = await getAuthenticatedCreator()
+
+  const existing = await prisma.course.findUnique({ where: { id } })
+  if (!existing || existing.creator_id !== user.id) {
+    return { error: { form: ['Course not found or access denied.'] } }
+  }
+
+  const rawPrice = formData.get('price_ngn')
+  const parsed = updateCourseSchema.safeParse({
+    id,
+    title: formData.get('title') || undefined,
+    description: formData.get('description') || undefined,
+    price_ngn: rawPrice ? Number(rawPrice) : undefined,
+    category: formData.get('category') || undefined,
+    slug: formData.get('slug') || undefined,
+  })
+
+  if (!parsed.success) {
+    return { error: parsed.error.flatten().fieldErrors as Record<string, string[]> }
+  }
+
+  const { title, description, price_ngn, category, slug } = parsed.data
+
+  let thumbnailUrl: string | undefined
+  const thumbnailFile = formData.get('thumbnail') as File | null
+  if (thumbnailFile && thumbnailFile.size > 0) {
+    const adminClient = createAdminClient()
+    const ext = thumbnailFile.name.split('.').pop()
+    const path = `${user.id}/${id}-${Date.now()}.${ext}`
+    const buffer = Buffer.from(await thumbnailFile.arrayBuffer())
+
+    const { error: uploadError } = await adminClient.storage
+      .from('thumbnails')
+      .upload(path, buffer, { contentType: thumbnailFile.type, upsert: true })
+
+    if (uploadError) {
+      return { error: { thumbnail: [`Upload failed: ${uploadError.message}`] } }
+    }
+
+    const { data: urlData } = adminClient.storage.from('thumbnails').getPublicUrl(path)
+    thumbnailUrl = urlData.publicUrl
+  }
+
+  try {
+    await prisma.course.update({
+      where: { id },
+      data: {
+        ...(title && { title }),
+        ...(description && { description }),
+        ...(price_ngn !== undefined && { price_ngn: price_ngn * 100 }),
+        ...(category !== undefined && { category }),
+        ...(slug && { slug }),
+        ...(thumbnailUrl && { thumbnail_url: thumbnailUrl }),
+      },
+    })
+    revalidatePath(`/admin/courses/${id}`)
+    revalidatePath('/admin/courses')
+    return null
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Unknown error'
+    if (msg.includes('Unique constraint') || msg.includes('unique')) {
+      return { error: { slug: ['This slug is already taken.'] } }
+    }
+    return { error: { form: ['Failed to update course.'] } }
+  }
+}
+
+export async function publishCourse(id: string): Promise<ActionState> {
+  const user = await getAuthenticatedCreator()
+
+  const course = await prisma.course.findUnique({
+    where: { id },
+    include: {
+      modules: {
+        include: { lessons: { where: { video_storage_path: { not: null } } } },
+      },
+    },
+  })
+
+  if (!course || course.creator_id !== user.id) {
+    return { error: { form: ['Course not found or access denied.'] } }
+  }
+
+  const hasVideo = course.modules.some((m) => m.lessons.length > 0)
+  if (!hasVideo) {
+    return {
+      error: {
+        form: ['At least one lesson with a video is required before publishing.'],
+      },
+    }
+  }
+
+  await prisma.course.update({ where: { id }, data: { status: 'published' } })
+  revalidatePath('/admin/courses')
+  revalidatePath(`/courses/${course.slug}`)
+  return null
+}
+
+export async function deleteCourse(id: string): Promise<void> {
+  const user = await getAuthenticatedCreator()
+
+  const course = await prisma.course.findUnique({ where: { id } })
+  if (!course || course.creator_id !== user.id) return
+
+  await prisma.course.delete({ where: { id } })
+  revalidatePath('/admin/courses')
+  redirect('/admin/courses')
+}

@@ -1,7 +1,20 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PROTECTED_PATHS = ['/dashboard', '/learn', '/admin']
+const PROTECTED_PATHS = [
+  '/dashboard',
+  '/learn',
+  '/admin',
+  '/community',
+  '/classroom',
+  '/calendar',
+  '/members',
+  '/map',
+  '/leaderboards',
+  '/settings',
+  '/u',
+  '/chat',
+]
 const ADMIN_PATHS = ['/admin']
 
 export async function middleware(request: NextRequest) {
@@ -49,7 +62,7 @@ export async function middleware(request: NextRequest) {
       .single()
 
     if (profile?.role !== 'admin' && profile?.role !== 'creator') {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+      return NextResponse.redirect(new URL('/community', request.url))
     }
   }
 
@@ -57,5 +70,18 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/learn/:path*', '/admin/:path*'],
+  matcher: [
+    '/dashboard/:path*',
+    '/learn/:path*',
+    '/admin/:path*',
+    '/community/:path*',
+    '/classroom/:path*',
+    '/calendar/:path*',
+    '/members/:path*',
+    '/map/:path*',
+    '/leaderboards/:path*',
+    '/settings/:path*',
+    '/u/:path*',
+    '/chat/:path*',
+  ],
 }

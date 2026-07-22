@@ -21,18 +21,18 @@ export default async function EditCoursePage({ params }: Props) {
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
         <div className="flex items-center gap-4">
-          <Link href="/admin/courses" className="text-sm text-stone-500 hover:text-stone-300 transition-colors">
+          <Link href="/admin/courses" className="text-sm text-fg-subtle hover:text-fg-muted transition-colors">
             ← Courses
           </Link>
-          <span className="text-stone-700">/</span>
+          <span className="text-fg-subtle">/</span>
           <Link
             href={`/admin/courses/${id}/lessons`}
-            className="text-sm text-stone-500 hover:text-stone-300 transition-colors"
+            className="text-sm text-fg-subtle hover:text-fg-muted transition-colors"
           >
             Lessons
           </Link>
         </div>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-white">{course.title}</h1>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-fg">{course.title}</h1>
       </header>
       <CourseForm mode="edit" course={course} />
     </div>

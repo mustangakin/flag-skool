@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-stone-950">
+      <div className="min-h-screen bg-bg">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           {children}
         </div>

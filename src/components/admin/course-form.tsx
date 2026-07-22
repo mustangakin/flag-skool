@@ -64,7 +64,7 @@ export function CourseForm(props: CourseFormProps) {
   return (
     <div className="space-y-6">
       {formError && (
-        <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {formError}
         </div>
       )}
@@ -123,25 +123,37 @@ export function CourseForm(props: CourseFormProps) {
           />
         </div>
 
+        <Input
+          label="Unlock at level"
+          name="unlock_level"
+          type="number"
+          min={1}
+          max={9}
+          step={1}
+          defaultValue={course?.unlock_level ?? 1}
+          hint="Members must reach this level (1–9) to open the course. 1 = open to everyone."
+          error={state?.error?.unlock_level}
+        />
+
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-stone-300">
+          <label className="text-sm font-medium text-fg-muted">
             Thumbnail image
           </label>
           {course?.thumbnail_url && (
             <img
               src={course.thumbnail_url}
               alt="Current thumbnail"
-              className="h-32 w-56 rounded-xl object-cover border border-stone-700"
+              className="h-32 w-56 rounded-xl object-cover border border-border"
             />
           )}
           <input
             name="thumbnail"
             type="file"
             accept="image/*"
-            className="rounded-xl border border-stone-700 bg-stone-800/60 px-4 py-2.5 text-sm text-stone-300 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-400/10 file:px-3 file:py-1 file:text-xs file:font-medium file:text-amber-400 hover:file:bg-amber-400/20"
+            className="rounded-xl border border-border bg-surface-2/60 px-4 py-2.5 text-sm text-fg-muted file:mr-4 file:rounded-lg file:border-0 file:bg-accent/10 file:px-3 file:py-1 file:text-xs file:font-medium file:text-accent hover:file:bg-accent/20"
           />
           {state?.error?.thumbnail && (
-            <p className="text-xs text-red-400">{state.error.thumbnail[0]}</p>
+            <p className="text-xs text-danger">{state.error.thumbnail[0]}</p>
           )}
         </div>
 
@@ -170,7 +182,7 @@ export function CourseForm(props: CourseFormProps) {
                 variant="ghost"
                 isLoading={isDeleting}
                 onClick={handleDelete}
-                className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                className="text-danger hover:text-danger hover:bg-danger/10"
               >
                 Delete
               </Button>

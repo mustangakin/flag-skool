@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
 
   // Use an interactive transaction with an optimistic-lock update so that two
-  // concurrent webhook deliveries cannot both create an enrollment.
+  // concurrent webhook deliveries cannot both grant access twice.
   await prisma.$transaction(async (tx) => {
     const updated = await tx.payment.updateMany({
       where: { id: payment.id, paystack_status: { not: 'success' } },
@@ -63,19 +63,39 @@ export async function POST(request: Request) {
       },
     })
 
-    // count === 0 means a concurrent delivery already committed — skip enrollment.
+    // count === 0 means a concurrent delivery already committed — skip granting access.
     if (updated.count === 0) return
 
-    await tx.enrollment.upsert({
-      where: { user_id_course_id: { user_id: payment.user_id, course_id: payment.course_id } },
-      create: {
-        user_id: payment.user_id,
-        course_id: payment.course_id,
-        payment_id: payment.id,
-        status: 'active',
-      },
-      update: { status: 'active', payment_id: payment.id },
-    })
+    // Branch on what was purchased. Membership (Skool model) unlocks the whole
+    // community; a course payment enrolls in that one course (legacy path).
+    if (payment.kind === 'membership' && payment.community_id) {
+      await tx.membership.upsert({
+        where: {
+          community_id_user_id: {
+            community_id: payment.community_id,
+            user_id: payment.user_id,
+          },
+        },
+        create: {
+          community_id: payment.community_id,
+          user_id: payment.user_id,
+          payment_id: payment.id,
+          status: 'active',
+        },
+        update: { status: 'active', payment_id: payment.id },
+      })
+    } else if (payment.course_id) {
+      await tx.enrollment.upsert({
+        where: { user_id_course_id: { user_id: payment.user_id, course_id: payment.course_id } },
+        create: {
+          user_id: payment.user_id,
+          course_id: payment.course_id,
+          payment_id: payment.id,
+          status: 'active',
+        },
+        update: { status: 'active', payment_id: payment.id },
+      })
+    }
   })
 
   void customer

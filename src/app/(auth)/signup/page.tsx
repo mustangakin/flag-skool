@@ -9,10 +9,10 @@ export default function SignupPage() {
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-fg">
           Start learning today
         </h1>
-        <p className="mt-1.5 text-sm text-stone-400">
+        <p className="mt-1.5 text-sm text-fg-muted">
           Create your Flag School account — it&apos;s free to join
         </p>
       </header>

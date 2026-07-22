@@ -83,7 +83,7 @@ export async function getRevenueAnalytics(): Promise<AnalyticsData> {
       reference: p.paystack_reference,
       amount_kobo: p.amount_kobo,
       paid_at: p.paid_at ? p.paid_at.toString() : null,
-      courseTitle: p.course.title,
+      courseTitle: p.course?.title ?? (p.kind === 'membership' ? 'Community membership' : '—'),
     })),
   }
 }

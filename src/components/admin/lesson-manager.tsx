@@ -176,10 +176,10 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
     <div className="space-y-6">
       {/* Publish bar */}
       {courseStatus !== 'published' && (
-        <div className="flex items-center justify-between rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3">
+        <div className="flex items-center justify-between rounded-xl border border-accent/20 bg-accent/5 px-4 py-3">
           <div>
-            <p className="text-sm font-medium text-amber-300">Ready to publish?</p>
-            {publishError && <p className="text-xs text-red-400 mt-0.5">{publishError}</p>}
+            <p className="text-sm font-medium text-accent-hover">Ready to publish?</p>
+            {publishError && <p className="text-xs text-danger mt-0.5">{publishError}</p>}
           </div>
           <Button variant="primary" size="sm" isLoading={isPublishing} onClick={handlePublish}>
             Publish course
@@ -187,8 +187,8 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
         </div>
       )}
       {courseStatus === 'published' && (
-        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3">
-          <p className="text-sm font-medium text-emerald-400">✓ This course is published and visible to students.</p>
+        <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3">
+          <p className="text-sm font-medium text-success">✓ This course is published and visible to students.</p>
         </div>
       )}
 
@@ -220,31 +220,31 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
 
       {/* Module list */}
       {modules.length === 0 ? (
-        <div className="rounded-2xl border border-stone-800 bg-stone-900 p-10 text-center">
-          <p className="text-stone-500 text-sm">Add your first module above to get started.</p>
+        <div className="rounded-2xl border border-border bg-surface p-10 text-center">
+          <p className="text-fg-subtle text-sm">Add your first module above to get started.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {modules.map((mod, mIdx) => (
             <section
               key={mod.id}
-              className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900"
+              className="overflow-hidden rounded-2xl border border-border bg-surface"
             >
               {/* Module header */}
-              <div className="flex items-center gap-3 border-b border-stone-800 bg-stone-950 px-4 py-3">
+              <div className="flex items-center gap-3 border-b border-border bg-bg px-4 py-3">
                 <div className="flex flex-col gap-0.5">
                   <button
                     type="button"
                     onClick={() => handleMoveModule(mIdx, 'up')}
                     disabled={mIdx === 0 || isPending}
-                    className="text-stone-600 hover:text-stone-300 disabled:opacity-30 text-xs leading-none"
+                    className="text-fg-subtle hover:text-fg-muted disabled:opacity-30 text-xs leading-none"
                     aria-label="Move module up"
                   >▲</button>
                   <button
                     type="button"
                     onClick={() => handleMoveModule(mIdx, 'down')}
                     disabled={mIdx === modules.length - 1 || isPending}
-                    className="text-stone-600 hover:text-stone-300 disabled:opacity-30 text-xs leading-none"
+                    className="text-fg-subtle hover:text-fg-muted disabled:opacity-30 text-xs leading-none"
                     aria-label="Move module down"
                   >▼</button>
                 </div>
@@ -258,33 +258,33 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                       autoFocus
                       value={editValue}
                       onChange={(e) => setEditValue(e.target.value)}
-                      className="flex-1 rounded-lg border border-stone-700 bg-stone-800 px-3 py-1.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                      className="flex-1 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-fg focus:border-accent focus:outline-none"
                     />
                     <Button type="submit" variant="primary" size="sm" isLoading={isPending}>Save</Button>
                     <Button type="button" variant="ghost" size="sm" onClick={() => setEditingModuleId(null)}>Cancel</Button>
                   </form>
                 ) : (
                   <>
-                    <h3 className="flex-1 text-sm font-semibold text-white">
+                    <h3 className="flex-1 text-sm font-semibold text-fg">
                       {mIdx + 1}. {mod.title}
                     </h3>
-                    <span className="text-xs text-stone-500">{mod.lessons.length} lesson{mod.lessons.length !== 1 ? 's' : ''}</span>
+                    <span className="text-xs text-fg-subtle">{mod.lessons.length} lesson{mod.lessons.length !== 1 ? 's' : ''}</span>
                     <button
                       type="button"
                       onClick={() => { setEditingModuleId(mod.id); setEditValue(mod.title) }}
-                      className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                      className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"
                     >Edit</button>
                     <button
                       type="button"
                       onClick={() => handleDeleteModule(mod.id)}
-                      className="text-xs text-red-500 hover:text-red-400 transition-colors"
+                      className="text-xs text-danger hover:text-danger transition-colors"
                     >Delete</button>
                   </>
                 )}
               </div>
 
               {/* Lessons */}
-              <div className="divide-y divide-stone-800">
+              <div className="divide-y divide-border">
                 {mod.lessons.map((lesson, lIdx) => (
                   <div key={lesson.id} className="px-4 py-3">
                     <div className="flex items-start gap-3">
@@ -293,14 +293,14 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                           type="button"
                           onClick={() => handleMoveLesson(mod.id, mod.lessons, lIdx, 'up')}
                           disabled={lIdx === 0 || isPending}
-                          className="text-stone-600 hover:text-stone-400 disabled:opacity-30 text-xs leading-none"
+                          className="text-fg-subtle hover:text-fg-muted disabled:opacity-30 text-xs leading-none"
                           aria-label="Move lesson up"
                         >▲</button>
                         <button
                           type="button"
                           onClick={() => handleMoveLesson(mod.id, mod.lessons, lIdx, 'down')}
                           disabled={lIdx === mod.lessons.length - 1 || isPending}
-                          className="text-stone-600 hover:text-stone-400 disabled:opacity-30 text-xs leading-none"
+                          className="text-fg-subtle hover:text-fg-muted disabled:opacity-30 text-xs leading-none"
                           aria-label="Move lesson down"
                         >▼</button>
                       </div>
@@ -315,37 +315,37 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                               autoFocus
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
-                              className="flex-1 rounded-lg border border-stone-700 bg-stone-800 px-3 py-1.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                              className="flex-1 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-fg focus:border-accent focus:outline-none"
                             />
                             <Button type="submit" variant="primary" size="sm" isLoading={isPending}>Save</Button>
                             <Button type="button" variant="ghost" size="sm" onClick={() => setEditingLessonId(null)}>Cancel</Button>
                           </form>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-white">{lesson.title}</span>
+                            <span className="text-sm text-fg">{lesson.title}</span>
                             {lesson.video_storage_path && (
-                              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-xs text-emerald-400">Video</span>
+                              <span className="rounded-full bg-success/15 px-1.5 py-0.5 text-xs text-success">Video</span>
                             )}
                             {lesson.is_preview && (
-                              <span className="rounded-full bg-amber-400/10 px-1.5 py-0.5 text-xs text-amber-400">Preview</span>
+                              <span className="rounded-full bg-accent/10 px-1.5 py-0.5 text-xs text-accent">Preview</span>
                             )}
                             <div className="ml-auto flex items-center gap-3">
                               <button
                                 type="button"
                                 onClick={() => handleTogglePreview(lesson.id, lesson.is_preview, mod.id)}
-                                className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                                className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"
                               >
                                 {lesson.is_preview ? 'Remove preview' : 'Mark preview'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => { setEditingLessonId(lesson.id); setEditValue(lesson.title) }}
-                                className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                                className="text-xs text-fg-subtle hover:text-fg-muted transition-colors"
                               >Edit</button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteLesson(lesson.id)}
-                                className="text-xs text-red-500 hover:text-red-400 transition-colors"
+                                className="text-xs text-danger hover:text-danger transition-colors"
                               >Delete</button>
                             </div>
                           </div>
@@ -362,7 +362,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                 ))}
 
                 {/* Add lesson */}
-                <div className="flex gap-3 bg-stone-950/40 px-4 py-3">
+                <div className="flex gap-3 bg-bg/40 px-4 py-3">
                   <input
                     value={newLessonTitles[mod.id] ?? ''}
                     onChange={(e) =>
@@ -372,7 +372,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                       e.key === 'Enter' && (e.preventDefault(), handleAddLesson(mod.id))
                     }
                     placeholder="New lesson title…"
-                    className="flex-1 rounded-lg border border-stone-700 bg-stone-800/60 px-3 py-2 text-sm text-stone-100 placeholder:text-stone-600 focus:border-amber-400 focus:outline-none"
+                    className="flex-1 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
                   />
                   <Button
                     type="button"
@@ -384,7 +384,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                     + Add lesson
                   </Button>
                   {lessonErrors[mod.id] && (
-                    <p className="text-xs text-red-400 self-center">{lessonErrors[mod.id]}</p>
+                    <p className="text-xs text-danger self-center">{lessonErrors[mod.id]}</p>
                   )}
                 </div>
               </div>

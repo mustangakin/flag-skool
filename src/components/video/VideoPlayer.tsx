@@ -77,7 +77,7 @@ export function VideoPlayer({ src, lessonId, initialProgress, duration }: VideoP
   }, [flushSave, scheduleSave])
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900">
+    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
       <video
         ref={videoRef}
         src={src}
@@ -86,7 +86,7 @@ export function VideoPlayer({ src, lessonId, initialProgress, duration }: VideoP
         playsInline
       />
       {duration !== null && (
-        <p className="px-4 py-2 text-xs text-stone-500">
+        <p className="px-4 py-2 text-xs text-fg-subtle">
           Duration: {formatDuration(duration)}
         </p>
       )}

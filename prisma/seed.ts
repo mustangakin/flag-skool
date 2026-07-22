@@ -40,6 +40,16 @@ const prisma = new PrismaClient({
 const DEMO_VIDEO_PATH = 'demo/sample-lesson.mp4'
 const DEMO_VIDEO_URL = 'https://www.w3schools.com/html/mov_bbb.mp4'
 
+// The single Phase-1 community. Multi-community is Phase 2.
+const COMMUNITY = {
+  slug: 'flag-skool',
+  name: 'Flag Skool',
+  description:
+    'Learn to build and grow with African creators. Courses, community, and live sessions in one place.',
+  price_kobo: 0, // free to join for launch
+  is_private: false,
+}
+
 const COURSES = [
   {
     title: 'Photography for Beginners',
@@ -149,10 +159,66 @@ async function seed() {
   console.log('Step 2: Upserting creator profile...')
   await prisma.profile.upsert({
     where: { id: creatorId },
-    update: { role: 'creator', full_name: 'Mustang Flag' },
-    create: { id: creatorId, role: 'creator', full_name: 'Mustang Flag' },
+    update: {
+      role: 'creator',
+      full_name: 'Mustang Flag',
+      handle: 'mustang-flag',
+      bio: 'Founder of Flag Skool. Building with African creators.',
+    },
+    create: {
+      id: creatorId,
+      role: 'creator',
+      full_name: 'Mustang Flag',
+      handle: 'mustang-flag',
+      bio: 'Founder of Flag Skool. Building with African creators.',
+    },
   })
   console.log('  ✓ Profile ready')
+
+  // Step 2b — Singleton community, owned by the creator
+  console.log('Step 2b: Upserting community...')
+  const community = await prisma.community.upsert({
+    where: { slug: COMMUNITY.slug },
+    update: {
+      name: COMMUNITY.name,
+      description: COMMUNITY.description,
+      price_kobo: COMMUNITY.price_kobo,
+      is_private: COMMUNITY.is_private,
+    },
+    create: {
+      slug: COMMUNITY.slug,
+      name: COMMUNITY.name,
+      description: COMMUNITY.description,
+      price_kobo: COMMUNITY.price_kobo,
+      is_private: COMMUNITY.is_private,
+      owner_id: creatorId,
+    },
+  })
+  // The owner is always an active member.
+  await prisma.membership.upsert({
+    where: { community_id_user_id: { community_id: community.id, user_id: creatorId } },
+    update: { status: 'active' },
+    create: { community_id: community.id, user_id: creatorId, status: 'active' },
+  })
+  console.log(`  ✓ Community ready: ${community.name}`)
+
+  // Default feed categories (Announcements is admin-only, like Skool).
+  const CATEGORIES = [
+    { name: 'Announcements', slug: 'announcements', emoji: '📌', admin_only_posting: true },
+    { name: 'General', slug: 'general', emoji: '💬', admin_only_posting: false },
+    { name: 'Wins', slug: 'wins', emoji: '🎉', admin_only_posting: false },
+    { name: 'Questions', slug: 'questions', emoji: '❓', admin_only_posting: false },
+    { name: 'Resources', slug: 'resources', emoji: '📚', admin_only_posting: false },
+  ]
+  for (let ci = 0; ci < CATEGORIES.length; ci++) {
+    const c = CATEGORIES[ci]
+    await prisma.postCategory.upsert({
+      where: { community_id_slug: { community_id: community.id, slug: c.slug } },
+      update: { name: c.name, emoji: c.emoji, sort_order: ci, admin_only_posting: c.admin_only_posting },
+      create: { community_id: community.id, ...c, sort_order: ci },
+    })
+  }
+  console.log(`  ✓ ${CATEGORIES.length} feed categories ready`)
 
   // Step 3 — Upload demo video (skip if already present)
   console.log('Step 3: Checking demo video in Supabase Storage...')
@@ -220,7 +286,7 @@ async function seed() {
 
     for (let mi = 0; mi < courseData.modules.length; mi++) {
       const moduleData = courseData.modules[mi]
-      const module = await prisma.module.create({
+      const courseModule = await prisma.module.create({
         data: {
           course_id: course.id,
           title: moduleData.title,
@@ -232,7 +298,7 @@ async function seed() {
         const lessonData = moduleData.lessons[li]
         await prisma.lesson.create({
           data: {
-            module_id: module.id,
+            module_id: courseModule.id,
             title: lessonData.title,
             video_storage_path: DEMO_VIDEO_PATH,
             duration_seconds: 9, // the w3schools sample is ~9 seconds
@@ -245,6 +311,23 @@ async function seed() {
       console.log(`    Module "${moduleData.title}" — ${moduleData.lessons.length} lessons`)
     }
   }
+
+  // Step 5 — Backfill: everyone with an active enrollment becomes a community member.
+  // (Membership supersedes per-course Enrollment as the access gate.)
+  console.log('Step 5: Backfilling memberships from active enrollments...')
+  const enrolledUserIds = await prisma.enrollment.findMany({
+    where: { status: 'active' },
+    select: { user_id: true },
+    distinct: ['user_id'],
+  })
+  for (const { user_id } of enrolledUserIds) {
+    await prisma.membership.upsert({
+      where: { community_id_user_id: { community_id: community.id, user_id } },
+      update: {},
+      create: { community_id: community.id, user_id, status: 'active' },
+    })
+  }
+  console.log(`  ✓ ${enrolledUserIds.length} enrolled user(s) granted membership`)
 
   console.log('\n✅ Seed complete!')
   console.log('\nDemo creator login:')

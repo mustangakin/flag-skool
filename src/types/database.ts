@@ -15,11 +15,14 @@ export interface Profile {
 export interface Course {
   id: string
   creator_id: string
+  community_id: string | null
   title: string
   slug: string
   description: string
   thumbnail_url: string | null
   price_ngn: number
+  unlock_level: number
+  sort_order: number
   status: CourseStatus
   category: string | null
   created_at: string | Date

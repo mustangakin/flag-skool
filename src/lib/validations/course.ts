@@ -31,6 +31,13 @@ export const createCourseSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/, { message: 'Slug may only contain lowercase letters, numbers, and hyphens' })
     .optional(),
+  unlock_level: z
+    .number({ error: 'Enter a valid level' })
+    .int()
+    .min(1, { message: 'Level must be at least 1' })
+    .max(9, { message: 'Level must be 9 or lower' })
+    .optional(),
+  sort_order: z.number().int().min(0).optional(),
 })
 
 export const updateCourseSchema = createCourseSchema.partial().extend({

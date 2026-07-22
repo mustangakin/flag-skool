@@ -24,7 +24,7 @@ export function PaystackButton({ courseId, isEnrolled, firstLessonId, courseSlug
     return (
       <Link
         href={href}
-        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-amber-400 px-6 text-sm font-semibold text-stone-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
+        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-accent px-6 text-sm font-semibold text-fg-subtle transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-border"
       >
         Start learning →
       </Link>
@@ -56,7 +56,7 @@ export function PaystackButton({ courseId, isEnrolled, firstLessonId, courseSlug
       </Button>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}

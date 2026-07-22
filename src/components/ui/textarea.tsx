@@ -11,7 +11,7 @@ export function Textarea({ label, error, hint, id, className = '', ...props }: T
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-stone-300">
+      <label htmlFor={inputId} className="text-sm font-medium text-fg-muted">
         {label}
       </label>
       <textarea
@@ -19,23 +19,23 @@ export function Textarea({ label, error, hint, id, className = '', ...props }: T
         aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
         aria-invalid={error ? true : undefined}
         className={`
-          min-h-28 w-full rounded-xl border border-stone-700 bg-stone-800/60 px-4 py-3
-          text-sm text-stone-100 placeholder:text-stone-500 resize-y
+          min-h-28 w-full rounded-xl border border-border bg-surface-2 px-4 py-3
+          text-sm text-fg placeholder:text-fg-subtle resize-y
           transition-colors duration-150
-          focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400
+          focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent
           disabled:opacity-50
-          ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
+          ${error ? 'border-danger focus:border-danger focus:ring-danger' : ''}
           ${className}
         `.trim()}
         {...props}
       />
       {error && (
-        <p id={`${inputId}-error`} className="text-xs text-red-400" role="alert">
+        <p id={`${inputId}-error`} className="text-xs text-danger" role="alert">
           {error[0]}
         </p>
       )}
       {!error && hint && (
-        <p id={`${inputId}-hint`} className="text-xs text-stone-500">
+        <p id={`${inputId}-hint`} className="text-xs text-fg-subtle">
           {hint}
         </p>
       )}

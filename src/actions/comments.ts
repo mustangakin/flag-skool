@@ -1,0 +1,158 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { prisma } from '@/lib/prisma'
+import { requireMember } from '@/lib/guards'
+import { computeLevel } from '@/lib/gamification'
+import { createCommentSchema } from '@/lib/validations/post'
+import type { CommentView } from '@/types/feed'
+
+type CommentResult = { success: true; commentId: string } | { success: false; error: string }
+
+/**
+ * Add a comment (or one-level reply). One transaction: inserts the comment,
+ * bumps the post's comment_count and last_activity_at (so it rises in the feed),
+ * and notifies the post author (unless they commented on their own post).
+ */
+export async function createComment(input: {
+  postId: string
+  parentId?: string | null
+  body: string
+}): Promise<CommentResult> {
+  const parsed = createCommentSchema.safeParse(input)
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid comment.' }
+  }
+
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+  const { userId, community } = ctx.value
+
+  const post = await prisma.post.findUnique({
+    where: { id: parsed.data.postId },
+    select: { id: true, author_id: true, community_id: true },
+  })
+  if (!post || post.community_id !== community.id) {
+    return { success: false, error: 'Post not found.' }
+  }
+
+  // If replying, the parent must belong to the same post.
+  if (parsed.data.parentId) {
+    const parent = await prisma.comment.findUnique({
+      where: { id: parsed.data.parentId },
+      select: { post_id: true },
+    })
+    if (!parent || parent.post_id !== post.id) {
+      return { success: false, error: 'Parent comment not found.' }
+    }
+  }
+
+  const comment = await prisma.$transaction(async (tx) => {
+    const created = await tx.comment.create({
+      data: {
+        post_id: post.id,
+        author_id: userId,
+        parent_id: parsed.data.parentId ?? null,
+        body: parsed.data.body,
+      },
+      select: { id: true },
+    })
+    await tx.post.update({
+      where: { id: post.id },
+      data: { comment_count: { increment: 1 }, last_activity_at: new Date() },
+    })
+    if (post.author_id !== userId) {
+      await tx.notification.create({
+        data: {
+          user_id: post.author_id,
+          actor_id: userId,
+          kind: parsed.data.parentId ? 'reply' : 'comment',
+          post_id: post.id,
+          comment_id: created.id,
+        },
+      })
+    }
+    return created
+  })
+
+  revalidatePath('/community')
+  revalidatePath(`/community/post/${post.id}`)
+  return { success: true, commentId: comment.id }
+}
+
+export async function deleteComment(commentId: string): Promise<{ success: boolean; error?: string }> {
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { author_id: true, post_id: true, like_count: true, post: { select: { community_id: true } } },
+  })
+  if (!comment || comment.post.community_id !== ctx.value.community.id) {
+    return { success: false, error: 'Comment not found.' }
+  }
+  if (comment.author_id !== ctx.value.userId && !ctx.value.isAdmin) {
+    return { success: false, error: 'You can only delete your own comments.' }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    if (comment.like_count > 0) {
+      const author = await tx.profile.update({
+        where: { id: comment.author_id },
+        data: { points: { decrement: comment.like_count } },
+        select: { points: true },
+      })
+      await tx.profile.update({
+        where: { id: comment.author_id },
+        data: { level: computeLevel(Math.max(0, author.points)) },
+      })
+    }
+    await tx.comment.delete({ where: { id: commentId } })
+    await tx.post.update({
+      where: { id: comment.post_id },
+      data: { comment_count: { decrement: 1 } },
+    })
+  })
+
+  revalidatePath('/community')
+  revalidatePath(`/community/post/${comment.post_id}`)
+  return { success: true }
+}
+
+/** Read all comments for a post as view models, oldest first. */
+export async function getComments(postId: string): Promise<CommentView[]> {
+  const ctx = await requireMember()
+  if (!ctx.ok) return []
+  const viewerId = ctx.value.userId
+
+  const comments = await prisma.comment.findMany({
+    where: { post_id: postId },
+    orderBy: { created_at: 'asc' },
+    select: {
+      id: true,
+      body: true,
+      created_at: true,
+      like_count: true,
+      parent_id: true,
+      author: { select: { id: true, full_name: true, handle: true, avatar_url: true, points: true, role: true } },
+      likes: { where: { user_id: viewerId }, select: { id: true } },
+    },
+  })
+
+  return comments.map((c) => ({
+    id: c.id,
+    body: c.body,
+    createdAt: c.created_at.toISOString(),
+    likeCount: c.like_count,
+    likedByMe: c.likes.length > 0,
+    parentId: c.parent_id,
+    author: {
+      id: c.author.id,
+      name: c.author.full_name ?? 'Member',
+      handle: c.author.handle,
+      avatarUrl: c.author.avatar_url,
+      level: computeLevel(c.author.points),
+      isAdmin: c.author.role === 'admin' || c.author.role === 'creator',
+    },
+  }))
+}

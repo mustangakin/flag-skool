@@ -1,0 +1,12 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Uaffiliates — Settings' }
+
+export default function UaffiliatesSettingsPage() {
+  return (
+    <div>
+      <h1 className="mb-2 text-xl font-bold text-fg">Uaffiliates</h1>
+      <p className="text-sm text-fg-muted">This is coming in a future update.</p>
+    </div>
+  )
+}

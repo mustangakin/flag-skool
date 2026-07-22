@@ -1,8 +1,116 @@
 @import "tailwindcss";
 
-@theme inline {
+/*
+ * Design tokens — Skool-style UX, polished (ALX-grade) surface treatment.
+ *
+ * Semantic Tailwind color tokens resolve through CSS variables so the whole
+ * palette flips by a single [data-theme] attribute on <html> with no `dark:`
+ * variants. Utilities: bg-bg, bg-surface, text-fg-muted, border-border,
+ * text-link, bg-accent, shadow-card, etc.
+ */
+@theme {
+  --color-bg: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-surface-2: var(--app-surface-2);
+  --color-surface-3: var(--app-surface-3);
+  --color-border: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
+  --color-fg: var(--app-fg);
+  --color-fg-muted: var(--app-fg-muted);
+  --color-fg-subtle: var(--app-fg-subtle);
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-fg: var(--app-accent-fg);
+  --color-link: var(--app-link);
+  --color-link-hover: var(--app-link-hover);
+  --color-pin: var(--app-pin);
+  --color-online: var(--app-online);
+  --color-success: var(--app-success);
+  --color-danger: var(--app-danger);
+
+  --radius-card: 0.875rem;
+  --radius-pill: 999px;
+
+  --shadow-card: var(--app-shadow-card);
+  --shadow-pop: var(--app-shadow-pop);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* Light — clean, warm, premium (cards float on an off-white ground) */
+:root,
+[data-theme="light"] {
+  --app-bg: #f4f4f2;
+  --app-surface: #ffffff;
+  --app-surface-2: #f1f1ef;
+  --app-surface-3: #e9e9e6;
+  --app-border: #e7e7e3;
+  --app-border-strong: #d6d6d1;
+  --app-fg: #17181a;
+  --app-fg-muted: #56585c;
+  --app-fg-subtle: #8b8e94;
+  --app-accent: #f5c518;
+  --app-accent-hover: #eab90a;
+  --app-accent-fg: #1a1a1a;
+  --app-link: #2563eb;
+  --app-link-hover: #1d4ed8;
+  --app-pin: #e0b341;
+  --app-online: #22c55e;
+  --app-success: #16a34a;
+  --app-danger: #dc2626;
+  --app-shadow-card: 0 1px 2px rgba(17, 18, 20, 0.04), 0 1px 3px rgba(17, 18, 20, 0.06);
+  --app-shadow-pop: 0 4px 12px rgba(17, 18, 20, 0.1), 0 2px 4px rgba(17, 18, 20, 0.06);
+}
+
+/* Dark — Skool charcoal, elevated surfaces (depth via surface steps, not shadow) */
+[data-theme="dark"] {
+  --app-bg: #141414;
+  --app-surface: #1f1f1f;
+  --app-surface-2: #292929;
+  --app-surface-3: #333333;
+  --app-border: #2f2f2f;
+  --app-border-strong: #3d3d3d;
+  --app-fg: #f3f3f3;
+  --app-fg-muted: #adadad;
+  --app-fg-subtle: #7a7a7a;
+  --app-accent: #f5c518;
+  --app-accent-hover: #ffd54a;
+  --app-accent-fg: #1a1a1a;
+  --app-link: #6aa9ee;
+  --app-link-hover: #8bbef2;
+  --app-pin: #d9a92e;
+  --app-online: #2ecc71;
+  --app-success: #2ecc71;
+  --app-danger: #f87171;
+  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* System preference before any explicit choice is stored */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --app-bg: #141414;
+    --app-surface: #1f1f1f;
+    --app-surface-2: #292929;
+    --app-surface-3: #333333;
+    --app-border: #2f2f2f;
+    --app-border-strong: #3d3d3d;
+    --app-fg: #f3f3f3;
+    --app-fg-muted: #adadad;
+    --app-fg-subtle: #7a7a7a;
+    --app-accent: #f5c518;
+    --app-accent-hover: #ffd54a;
+    --app-accent-fg: #1a1a1a;
+    --app-link: #6aa9ee;
+    --app-link-hover: #8bbef2;
+    --app-pin: #d9a92e;
+    --app-online: #2ecc71;
+    --app-success: #2ecc71;
+    --app-danger: #f87171;
+    --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --app-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
 }
 
 /* Base reset */
@@ -15,33 +123,35 @@
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background-color: oklch(9% 0.005 250);
-  color: oklch(93% 0.005 250);
+  background-color: var(--app-bg);
+  color: var(--app-fg);
   font-family: var(--font-sans, system-ui, sans-serif);
   min-height: 100vh;
+  letter-spacing: -0.01em;
 }
 
 /* Focus ring — keyboard only */
 :focus-visible {
-  outline: 2px solid oklch(72% 0.18 60);
+  outline: 2px solid var(--app-accent);
   outline-offset: 2px;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: oklch(35% 0.01 250);
+  background: var(--app-border-strong);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(45% 0.01 250);
+  background: var(--app-fg-subtle);
 }

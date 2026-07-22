@@ -13,35 +13,35 @@ export default function LandingPage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden bg-stone-950 px-6 pb-32 pt-24 text-center lg:pb-40 lg:pt-32"
+        className="relative overflow-hidden bg-bg px-6 pb-32 pt-24 text-center lg:pb-40 lg:pt-32"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center_top,_oklch(35%_0.12_60/0.15),_transparent_60%)]" />
 
         <div className="relative mx-auto max-w-3xl">
-          <p className="mb-4 inline-block rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-400">
+          <p className="mb-4 inline-block rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent">
             Now open
           </p>
           <h1
             id="hero-heading"
-            className="text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl"
+            className="text-5xl font-bold leading-tight tracking-tight text-fg sm:text-6xl lg:text-7xl"
           >
             Learn from creators<br />
-            <span className="text-amber-400">who move.</span>
+            <span className="text-accent">who move.</span>
           </h1>
-          <p className="mt-6 text-lg leading-relaxed text-stone-400 sm:text-xl">
-            Courses built by African practitioners. No fluff — just what works.
-            Pay with your Nigerian card, bank transfer, or USSD.
+          <p className="mt-6 text-lg leading-relaxed text-fg-muted sm:text-xl">
+            A community for African builders — courses, discussion, and live
+            sessions in one place. Pay with your Nigerian card, bank transfer, or USSD.
           </p>
           <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
-              href="/courses"
-              className="inline-flex h-12 items-center justify-center rounded-xl bg-amber-400 px-8 text-sm font-semibold text-stone-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
+              href="/about"
+              className="inline-flex h-12 items-center justify-center rounded-xl bg-accent px-8 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
-              Browse courses
+              Explore Flag Skool
             </Link>
             <Link
               href="/signup"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-stone-700 px-8 text-sm font-medium text-stone-300 transition-colors hover:border-stone-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-600 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-border px-8 text-sm font-medium text-fg-muted transition-colors hover:border-border hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-border"
             >
               Create free account
             </Link>
@@ -52,21 +52,21 @@ export default function LandingPage() {
       {/* Value props */}
       <section
         aria-labelledby="features-heading"
-        className="bg-stone-900 px-6 py-24"
+        className="bg-surface px-6 py-24"
       >
         <div className="mx-auto max-w-5xl">
           <h2
             id="features-heading"
-            className="mb-16 text-center text-3xl font-bold tracking-tight text-white"
+            className="mb-16 text-center text-3xl font-bold tracking-tight text-fg"
           >
             Built for how you actually learn
           </h2>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <article key={f.title} className="rounded-2xl border border-stone-800 bg-stone-950 p-6">
+              <article key={f.title} className="rounded-2xl border border-border bg-bg p-6">
                 <span className="text-2xl">{f.icon}</span>
-                <h3 className="mt-4 text-base font-semibold text-white">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-400">{f.description}</p>
+                <h3 className="mt-4 text-base font-semibold text-fg">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{f.description}</p>
               </article>
             ))}
           </div>

@@ -2,7 +2,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -14,17 +14,19 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-amber-400 text-stone-950 font-semibold hover:bg-amber-300 focus-visible:ring-amber-400',
+    'bg-accent text-accent-fg shadow-card hover:bg-accent-hover focus-visible:ring-accent',
   secondary:
-    'bg-stone-800 text-stone-100 font-medium hover:bg-stone-700 focus-visible:ring-stone-600',
+    'bg-surface text-fg border border-border-strong hover:bg-surface-2 focus-visible:ring-border-strong',
   ghost:
-    'bg-transparent text-stone-300 hover:text-white hover:bg-stone-800/60 focus-visible:ring-stone-600',
+    'bg-transparent text-fg-muted hover:text-fg hover:bg-surface-2 focus-visible:ring-border',
+  danger:
+    'bg-danger/10 text-danger hover:bg-danger/15 focus-visible:ring-danger',
 }
 
 const sizeClasses: Record<Size, string> = {
   sm: 'h-9 px-4 text-sm rounded-lg',
-  md: 'h-11 px-6 text-sm rounded-xl',
-  lg: 'h-13 px-8 text-base rounded-xl',
+  md: 'h-10 px-5 text-sm rounded-lg',
+  lg: 'h-12 px-7 text-[0.95rem] rounded-xl',
 }
 
 export function Button({
@@ -40,8 +42,10 @@ export function Button({
     <button
       disabled={disabled || isLoading}
       className={`
-        inline-flex items-center justify-center gap-2 transition-all duration-150
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
+        inline-flex items-center justify-center gap-2 font-semibold
+        transition-[background-color,transform,box-shadow,color] duration-150
+        active:scale-[0.98]
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg
         disabled:pointer-events-none disabled:opacity-50
         ${variantClasses[variant]} ${sizeClasses[size]} ${className}
       `.trim()}

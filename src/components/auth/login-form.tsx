@@ -14,7 +14,7 @@ export function LoginForm() {
       {state?.error?.form && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           {state.error.form[0]}
         </div>
@@ -42,7 +42,7 @@ export function LoginForm() {
         />
         <Link
           href="/forgot-password"
-          className="self-end text-xs text-stone-400 hover:text-amber-400 transition-colors"
+          className="self-end text-xs text-fg-muted hover:text-accent transition-colors"
         >
           Forgot password?
         </Link>
@@ -52,9 +52,9 @@ export function LoginForm() {
         Sign in
       </Button>
 
-      <p className="text-center text-sm text-stone-500">
+      <p className="text-center text-sm text-fg-subtle">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-amber-400 hover:text-amber-300 font-medium transition-colors">
+        <Link href="/signup" className="text-accent hover:text-accent-hover font-medium transition-colors">
           Create one
         </Link>
       </p>

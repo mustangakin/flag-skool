@@ -34,6 +34,24 @@ enum PaystackStatus {
   failed
 }
 
+enum MembershipStatus {
+  active
+  canceled
+  expired
+}
+
+enum ThemePref {
+  light
+  dark
+  system
+}
+
+enum PostAttachmentKind {
+  image
+  video
+  link
+}
+
 // ------------------------------------------------------------------
 // Models
 // ------------------------------------------------------------------
@@ -43,37 +61,282 @@ model Profile {
   full_name  String?
   avatar_url String?
   role       Role     @default(student)
+
+  // Skool-style community profile fields
+  handle         String?   @unique
+  bio            String?
+  location       String?
+  timezone       String    @default("Africa/Lagos")
+  theme          ThemePref @default(system)
+  website_url    String?
+  twitter_url    String?
+  instagram_url  String?
+  youtube_url    String?
+  linkedin_url   String?
+  points         Int       @default(0) // denormalized: 1 per like received
+  level          Int       @default(1) // denormalized from points, see lib/gamification
+  last_seen_at   DateTime? @db.Timestamptz // online = within 5 min
+  online_visible Boolean   @default(true)
+
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @updatedAt @db.Timestamptz
 
-  courses     Course[]
-  enrollments Enrollment[]
-  payments    Payment[]
-  progress    LessonProgress[]
+  courses          Course[]
+  enrollments      Enrollment[]
+  payments         Payment[]
+  progress         LessonProgress[]
+  owned_communities Community[]  @relation("CommunityOwner")
+  memberships      Membership[]
+  posts            Post[]
+  comments         Comment[]
+  likes            Like[]
+  notifications    Notification[] @relation("NotificationRecipient")
+  sent_notifications Notification[] @relation("NotificationActor")
+  events_created   Event[]
+  following        Follow[]       @relation("Following")
+  followers        Follow[]       @relation("Followers")
+  chat_threads_a   ChatThread[]   @relation("ChatA")
+  chat_threads_b   ChatThread[]   @relation("ChatB")
+  chat_messages    ChatMessage[]  @relation("ChatSender")
 
   @@map("profiles")
+}
+
+model Community {
+  id               String   @id @default(uuid()) @db.Uuid
+  slug             String   @unique
+  name             String
+  description      String?
+  about_json       Json? // rich About-page content
+  cover_image_path String?
+  gallery_media    Json? // About-page media carousel: [{ kind, path, thumb }]
+  price_kobo       Int      @default(0) // 0 = free to join
+  currency         String   @default("NGN")
+  is_private       Boolean  @default(true)
+  owner_id         String   @db.Uuid
+  links            Json? // [{ label, url }]
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @updatedAt @db.Timestamptz
+
+  owner           Profile        @relation("CommunityOwner", fields: [owner_id], references: [id])
+  memberships     Membership[]
+  post_categories PostCategory[]
+  posts           Post[]
+  payments        Payment[]
+  courses         Course[]
+  events          Event[]
+
+  @@map("communities")
+}
+
+model Membership {
+  id           String           @id @default(uuid()) @db.Uuid
+  community_id String           @db.Uuid
+  user_id      String           @db.Uuid
+  status       MembershipStatus @default(active)
+  payment_id   String?          @db.Uuid
+  joined_at    DateTime         @default(now()) @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  user      Profile   @relation(fields: [user_id], references: [id])
+
+  @@unique([community_id, user_id])
+  @@index([community_id, status])
+  @@map("memberships")
+}
+
+model PostCategory {
+  id                 String   @id @default(uuid()) @db.Uuid
+  community_id       String   @db.Uuid
+  name               String
+  slug               String
+  emoji              String?
+  sort_order         Int      @default(0)
+  admin_only_posting Boolean  @default(false)
+  created_at         DateTime @default(now()) @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  posts     Post[]
+
+  @@unique([community_id, slug])
+  @@index([community_id, sort_order])
+  @@map("post_categories")
+}
+
+model Post {
+  id               String              @id @default(uuid()) @db.Uuid
+  community_id     String              @db.Uuid
+  author_id        String              @db.Uuid
+  category_id      String?             @db.Uuid
+  title            String?
+  body             String
+  attachment_path  String?
+  attachment_kind  PostAttachmentKind?
+  is_pinned        Boolean             @default(false)
+  pinned_at        DateTime?           @db.Timestamptz
+  like_count       Int                 @default(0)
+  comment_count    Int                 @default(0)
+  last_activity_at DateTime            @default(now()) @db.Timestamptz
+  created_at       DateTime            @default(now()) @db.Timestamptz
+  updated_at       DateTime            @updatedAt @db.Timestamptz
+
+  community Community     @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  author    Profile       @relation(fields: [author_id], references: [id])
+  category  PostCategory? @relation(fields: [category_id], references: [id], onDelete: SetNull)
+  comments  Comment[]
+  likes     Like[]
+
+  @@index([community_id, is_pinned, last_activity_at])
+  @@index([category_id])
+  @@index([author_id])
+  @@map("posts")
+}
+
+model Comment {
+  id         String   @id @default(uuid()) @db.Uuid
+  post_id    String   @db.Uuid
+  author_id  String   @db.Uuid
+  parent_id  String?  @db.Uuid
+  body       String
+  like_count Int      @default(0)
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  post    Post      @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  author  Profile   @relation(fields: [author_id], references: [id])
+  parent  Comment?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+  likes   Like[]
+
+  @@index([post_id, created_at])
+  @@map("comments")
+}
+
+model Like {
+  id         String   @id @default(uuid()) @db.Uuid
+  user_id    String   @db.Uuid
+  post_id    String?  @db.Uuid
+  comment_id String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  user    Profile  @relation(fields: [user_id], references: [id])
+  post    Post?    @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [comment_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, post_id])
+  @@unique([user_id, comment_id])
+  @@index([post_id])
+  @@index([comment_id])
+  @@index([created_at])
+  @@map("likes")
+}
+
+model Notification {
+  id         String    @id @default(uuid()) @db.Uuid
+  user_id    String    @db.Uuid // recipient
+  actor_id   String    @db.Uuid // who triggered it
+  kind       String // 'like' | 'comment' | 'reply'
+  post_id    String?   @db.Uuid
+  comment_id String?   @db.Uuid
+  read_at    DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  user  Profile @relation("NotificationRecipient", fields: [user_id], references: [id])
+  actor Profile @relation("NotificationActor", fields: [actor_id], references: [id])
+
+  @@index([user_id, read_at, created_at])
+  @@map("notifications")
+}
+
+model Event {
+  id               String    @id @default(uuid()) @db.Uuid
+  community_id     String    @db.Uuid
+  creator_id       String    @db.Uuid
+  title            String
+  description      String?
+  location         String? // link or place
+  starts_at        DateTime  @db.Timestamptz
+  ends_at          DateTime? @db.Timestamptz
+  cover_image_path String?
+  created_at       DateTime  @default(now()) @db.Timestamptz
+  updated_at       DateTime  @updatedAt @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  creator   Profile   @relation(fields: [creator_id], references: [id])
+
+  @@index([community_id, starts_at])
+  @@map("events")
+}
+
+model Follow {
+  id          String   @id @default(uuid()) @db.Uuid
+  follower_id String   @db.Uuid
+  followee_id String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  follower Profile @relation("Following", fields: [follower_id], references: [id])
+  followee Profile @relation("Followers", fields: [followee_id], references: [id])
+
+  @@unique([follower_id, followee_id])
+  @@index([followee_id])
+  @@map("follows")
+}
+
+model ChatThread {
+  id              String   @id @default(uuid()) @db.Uuid
+  a_id            String   @db.Uuid // canonical ordering: a_id < b_id
+  b_id            String   @db.Uuid
+  last_message_at DateTime @default(now()) @db.Timestamptz
+  created_at      DateTime @default(now()) @db.Timestamptz
+
+  a        Profile       @relation("ChatA", fields: [a_id], references: [id])
+  b        Profile       @relation("ChatB", fields: [b_id], references: [id])
+  messages ChatMessage[]
+
+  @@unique([a_id, b_id])
+  @@index([last_message_at])
+  @@map("chat_threads")
+}
+
+model ChatMessage {
+  id         String    @id @default(uuid()) @db.Uuid
+  thread_id  String    @db.Uuid
+  sender_id  String    @db.Uuid
+  body       String
+  read_at    DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  thread ChatThread @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+  sender Profile    @relation("ChatSender", fields: [sender_id], references: [id])
+
+  @@index([thread_id, created_at])
+  @@map("chat_messages")
 }
 
 model Course {
   id            String       @id @default(uuid()) @db.Uuid
   creator_id    String       @db.Uuid
+  community_id  String?      @db.Uuid
   title         String
   slug          String       @unique
   description   String
   thumbnail_url String?
   price_ngn     Int
+  unlock_level  Int          @default(1) // level-gating: member must be >= this level
+  sort_order    Int          @default(0)
   status        CourseStatus @default(draft)
   category      String?
   created_at    DateTime     @default(now()) @db.Timestamptz
   updated_at    DateTime     @updatedAt @db.Timestamptz
 
   creator     Profile      @relation(fields: [creator_id], references: [id])
+  community   Community?   @relation(fields: [community_id], references: [id])
   modules     Module[]
   enrollments Enrollment[]
   payments    Payment[]
 
   @@index([status])
   @@index([creator_id])
+  @@index([community_id, sort_order])
   @@map("courses")
 }
 
@@ -96,6 +359,7 @@ model Lesson {
   module_id          String   @db.Uuid
   title              String
   description        String?
+  content_html       String? // rich text/HTML content shown alongside the video
   video_storage_path String?
   duration_seconds   Int?
   sort_order         Int
@@ -146,7 +410,9 @@ model Enrollment {
 model Payment {
   id                 String         @id @default(uuid()) @db.Uuid
   user_id            String         @db.Uuid
-  course_id          String         @db.Uuid
+  course_id          String?        @db.Uuid
+  community_id       String?        @db.Uuid
+  kind               String         @default("course") // 'course' | 'membership'
   amount_kobo        Int
   currency           String         @default("NGN")
   paystack_reference String         @unique
@@ -156,7 +422,8 @@ model Payment {
   created_at         DateTime       @default(now()) @db.Timestamptz
 
   user        Profile      @relation(fields: [user_id], references: [id])
-  course      Course       @relation(fields: [course_id], references: [id])
+  course      Course?      @relation(fields: [course_id], references: [id])
+  community   Community?   @relation(fields: [community_id], references: [id])
   enrollments Enrollment[]
 
   @@index([paystack_reference])

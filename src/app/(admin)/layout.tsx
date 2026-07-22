@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <div className="flex h-screen bg-stone-950">
+    <div className="flex h-screen bg-bg">
       <AdminSidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto px-8 py-8">

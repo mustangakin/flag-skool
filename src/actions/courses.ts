@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { createCourseSchema, updateCourseSchema } from '@/lib/validations/course'
 import { slugify } from '@/lib/utils'
+import { getCommunity } from '@/lib/community'
 
 type ActionState = { error?: Record<string, string[]> } | null
 
@@ -24,20 +25,23 @@ export async function createCourse(
   const user = await getAuthenticatedCreator()
 
   const rawPrice = formData.get('price_ngn')
+  const rawUnlock = formData.get('unlock_level')
   const parsed = createCourseSchema.safeParse({
     title: formData.get('title'),
     description: formData.get('description'),
     price_ngn: rawPrice ? Number(rawPrice) : undefined,
     category: formData.get('category') || undefined,
     slug: formData.get('slug') || undefined,
+    unlock_level: rawUnlock ? Number(rawUnlock) : undefined,
   })
 
   if (!parsed.success) {
     return { error: parsed.error.flatten().fieldErrors as Record<string, string[]> }
   }
 
-  const { title, description, price_ngn, category, slug } = parsed.data
+  const { title, description, price_ngn, category, slug, unlock_level } = parsed.data
   const courseSlug = slug || slugify(title)
+  const community = await getCommunity()
 
   // Handle optional thumbnail upload
   let thumbnailUrl: string | undefined
@@ -64,11 +68,13 @@ export async function createCourse(
     const course = await prisma.course.create({
       data: {
         creator_id: user.id,
+        community_id: community?.id ?? null,
         title,
         slug: courseSlug,
         description,
         price_ngn: price_ngn * 100, // NGN → kobo
         category: category ?? null,
+        unlock_level: unlock_level ?? 1,
         thumbnail_url: thumbnailUrl ?? null,
         status: 'draft',
       },
@@ -96,6 +102,7 @@ export async function updateCourse(
   }
 
   const rawPrice = formData.get('price_ngn')
+  const rawUnlock = formData.get('unlock_level')
   const parsed = updateCourseSchema.safeParse({
     id,
     title: formData.get('title') || undefined,
@@ -103,13 +110,14 @@ export async function updateCourse(
     price_ngn: rawPrice ? Number(rawPrice) : undefined,
     category: formData.get('category') || undefined,
     slug: formData.get('slug') || undefined,
+    unlock_level: rawUnlock ? Number(rawUnlock) : undefined,
   })
 
   if (!parsed.success) {
     return { error: parsed.error.flatten().fieldErrors as Record<string, string[]> }
   }
 
-  const { title, description, price_ngn, category, slug } = parsed.data
+  const { title, description, price_ngn, category, slug, unlock_level } = parsed.data
 
   let thumbnailUrl: string | undefined
   const thumbnailFile = formData.get('thumbnail') as File | null
@@ -140,6 +148,7 @@ export async function updateCourse(
         ...(price_ngn !== undefined && { price_ngn: price_ngn * 100 }),
         ...(category !== undefined && { category }),
         ...(slug && { slug }),
+        ...(unlock_level !== undefined && { unlock_level }),
         ...(thumbnailUrl && { thumbnail_url: thumbnailUrl }),
       },
     })

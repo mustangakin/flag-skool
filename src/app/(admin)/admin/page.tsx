@@ -28,8 +28,8 @@ export default async function AdminOverviewPage() {
     <div className="space-y-8">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Overview</h1>
-          <p className="mt-1 text-sm text-stone-400">Your Flag School creator dashboard</p>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">Overview</h1>
+          <p className="mt-1 text-sm text-fg-muted">Your Flag School creator dashboard</p>
         </div>
         <Link href="/admin/courses/new">
           <Button variant="primary" size="sm">+ New course</Button>
@@ -43,47 +43,47 @@ export default async function AdminOverviewPage() {
           { label: 'Total enrollments', value: totalEnrollments },
           { label: 'Published', value: recentCourses.filter((c) => c.status === 'published').length },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
-            <p className="text-sm text-stone-400">{stat.label}</p>
-            <p className="mt-1 text-3xl font-bold text-white">{stat.value}</p>
+          <div key={stat.label} className="rounded-2xl border border-border bg-surface p-6">
+            <p className="text-sm text-fg-muted">{stat.label}</p>
+            <p className="mt-1 text-3xl font-bold text-fg">{stat.value}</p>
           </div>
         ))}
       </div>
 
       {/* Recent courses */}
       <section>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-stone-500">
+        <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-fg-subtle">
           Recent courses
         </h2>
         {recentCourses.length === 0 ? (
-          <div className="rounded-2xl border border-stone-800 bg-stone-900 p-10 text-center">
-            <p className="text-stone-500">No courses yet.</p>
-            <Link href="/admin/courses/new" className="mt-3 inline-block text-sm font-medium text-amber-400 hover:text-amber-300 transition-colors">
+          <div className="rounded-2xl border border-border bg-surface p-10 text-center">
+            <p className="text-fg-subtle">No courses yet.</p>
+            <Link href="/admin/courses/new" className="mt-3 inline-block text-sm font-medium text-accent hover:text-accent-hover transition-colors">
               Create your first course →
             </Link>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-stone-800">
+          <div className="overflow-hidden rounded-2xl border border-border">
             <table className="w-full text-sm">
-              <thead className="border-b border-stone-800 bg-stone-900">
+              <thead className="border-b border-border bg-surface">
                 <tr>
                   {['Course', 'Price', 'Status', ''].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500">
+                    <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-fg-subtle">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800 bg-stone-950">
+              <tbody className="divide-y divide-border bg-bg">
                 {recentCourses.map((course) => (
-                  <tr key={course.id} className="hover:bg-stone-900/50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-white">{course.title}</td>
-                    <td className="px-4 py-3 text-stone-400">{formatNaira(course.price_ngn)}</td>
+                  <tr key={course.id} className="hover:bg-surface/50 transition-colors">
+                    <td className="px-4 py-3 font-medium text-fg">{course.title}</td>
+                    <td className="px-4 py-3 text-fg-muted">{formatNaira(course.price_ngn)}</td>
                     <td className="px-4 py-3">
                       <Badge variant={course.status} />
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/admin/courses/${course.id}`} className="text-amber-400 hover:text-amber-300 transition-colors">
+                      <Link href={`/admin/courses/${course.id}`} className="text-accent hover:text-accent-hover transition-colors">
                         Edit →
                       </Link>
                     </td>

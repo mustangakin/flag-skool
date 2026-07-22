@@ -14,7 +14,7 @@ export function SignupForm() {
       {state?.error?.form && (
         <div
           role="alert"
-          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           {state.error.form[0]}
         </div>
@@ -55,9 +55,9 @@ export function SignupForm() {
         Create account
       </Button>
 
-      <p className="text-center text-sm text-stone-500">
+      <p className="text-center text-sm text-fg-subtle">
         Already have an account?{' '}
-        <Link href="/login" className="text-amber-400 hover:text-amber-300 font-medium transition-colors">
+        <Link href="/login" className="text-accent hover:text-accent-hover font-medium transition-colors">
           Sign in
         </Link>
       </p>

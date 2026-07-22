@@ -24,8 +24,8 @@ export default async function AdminCoursesPage() {
     <div className="space-y-6">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Courses</h1>
-          <p className="mt-1 text-sm text-stone-400">{courses.length} course{courses.length !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">Courses</h1>
+          <p className="mt-1 text-sm text-fg-muted">{courses.length} course{courses.length !== 1 ? 's' : ''}</p>
         </div>
         <Link href="/admin/courses/new">
           <Button variant="primary" size="sm">+ New course</Button>
@@ -33,46 +33,46 @@ export default async function AdminCoursesPage() {
       </header>
 
       {courses.length === 0 ? (
-        <div className="rounded-2xl border border-stone-800 bg-stone-900 p-16 text-center">
-          <p className="text-stone-400">You haven&apos;t created any courses yet.</p>
-          <Link href="/admin/courses/new" className="mt-4 inline-block text-sm font-medium text-amber-400 hover:text-amber-300 transition-colors">
+        <div className="rounded-2xl border border-border bg-surface p-16 text-center">
+          <p className="text-fg-muted">You haven&apos;t created any courses yet.</p>
+          <Link href="/admin/courses/new" className="mt-4 inline-block text-sm font-medium text-accent hover:text-accent-hover transition-colors">
             Create your first course →
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-stone-800">
+        <div className="overflow-hidden rounded-2xl border border-border">
           <table className="w-full text-sm">
-            <thead className="border-b border-stone-800 bg-stone-900">
+            <thead className="border-b border-border bg-surface">
               <tr>
                 {['Course', 'Price', 'Modules', 'Enrollments', 'Status', ''].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500">
+                  <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-fg-subtle">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-800 bg-stone-950">
+            <tbody className="divide-y divide-border bg-bg">
               {courses.map((course) => (
-                <tr key={course.id} className="hover:bg-stone-900/50 transition-colors">
+                <tr key={course.id} className="hover:bg-surface/50 transition-colors">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-white">{course.title}</p>
-                    <p className="text-xs text-stone-500">{course.slug}</p>
+                    <p className="font-medium text-fg">{course.title}</p>
+                    <p className="text-xs text-fg-subtle">{course.slug}</p>
                   </td>
-                  <td className="px-4 py-3 text-stone-300">{formatNaira(course.price_ngn)}</td>
-                  <td className="px-4 py-3 text-stone-400">{course._count.modules}</td>
-                  <td className="px-4 py-3 text-stone-400">{course._count.enrollments}</td>
+                  <td className="px-4 py-3 text-fg-muted">{formatNaira(course.price_ngn)}</td>
+                  <td className="px-4 py-3 text-fg-muted">{course._count.modules}</td>
+                  <td className="px-4 py-3 text-fg-muted">{course._count.enrollments}</td>
                   <td className="px-4 py-3"><Badge variant={course.status} /></td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-3">
                       <Link
                         href={`/admin/courses/${course.id}/lessons`}
-                        className="text-xs text-stone-400 hover:text-white transition-colors"
+                        className="text-xs text-fg-muted hover:text-fg transition-colors"
                       >
                         Lessons
                       </Link>
                       <Link
                         href={`/admin/courses/${course.id}`}
-                        className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
+                        className="text-xs text-accent hover:text-accent-hover transition-colors"
                       >
                         Edit →
                       </Link>

@@ -3,10 +3,10 @@ import type { CourseStatus } from '@/types/database'
 type BadgeVariant = CourseStatus | 'default'
 
 const variantClasses: Record<BadgeVariant, string> = {
-  draft: 'bg-stone-700/60 text-stone-300 border-stone-600',
-  published: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-  archived: 'bg-red-500/10 text-red-400 border-red-500/20',
-  default: 'bg-stone-700/60 text-stone-300 border-stone-600',
+  draft: 'bg-surface-2 text-fg-muted border-border',
+  published: 'bg-success/15 text-success border-success/30',
+  archived: 'bg-danger/10 text-danger border-danger/20',
+  default: 'bg-surface-2 text-fg-muted border-border',
 }
 
 const labels: Record<BadgeVariant, string> = {

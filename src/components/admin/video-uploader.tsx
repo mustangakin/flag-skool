@@ -80,7 +80,7 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
   return (
     <div className="space-y-2">
       {hasVideo && state === 'idle' && (
-        <p className="text-xs text-emerald-400">✓ Video uploaded — replace below</p>
+        <p className="text-xs text-success">✓ Video uploaded — replace below</p>
       )}
 
       <div className="flex items-center gap-3">
@@ -88,7 +88,7 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
           ref={fileRef}
           type="file"
           accept="video/*"
-          className="rounded-lg border border-stone-700 bg-stone-800/60 px-3 py-1.5 text-xs text-stone-300 file:mr-3 file:rounded-md file:border-0 file:bg-amber-400/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-amber-400"
+          className="rounded-lg border border-border bg-surface-2/60 px-3 py-1.5 text-xs text-fg-muted file:mr-3 file:rounded-md file:border-0 file:bg-accent/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-accent"
           onChange={() => setState('idle')}
         />
         <Button
@@ -108,9 +108,9 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
       </div>
 
       {state === 'uploading' && (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-700">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
           <div
-            className="h-full rounded-full bg-amber-400 transition-all duration-150"
+            className="h-full rounded-full bg-accent transition-all duration-150"
             style={{ width: `${progress}%` }}
             role="progressbar"
             aria-valuenow={progress}
@@ -121,7 +121,7 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
       )}
 
       {errorMsg && (
-        <p className="text-xs text-red-400" role="alert">{errorMsg}</p>
+        <p className="text-xs text-danger" role="alert">{errorMsg}</p>
       )}
     </div>
   )

@@ -130,6 +130,14 @@ model Community {
   discovery_category String?
   affiliate_pct      Int     @default(0)
 
+  // Platform plan (Skool-style): basic|pro. Gates custom URL, affiliates, and
+  // the transaction-fee % used by split payments. New communities start a trial.
+  plan                String    @default("pro") // basic|pro
+  plan_interval       String    @default("monthly") // monthly|yearly
+  trial_ends_at       DateTime? @db.Timestamptz
+  subscription_ref    String? // Paystack subscription code
+  subscription_status String? // trialing|active|past_due|canceled
+
   created_at       DateTime @default(now()) @db.Timestamptz
   updated_at       DateTime @updatedAt @db.Timestamptz
 

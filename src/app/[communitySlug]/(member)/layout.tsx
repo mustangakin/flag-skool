@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCurrentCommunity, getCommunityAdminRole, isActiveMember } from '@/lib/community'
+import { getCurrentCommunity, getCommunityAdminRole, getUserCommunities, isActiveMember } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
+import { CommunityRail } from '@/components/community/community-rail'
 import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
@@ -40,6 +41,10 @@ export default async function CommunityLayout({
 
   const adminRole = await getCommunityAdminRole(community, user.id)
   const isAdmin = adminRole !== null
+
+  // Communities for the switcher dropdown (member of) and the left rail (owned).
+  const { memberOf, owned } = await getUserCommunities(user.id)
+  const hasRail = owned.length > 0
 
   // This admin's saved notification toggles, if any (owners may lack a row).
   const adminRow = isAdmin
@@ -82,8 +87,9 @@ export default async function CommunityLayout({
   }
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className={`min-h-screen bg-bg ${hasRail ? 'lg:pl-16' : ''}`}>
       <PresencePing />
+      {hasRail && <CommunityRail owned={owned} activeSlug={community.slug} />}
       <CommunityTopNav
         user={{
           name: profile?.full_name ?? 'Member',
@@ -92,7 +98,8 @@ export default async function CommunityLayout({
           level: computeLevel(profile?.points ?? 0),
           isAdmin,
         }}
-        community={{ name: community.name, slug: community.slug }}
+        community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
+        memberCommunities={memberOf}
       />
       <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>

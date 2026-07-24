@@ -6,6 +6,8 @@ import { Avatar } from '@/components/ui/avatar'
 import { Dropdown } from '@/components/ui/dropdown'
 import { NotificationsBell } from '@/components/community/notifications-bell'
 import { SearchBar } from '@/components/community/search-bar'
+import { CommunitySwitcher } from '@/components/community/community-switcher'
+import type { SwitcherCommunity } from '@/lib/community'
 
 export type TopNavUser = {
   name: string
@@ -18,11 +20,13 @@ export type TopNavUser = {
 export type TopNavCommunity = {
   name: string
   slug: string
+  iconPath: string | null
 }
 
 type CommunityTopNavProps = {
   user: TopNavUser
   community: TopNavCommunity
+  memberCommunities: SwitcherCommunity[]
 }
 
 function IconChat() {
@@ -33,37 +37,12 @@ function IconChat() {
   )
 }
 
-export function CommunityTopNav({ user, community }: CommunityTopNavProps) {
+export function CommunityTopNav({ user, community, memberCommunities }: CommunityTopNavProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         {/* Community identity + switcher */}
-        <Dropdown
-          align="left"
-          label="Switch community"
-          trigger={
-            <span className="flex shrink-0 items-center gap-2 rounded-lg py-1 pr-1.5 hover:bg-surface-2">
-              <span className="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-fg">
-                {community.name.slice(0, 2).toUpperCase()}
-              </span>
-              <span className="hidden max-w-[14rem] truncate text-[0.95rem] font-semibold text-fg sm:inline">
-                {community.name}
-              </span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 shrink-0 text-fg-subtle">
-                <path d="m8 9 4-4 4 4M16 15l-4 4-4-4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          }
-        >
-          <div className="px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">Your community</p>
-            <p className="mt-1 text-sm font-semibold text-fg">{community.name}</p>
-          </div>
-          <div className="border-t border-border px-4 py-3">
-            <p className="text-sm text-fg-subtle">Discover more communities</p>
-            <p className="mt-0.5 text-xs text-fg-subtle">Coming soon</p>
-          </div>
-        </Dropdown>
+        <CommunitySwitcher current={community} communities={memberCommunities} />
 
         {/* Wide centered search */}
         <div className="hidden flex-1 justify-center md:flex">

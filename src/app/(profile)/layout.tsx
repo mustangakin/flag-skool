@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCommunity, isActiveMember } from '@/lib/community'
+import { getCommunity, getUserCommunities, isActiveMember } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { PresencePing } from '@/components/community/presence-ping'
@@ -26,6 +26,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
   if (!isActiveMember(membership)) redirect('/discover')
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'creator'
+  const { memberOf } = await getUserCommunities(user.id)
 
   return (
     <div className="min-h-screen bg-bg">
@@ -38,7 +39,8 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
           level: computeLevel(profile?.points ?? 0),
           isAdmin,
         }}
-        community={{ name: community.name, slug: community.slug }}
+        community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
+        memberCommunities={memberOf}
       />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
     </div>

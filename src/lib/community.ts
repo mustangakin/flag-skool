@@ -89,6 +89,48 @@ export async function getCommunityAdminRole(
   return admin?.role ?? null
 }
 
+export type SwitcherCommunity = {
+  id: string
+  slug: string
+  name: string
+  iconPath: string | null
+}
+
+/**
+ * The communities relevant to the switcher: those the user is an active member
+ * of (dropdown list) and those they own/created (left rail). One query each.
+ */
+export async function getUserCommunities(
+  userId: string,
+): Promise<{ memberOf: SwitcherCommunity[]; owned: SwitcherCommunity[] }> {
+  const [memberships, owned] = await Promise.all([
+    prisma.membership.findMany({
+      where: { user_id: userId, status: 'active' },
+      orderBy: { community: { name: 'asc' } },
+      select: {
+        community: { select: { id: true, slug: true, name: true, icon_path: true } },
+      },
+    }),
+    prisma.community.findMany({
+      where: { owner_id: userId },
+      orderBy: { created_at: 'asc' },
+      select: { id: true, slug: true, name: true, icon_path: true },
+    }),
+  ])
+
+  const toSwitcher = (c: { id: string; slug: string; name: string; icon_path: string | null }) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    iconPath: c.icon_path,
+  })
+
+  return {
+    memberOf: memberships.map((m) => toSwitcher(m.community)),
+    owned: owned.map(toSwitcher),
+  }
+}
+
 /** The user's membership in the CURRENT community (resolved from the request), or null. */
 export async function getMembership(userId: string): Promise<Membership | null> {
   const community = await getCurrentCommunity()

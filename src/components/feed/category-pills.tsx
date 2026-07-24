@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { Pill } from '@/components/ui/pill'
 
 export type CategoryPill = { name: string; slug: string; emoji: string | null }
@@ -13,14 +14,16 @@ type CategoryPillsProps = {
 export function CategoryPills({ categories }: CategoryPillsProps) {
   const router = useRouter()
   const params = useSearchParams()
+  const slug = useCommunitySlug()
   const active = params.get('category')
 
-  function select(slug: string | null) {
+  function select(categorySlug: string | null) {
     const next = new URLSearchParams(params.toString())
-    if (slug) next.set('category', slug)
+    if (categorySlug) next.set('category', categorySlug)
     else next.delete('category')
     const qs = next.toString()
-    router.push(qs ? `/community?${qs}` : '/community')
+    const base = `/${slug}/community`
+    router.push(qs ? `${base}?${qs}` : base)
   }
 
   return (

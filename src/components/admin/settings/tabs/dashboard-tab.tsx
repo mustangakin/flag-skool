@@ -44,7 +44,7 @@ export function DashboardTab({ community }: { community: CommunitySettings }) {
     }
   }, [])
 
-  const shareUrl = origin ? `${origin}/about` : '/about'
+  const shareUrl = origin ? `${origin}/${community.slug}` : `/${community.slug}`
 
   async function copy() {
     try {

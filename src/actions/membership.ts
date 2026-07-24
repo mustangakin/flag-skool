@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCommunity } from '@/lib/community'
+import { getCurrentCommunity } from '@/lib/community'
 
 type JoinResult = { success: true } | { success: false; error: string }
 
@@ -22,7 +22,7 @@ export async function joinFree(): Promise<JoinResult> {
     return { success: false, error: 'You must be signed in to join.' }
   }
 
-  const community = await getCommunity()
+  const community = await getCurrentCommunity()
   if (!community) {
     return { success: false, error: 'Community not found.' }
   }
@@ -47,6 +47,6 @@ export async function joinFree(): Promise<JoinResult> {
     return { success: false, error: 'Could not join right now. Please try again.' }
   }
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }

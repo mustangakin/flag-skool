@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { getFeed } from '@/actions/posts'
 import { PostCard } from '@/components/feed/post-card'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { Button } from '@/components/ui/button'
 import type { FeedCursor, PostView } from '@/types/feed'
 
@@ -17,6 +18,7 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug }: 
   const [posts, setPosts] = useState<PostView[]>(initialPosts)
   const [cursor, setCursor] = useState<FeedCursor | null>(initialCursor)
   const [isPending, startTransition] = useTransition()
+  const slug = useCommunitySlug()
 
   function loadMore() {
     startTransition(async () => {
@@ -40,10 +42,10 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug }: 
   return (
     <div className="space-y-4">
       {pinned.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} slug={slug} />
       ))}
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} slug={slug} />
       ))}
 
       {cursor && (

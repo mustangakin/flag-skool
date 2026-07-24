@@ -14,10 +14,10 @@ import { TimeAgo } from '@/components/ui/time-ago'
 
 export const metadata: Metadata = { title: 'Post — Flag Skool' }
 
-type PageProps = { params: Promise<{ postId: string }> }
+type PageProps = { params: Promise<{ communitySlug: string; postId: string }> }
 
 export default async function PostDetailPage({ params }: PageProps) {
-  const { postId } = await params
+  const { communitySlug, postId } = await params
 
   const [post, viewer] = await Promise.all([getPost(postId), getViewerProfile()])
   if (!post || !viewer) notFound()
@@ -27,7 +27,7 @@ export default async function PostDetailPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/community" className="mb-4 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg">
+      <Link href={`/${communitySlug}/community`} className="mb-4 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg">
         ← Back to community
       </Link>
 

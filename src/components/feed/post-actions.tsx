@@ -4,6 +4,7 @@ import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dropdown, DropdownItem } from '@/components/ui/dropdown'
 import { deletePost, togglePin } from '@/actions/posts'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 
 type PostActionsProps = {
   postId: string
@@ -15,6 +16,7 @@ type PostActionsProps = {
 export function PostActions({ postId, isPinned, canPin, canDelete }: PostActionsProps) {
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
+  const slug = useCommunitySlug()
 
   if (!canPin && !canDelete) return null
 
@@ -28,7 +30,7 @@ export function PostActions({ postId, isPinned, canPin, canDelete }: PostActions
   function remove() {
     startTransition(async () => {
       const result = await deletePost(postId)
-      if (result.success) router.push('/community')
+      if (result.success) router.push(`/${slug}/community`)
     })
   }
 

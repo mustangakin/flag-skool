@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { initializeTransaction } from '@/lib/paystack'
 import { checkEnrollment } from '@/actions/enrollments'
-import { getCommunity, getMembership, isActiveMember } from '@/lib/community'
+import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/community'
 
 type PaymentActionResult = { url: string } | { error: string }
 
@@ -27,7 +27,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
     if (!user) return { error: 'You must be signed in to join.' }
     if (!user.email) return { error: 'Your account has no email address.' }
 
-    const community = await getCommunity()
+    const community = await getCurrentCommunity()
     if (!community) return { error: 'Community not found.' }
     if (!community.doors_open) return { error: 'This community is not accepting new members right now.' }
     if (community.price_kobo <= 0) return { error: 'This community is free to join.' }
@@ -51,7 +51,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
       email: user.email,
       amount: community.price_kobo,
       reference: payment.paystack_reference,
-      callback_url: `${appUrl()}/about?payment=success`,
+      callback_url: `${appUrl()}/${community.slug}?payment=success`,
       metadata: { kind: 'membership', community_id: community.id, user_id: user.id, payment_id: payment.id },
     })
 

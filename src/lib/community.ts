@@ -1,10 +1,14 @@
 import 'server-only'
 
 import { cache } from 'react'
+import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { computeLevel } from '@/lib/gamification'
 import type { Community, Membership } from '@prisma/client'
+
+/** Request header the middleware sets to the resolved community slug (if any). */
+export const COMMUNITY_SLUG_HEADER = 'x-community-slug'
 
 export type ViewerProfile = {
   id: string
@@ -43,23 +47,32 @@ export async function getViewerProfile(): Promise<ViewerProfile | null> {
   }
 }
 
-/** Phase 1 is single-community. This is the slug of that community. */
+/** The original single-tenant community. Still the fallback when no slug is in context. */
 export const PRIMARY_COMMUNITY_SLUG = 'flag-skool'
 
-/**
- * The singleton community for Phase 1. Returns null if not seeded.
- * Wrapped in React cache so repeated calls within one request hit the DB once.
- */
-export const getCommunity = cache(async (): Promise<Community | null> => {
-  return prisma.community.findUnique({ where: { slug: PRIMARY_COMMUNITY_SLUG } })
+/** Look up a community by its URL slug. Cached per request. */
+export const getCommunityBySlug = cache(async (slug: string): Promise<Community | null> => {
+  return prisma.community.findUnique({ where: { slug } })
 })
 
 /**
- * Multi-tenant resolution seam. Today Phase 1 has one community, so this returns
- * it. When multi-tenancy lands, this resolves the community from the route
- * (slug/subdomain) instead — callers should use THIS, never assume a singleton.
+ * The primary community (fallback for routes with no community in context, e.g.
+ * account settings). Cached per request.
+ */
+export const getCommunity = cache(async (): Promise<Community | null> => {
+  return getCommunityBySlug(PRIMARY_COMMUNITY_SLUG)
+})
+
+/**
+ * Multi-tenant resolution seam. Resolves the "current" community from the
+ * request: the middleware parses the first URL segment and, when it's a real
+ * community slug, sets `x-community-slug`. Server Components AND Server Actions
+ * both run in that request context, so this returns the right tenant for both.
+ * Falls back to the primary community when no slug is in context.
  */
 export async function getCurrentCommunity(): Promise<Community | null> {
+  const slug = (await headers()).get(COMMUNITY_SLUG_HEADER)
+  if (slug) return getCommunityBySlug(slug)
   return getCommunity()
 }
 
@@ -76,9 +89,9 @@ export async function getCommunityAdminRole(
   return admin?.role ?? null
 }
 
-/** The active membership for a user in the primary community, or null. */
+/** The user's membership in the CURRENT community (resolved from the request), or null. */
 export async function getMembership(userId: string): Promise<Membership | null> {
-  const community = await getCommunity()
+  const community = await getCurrentCommunity()
   if (!community) return null
   return prisma.membership.findUnique({
     where: { community_id_user_id: { community_id: community.id, user_id: userId } },

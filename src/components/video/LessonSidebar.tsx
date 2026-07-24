@@ -5,6 +5,7 @@ import type { ModuleWithLessons } from '@/types/database'
 type LessonSidebarProps = {
   modules: ModuleWithLessons[]
   currentLessonId: string
+  communitySlug: string
   courseSlug: string
   courseTitle: string
   completedLessonIds: string[]
@@ -15,6 +16,7 @@ type LessonSidebarProps = {
 export function LessonSidebar({
   modules,
   currentLessonId,
+  communitySlug,
   courseSlug,
   courseTitle,
   completedLessonIds,
@@ -52,7 +54,7 @@ export function LessonSidebar({
               const isActive = lesson.id === currentLessonId
               const isCompleted = completedSet.has(lesson.id)
               return (
-                <Link key={lesson.id} href={`/classroom/${courseSlug}/${lesson.id}`}>
+                <Link key={lesson.id} href={`/${communitySlug}/classroom/${courseSlug}/${lesson.id}`}>
                   <div
                     className={`flex items-start gap-3 px-4 py-3 text-sm transition-colors ${
                       isActive

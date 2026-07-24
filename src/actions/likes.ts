@@ -123,6 +123,6 @@ export async function toggleLike(target: Target): Promise<ToggleLikeResult> {
     return updated.like_count
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true, liked: !existing, likeCount }
 }

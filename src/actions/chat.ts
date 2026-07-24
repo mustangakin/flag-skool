@@ -153,6 +153,6 @@ export async function sendMessage(threadId: string, body: string): Promise<SendR
     prisma.chatThread.update({ where: { id: threadId }, data: { last_message_at: new Date() } }),
   ])
 
-  revalidatePath('/chat')
+  revalidatePath('/[communitySlug]/chat', 'page')
   return { success: true }
 }

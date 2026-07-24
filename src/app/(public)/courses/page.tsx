@@ -5,5 +5,5 @@ import { redirect } from 'next/navigation'
  * now live in the community Classroom. Old links land on the join page.
  */
 export default function CoursesPage() {
-  redirect('/about')
+  redirect('/flag-skool')
 }

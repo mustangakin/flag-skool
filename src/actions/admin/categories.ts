@@ -103,7 +103,7 @@ export async function createCategory(input: CategoryInput): Promise<Result<Admin
     },
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return {
     success: true,
     value: {
@@ -146,7 +146,7 @@ export async function updateCategory(
     },
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }
 
@@ -163,7 +163,7 @@ export async function deleteCategory(id: string): Promise<Result> {
   // Posts keep existing; their category_id is set null (schema onDelete: SetNull).
   await prisma.postCategory.delete({ where: { id } })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }
 
@@ -188,6 +188,6 @@ export async function reorderCategories(orderedIds: string[]): Promise<Result> {
     ),
   )
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }

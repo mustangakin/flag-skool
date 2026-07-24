@@ -61,8 +61,7 @@ export async function createEvent(input: {
     select: { id: true },
   })
 
-  revalidatePath('/calendar')
-  revalidatePath('/admin/events')
+  revalidatePath('/[communitySlug]/calendar', 'page')
   return { success: true, eventId: event.id }
 }
 
@@ -95,8 +94,7 @@ export async function updateEvent(
     },
   })
 
-  revalidatePath('/calendar')
-  revalidatePath('/admin/events')
+  revalidatePath('/[communitySlug]/calendar', 'page')
   return { success: true, eventId }
 }
 
@@ -110,8 +108,7 @@ export async function deleteEvent(eventId: string): Promise<{ success: boolean; 
   }
 
   await prisma.event.delete({ where: { id: eventId } })
-  revalidatePath('/calendar')
-  revalidatePath('/admin/events')
+  revalidatePath('/[communitySlug]/calendar', 'page')
   return { success: true }
 }
 

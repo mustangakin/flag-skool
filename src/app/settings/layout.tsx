@@ -23,7 +23,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
       where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
     }),
   ])
-  if (!isActiveMember(membership)) redirect('/about')
+  if (!isActiveMember(membership)) redirect('/discover')
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'creator'
 

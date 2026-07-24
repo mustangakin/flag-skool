@@ -14,8 +14,9 @@ function CommentIcon() {
 }
 
 /** A single feed post card. Body truncates; clicking opens the detail page. */
-export function PostCard({ post }: { post: PostView }) {
+export function PostCard({ post, slug }: { post: PostView; slug: string }) {
   const hasMedia = post.attachmentPath && post.attachmentKind === 'image'
+  const postHref = `/${slug}/community/post/${post.id}`
 
   return (
     <article
@@ -51,7 +52,7 @@ export function PostCard({ post }: { post: PostView }) {
           )}
         </header>
 
-        <Link href={`/community/post/${post.id}`} className="mt-3 block">
+        <Link href={postHref} className="mt-3 block">
           <div className="flex gap-4">
             <div className="min-w-0 flex-1">
               {post.title && <h3 className="text-[1.05rem] font-bold leading-snug text-fg">{post.title}</h3>}
@@ -70,7 +71,7 @@ export function PostCard({ post }: { post: PostView }) {
         <footer className="mt-4 flex items-center gap-5">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />
           <Link
-            href={`/community/post/${post.id}`}
+            href={postHref}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
           >
             <CommentIcon />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
 
@@ -8,8 +9,9 @@ import { Modal } from '@/components/ui/modal'
 export function InviteButton() {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const slug = useCommunitySlug()
 
-  const link = typeof window !== 'undefined' ? `${window.location.origin}/about` : '/about'
+  const link = typeof window !== 'undefined' ? `${window.location.origin}/${slug}` : `/${slug}`
 
   async function copy() {
     try {

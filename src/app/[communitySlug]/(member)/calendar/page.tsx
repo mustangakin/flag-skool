@@ -13,9 +13,13 @@ import {
 
 export const metadata: Metadata = { title: 'Calendar — Flag Skool' }
 
-type PageProps = { searchParams: Promise<{ y?: string; m?: string }> }
+type PageProps = {
+  params: Promise<{ communitySlug: string }>
+  searchParams: Promise<{ y?: string; m?: string }>
+}
 
-export default async function CalendarPage({ searchParams }: PageProps) {
+export default async function CalendarPage({ params, searchParams }: PageProps) {
+  const { communitySlug } = await params
   const viewer = await getViewerProfile()
   const community = await getCurrentCommunity()
   if (!viewer || !community) return null
@@ -47,7 +51,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <Link
-          href="/calendar"
+          href={`/${communitySlug}/calendar`}
           className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-fg-muted hover:text-fg"
         >
           Today
@@ -60,14 +64,14 @@ export default async function CalendarPage({ searchParams }: PageProps) {
         </div>
         <div className="flex items-center gap-1">
           <Link
-            href={`/calendar?y=${prev.y}&m=${prev.m}`}
+            href={`/${communitySlug}/calendar?y=${prev.y}&m=${prev.m}`}
             aria-label="Previous month"
             className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg"
           >
             ‹
           </Link>
           <Link
-            href={`/calendar?y=${next.y}&m=${next.m}`}
+            href={`/${communitySlug}/calendar?y=${next.y}&m=${next.m}`}
             aria-label="Next month"
             className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg"
           >

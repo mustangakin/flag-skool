@@ -1,14 +1,14 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getCommunity, getViewerProfile } from '@/lib/community'
+import { getCurrentCommunity, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { getSignedVideoUrl } from '@/lib/supabase/storage'
 import { VideoPlayer } from '@/components/video/VideoPlayer'
 import { LessonSidebar } from '@/components/video/LessonSidebar'
 
-type Props = { params: Promise<{ courseSlug: string; lessonId: string }> }
+type Props = { params: Promise<{ communitySlug: string; courseSlug: string; lessonId: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ClassroomLessonPage({ params }: Props) {
-  const { courseSlug, lessonId } = await params
-  const community = await getCommunity()
+  const { communitySlug, courseSlug, lessonId } = await params
+  const community = await getCurrentCommunity()
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
@@ -28,7 +28,7 @@ export default async function ClassroomLessonPage({ params }: Props) {
   if (!course) notFound()
 
   if (!canAccessCourse(viewer.level, course.unlock_level)) {
-    redirect(`/classroom/${courseSlug}`)
+    redirect(`/${communitySlug}/classroom/${courseSlug}`)
   }
 
   const lessons = course.modules.flatMap((m) => m.lessons)
@@ -57,6 +57,7 @@ export default async function ClassroomLessonPage({ params }: Props) {
           <LessonSidebar
             modules={course.modules}
             currentLessonId={lessonId}
+            communitySlug={communitySlug}
             courseSlug={courseSlug}
             courseTitle={course.title}
             completedLessonIds={completedLessonIds}
@@ -66,7 +67,7 @@ export default async function ClassroomLessonPage({ params }: Props) {
       </div>
 
       <main className="min-w-0">
-        <Link href="/classroom" className="mb-3 inline-block text-sm text-fg-muted hover:text-fg">
+        <Link href={`/${communitySlug}/classroom`} className="mb-3 inline-block text-sm text-fg-muted hover:text-fg">
           ← All courses
         </Link>
 

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCommunity, getCommunityAdminRole, isActiveMember } from '@/lib/community'
+import { getCurrentCommunity, getCommunityAdminRole, isActiveMember } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
@@ -10,15 +10,22 @@ import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
 
-export default async function CommunityLayout({ children }: { children: ReactNode }) {
+export default async function CommunityLayout({
+  children,
+  params,
+}: {
+  children: ReactNode
+  params: Promise<{ communitySlug: string }>
+}) {
+  const { communitySlug } = await params
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
 
-  if (!user) redirect('/login')
+  if (!user) redirect(`/login?redirectTo=/${communitySlug}/community`)
 
-  const community = await getCommunity()
+  const community = await getCurrentCommunity()
   if (!community) redirect('/')
 
   const [profile, membership] = await Promise.all([
@@ -28,7 +35,8 @@ export default async function CommunityLayout({ children }: { children: ReactNod
     }),
   ])
 
-  if (!isActiveMember(membership)) redirect('/about')
+  // Non-members land on the public about page to join.
+  if (!isActiveMember(membership)) redirect(`/${community.slug}`)
 
   const adminRole = await getCommunityAdminRole(community, user.id)
   const isAdmin = adminRole !== null
@@ -86,7 +94,7 @@ export default async function CommunityLayout({ children }: { children: ReactNod
         }}
         community={{ name: community.name, slug: community.slug }}
       />
-      <CommunityTabs hiddenKeys={hiddenTabKeys} />
+      <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
       {isAdmin && <SettingsModal community={settings} role={adminRole} />}
     </div>

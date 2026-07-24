@@ -5,5 +5,5 @@ import { redirect } from 'next/navigation'
  * move into the community Classroom (built in a later slice); redirect for now.
  */
 export default function CourseDetailRedirect() {
-  redirect('/about')
+  redirect('/flag-skool')
 }

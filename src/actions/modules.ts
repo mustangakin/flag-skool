@@ -42,7 +42,7 @@ export async function createModule(courseId: string, title: string): Promise<Act
     },
   })
 
-  revalidatePath(`/admin/courses/${courseId}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -60,7 +60,7 @@ export async function updateModule(id: string, title: string): Promise<ActionSta
   }
 
   await prisma.module.update({ where: { id }, data: { title: parsed.data.title } })
-  revalidatePath(`/admin/courses/${mod.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -73,7 +73,7 @@ export async function deleteModule(id: string): Promise<ActionState> {
   }
 
   await prisma.module.delete({ where: { id } })
-  revalidatePath(`/admin/courses/${mod.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -90,5 +90,5 @@ export async function reorderModules(
     ),
   )
 
-  revalidatePath(`/admin/courses/${courseId}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
 }

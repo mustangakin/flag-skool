@@ -1,8 +1,11 @@
 import { z } from 'zod'
 
+// Keep in sync with NON_COMMUNITY_SEGMENTS in middleware.ts — a community slug
+// must never shadow an app route at the root path.
 export const RESERVED_COMMUNITY_SLUGS = new Set([
   'admin', 'api', 'about', 'discover', 'login', 'signup', 'settings',
-  'community', 'classroom', 'calendar', 'members', 'leaderboards', 'chat', 'map', 'u',
+  'dashboard', 'learn', 'onboarding', 'u', '_next',
+  'community', 'classroom', 'calendar', 'members', 'leaderboards', 'chat', 'map',
 ])
 
 /** Partial community-settings patch. Every field is optional so tabs can save independently. */

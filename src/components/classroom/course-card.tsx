@@ -49,7 +49,13 @@ function CardInner({ course }: { course: ClassroomCourseCard }) {
 }
 
 /** Classroom grid card. Locked courses are not clickable. */
-export function CourseCard({ course }: { course: ClassroomCourseCard }) {
+export function CourseCard({
+  course,
+  communitySlug,
+}: {
+  course: ClassroomCourseCard
+  communitySlug: string
+}) {
   if (course.locked) {
     return (
       <div aria-disabled className="group cursor-not-allowed opacity-90">
@@ -58,7 +64,10 @@ export function CourseCard({ course }: { course: ClassroomCourseCard }) {
     )
   }
   return (
-    <Link href={`/classroom/${course.slug}`} className="group block transition-transform duration-150 hover:-translate-y-0.5">
+    <Link
+      href={`/${communitySlug}/classroom/${course.slug}`}
+      className="group block transition-transform duration-150 hover:-translate-y-0.5"
+    >
       <CardInner course={course} />
     </Link>
   )

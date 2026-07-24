@@ -8,17 +8,17 @@ import { Card } from '@/components/ui/card'
 
 export const metadata: Metadata = { title: 'Edit course — Flag Skool' }
 
-type PageProps = { params: Promise<{ courseSlug: string }> }
+type PageProps = { params: Promise<{ communitySlug: string; courseSlug: string }> }
 
 export default async function EditCoursePage({ params }: PageProps) {
-  const { courseSlug } = await params
+  const { communitySlug, courseSlug } = await params
   const community = await getCurrentCommunity()
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
   // Server-side authorization: editing is admin-only, per community.
   const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
-  if (!isAdmin) redirect('/classroom')
+  if (!isAdmin) redirect(`/${communitySlug}/classroom`)
 
   const course = await getEditableCourse(courseSlug, community.id)
   if (!course) notFound()
@@ -27,7 +27,7 @@ export default async function EditCoursePage({ params }: PageProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/classroom" className="text-sm font-medium text-link hover:underline">
+          <Link href={`/${communitySlug}/classroom`} className="text-sm font-medium text-link hover:underline">
             ← Back to Classroom
           </Link>
           <h1 className="mt-1 truncate text-xl font-bold text-fg">{course.title}</h1>
@@ -37,7 +37,7 @@ export default async function EditCoursePage({ params }: PageProps) {
           </p>
         </div>
         <Link
-          href={`/classroom/${course.slug}`}
+          href={`/${communitySlug}/classroom/${course.slug}`}
           className="rounded-lg border border-border-strong px-4 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
         >
           Preview

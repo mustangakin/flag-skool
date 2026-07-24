@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { ClassroomCourseCard } from '@/lib/classroom'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { CourseCard } from './course-card'
 import { CourseFormModal, type CourseFormValues } from './course-form-modal'
 import type { AccessType } from '@/lib/validations/admin-course'
@@ -27,6 +28,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
   const [editing, setEditing] = useState<CourseFormValues | null>(null)
   const [creating, setCreating] = useState(false)
   const router = useRouter()
+  const slug = useCommunitySlug()
 
   function close() {
     setEditing(null)
@@ -39,7 +41,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {courses.map((course) => (
           <div key={course.id} className="relative">
-            <CourseCard course={course} />
+            <CourseCard course={course} communitySlug={slug} />
             <div className="mt-2 flex gap-2">
               <button
                 type="button"
@@ -49,7 +51,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
                 Edit
               </button>
               <Link
-                href={`/classroom/${course.slug}/edit`}
+                href={`/${slug}/classroom/${course.slug}/edit`}
                 className="flex-1 rounded-lg border border-border-strong py-1.5 text-center text-xs font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
               >
                 Lessons

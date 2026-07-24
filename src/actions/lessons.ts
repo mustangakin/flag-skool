@@ -53,7 +53,7 @@ export async function createLesson(
     },
   })
 
-  revalidatePath(`/admin/courses/${mod.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -77,7 +77,7 @@ export async function updateLesson(
   }
 
   await prisma.lesson.update({ where: { id }, data: parsed.data })
-  revalidatePath(`/admin/courses/${lesson.module.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -93,7 +93,7 @@ export async function deleteLesson(id: string): Promise<ActionState> {
   }
 
   await prisma.lesson.delete({ where: { id } })
-  revalidatePath(`/admin/courses/${lesson.module.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
 
@@ -112,7 +112,7 @@ export async function reorderLessons(
     ),
   )
 
-  revalidatePath(`/admin/courses/${mod.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
 }
 
 export async function getSignedVideoUploadUrl(
@@ -158,6 +158,6 @@ export async function saveVideoPath(lessonId: string, path: string): Promise<Act
     data: { video_storage_path: path },
   })
 
-  revalidatePath(`/admin/courses/${lesson.module.course_id}/lessons`)
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }

@@ -7,5 +7,5 @@ export default async function LearnRedirect({
   params: Promise<{ courseSlug: string; lessonId: string }>
 }) {
   const { courseSlug, lessonId } = await params
-  redirect(`/classroom/${courseSlug}/${lessonId}`)
+  redirect(`/flag-skool/classroom/${courseSlug}/${lessonId}`)
 }

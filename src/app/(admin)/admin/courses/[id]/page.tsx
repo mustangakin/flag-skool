@@ -7,5 +7,5 @@ type PageProps = { params: Promise<{ id: string }> }
 export default async function AdminCourseRedirect({ params }: PageProps) {
   const { id } = await params
   const course = await prisma.course.findUnique({ where: { id }, select: { slug: true } })
-  redirect(course ? `/classroom/${course.slug}/edit` : '/classroom')
+  redirect(course ? `/flag-skool/classroom/${course.slug}/edit` : '/flag-skool/classroom')
 }

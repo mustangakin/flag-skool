@@ -75,8 +75,8 @@ export async function createComment(input: {
     return created
   })
 
-  revalidatePath('/community')
-  revalidatePath(`/community/post/${post.id}`)
+  revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true, commentId: comment.id }
 }
 
@@ -114,8 +114,8 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
     })
   })
 
-  revalidatePath('/community')
-  revalidatePath(`/community/post/${comment.post_id}`)
+  revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true }
 }
 

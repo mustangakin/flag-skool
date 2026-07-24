@@ -67,7 +67,7 @@ export async function createCommunityCourse(input: AdminCourseInput): Promise<Re
     return { success: false, error: 'Could not create the course.' }
   }
 
-  revalidatePath('/classroom')
+  revalidatePath('/[communitySlug]/classroom', 'page')
   return { success: true, value: { slug } }
 }
 
@@ -102,7 +102,7 @@ export async function updateCommunityCourse(id: string, input: AdminCourseInput)
     return { success: false, error: 'Could not save the course.' }
   }
 
-  revalidatePath('/classroom')
+  revalidatePath('/[communitySlug]/classroom', 'page')
   return { success: true }
 }
 
@@ -121,7 +121,7 @@ export async function setCourseStatus(id: string, published: boolean): Promise<R
     data: { status: published ? 'published' : 'draft' },
   })
 
-  revalidatePath('/classroom')
+  revalidatePath('/[communitySlug]/classroom', 'page')
   return { success: true }
 }
 
@@ -144,7 +144,7 @@ export async function deleteCommunityCourse(id: string): Promise<Result> {
   }
 
   await prisma.course.delete({ where: { id } })
-  revalidatePath('/classroom')
+  revalidatePath('/[communitySlug]/classroom', 'page')
   return { success: true }
 }
 

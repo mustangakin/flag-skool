@@ -23,9 +23,13 @@ export const metadata: Metadata = {
   title: 'Community — Flag Skool',
 }
 
-type PageProps = { searchParams: Promise<{ category?: string }> }
+type PageProps = {
+  params: Promise<{ communitySlug: string }>
+  searchParams: Promise<{ category?: string }>
+}
 
-export default async function CommunityFeedPage({ searchParams }: PageProps) {
+export default async function CommunityFeedPage({ params, searchParams }: PageProps) {
+  const { communitySlug } = await params
   const { category: categorySlug = null } = await searchParams
 
   const community = await getCurrentCommunity()
@@ -83,7 +87,13 @@ export default async function CommunityFeedPage({ searchParams }: PageProps) {
         href: '?settings=community',
         cta: 'Set',
       },
-      { key: 'post', label: 'Write your first post', done: postCount > 0, href: '/community', cta: 'Post' },
+      {
+        key: 'post',
+        label: 'Write your first post',
+        done: postCount > 0,
+        href: `/${communitySlug}/community`,
+        cta: 'Post',
+      },
       {
         key: 'invite',
         label: 'Invite your first members',
@@ -114,7 +124,7 @@ export default async function CommunityFeedPage({ searchParams }: PageProps) {
 
         {nextEvent && (
           <Link
-            href="/calendar"
+            href={`/${communitySlug}/calendar`}
             className="flex items-center justify-center gap-1.5 py-1 text-center text-sm text-fg-muted transition-colors hover:text-fg"
           >
             <span aria-hidden>📅</span>

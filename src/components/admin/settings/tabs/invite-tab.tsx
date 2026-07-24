@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { Button } from '@/components/ui/button'
 import { LockedRow } from '../settings-ui'
 
@@ -9,8 +10,9 @@ export function InviteTab() {
   // in a lazy initializer is safe — the server never renders this content.
   const [origin] = useState(() => (typeof window !== 'undefined' ? window.location.origin : ''))
   const [copied, setCopied] = useState(false)
+  const slug = useCommunitySlug()
 
-  const shareUrl = origin ? `${origin}/about` : `/about`
+  const shareUrl = origin ? `${origin}/${slug}` : `/${slug}`
 
   async function copy() {
     try {

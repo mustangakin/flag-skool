@@ -61,8 +61,8 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
     return { success: false, error: 'Could not save settings.' }
   }
 
-  revalidatePath('/community')
-  revalidatePath('/about')
+  revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]', 'page')
   return { success: true }
 }
 

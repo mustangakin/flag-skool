@@ -73,7 +73,7 @@ export function CommunityTopNav({ user, community }: CommunityTopNavProps) {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          <Link href="/chat" aria-label="Chats" className="grid size-10 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg">
+          <Link href={`/${community.slug}/chat`} aria-label="Chats" className="grid size-10 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg">
             <IconChat />
           </Link>
           <NotificationsBell />
@@ -96,7 +96,10 @@ export function CommunityTopNav({ user, community }: CommunityTopNavProps) {
                 Settings
               </Link>
               {user.isAdmin && (
-                <Link href="/admin" className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2">
+                <Link
+                  href={`/${community.slug}/community?settings=dashboard`}
+                  className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2"
+                >
                   Admin
                 </Link>
               )}

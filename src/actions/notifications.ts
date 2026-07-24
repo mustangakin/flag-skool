@@ -70,5 +70,5 @@ export async function markNotificationsRead(): Promise<void> {
     where: { user_id: userId, read_at: null },
     data: { read_at: new Date() },
   })
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
 }

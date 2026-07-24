@@ -200,7 +200,7 @@ export async function createPost(input: {
     select: { id: true },
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true, postId: post.id }
 }
 
@@ -238,8 +238,8 @@ export async function updatePost(input: {
     },
   })
 
-  revalidatePath('/community')
-  revalidatePath(`/community/post/${parsed.data.postId}`)
+  revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true, postId: parsed.data.postId }
 }
 
@@ -275,7 +275,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
     await tx.post.delete({ where: { id: postId } })
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }
 
@@ -298,6 +298,6 @@ export async function togglePin(postId: string): Promise<{ success: boolean; err
     data: { is_pinned: nextPinned, pinned_at: nextPinned ? new Date() : null },
   })
 
-  revalidatePath('/community')
+  revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }
 }

@@ -1,14 +1,14 @@
 import { notFound, redirect } from 'next/navigation'
-import { getCommunity, getViewerProfile } from '@/lib/community'
+import { getCurrentCommunity, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { Card } from '@/components/ui/card'
 
-type Props = { params: Promise<{ courseSlug: string }> }
+type Props = { params: Promise<{ communitySlug: string; courseSlug: string }> }
 
 export default async function CourseEntryPage({ params }: Props) {
-  const { courseSlug } = await params
-  const community = await getCommunity()
+  const { communitySlug, courseSlug } = await params
+  const community = await getCurrentCommunity()
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
@@ -38,5 +38,5 @@ export default async function CourseEntryPage({ params }: Props) {
   const completedSet = new Set(completed.map((c) => c.lesson_id))
   const nextLesson = lessons.find((l) => !completedSet.has(l.id)) ?? lessons[0]
 
-  redirect(`/classroom/${courseSlug}/${nextLesson.id}`)
+  redirect(`/${communitySlug}/classroom/${courseSlug}/${nextLesson.id}`)
 }

@@ -1,17 +1,24 @@
 import type { Metadata } from 'next'
-import { getCommunity, getViewerProfile } from '@/lib/community'
+import { getCurrentCommunity, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
 import { getClassroomCourses } from '@/lib/classroom'
 import { CourseCard } from '@/components/classroom/course-card'
+import { ClassroomAdminGrid } from '@/components/classroom/classroom-admin-grid'
 import { Card } from '@/components/ui/card'
 
 export const metadata: Metadata = { title: 'Classroom — Flag Skool' }
 
 export default async function ClassroomPage() {
-  const community = await getCommunity()
+  const community = await getCurrentCommunity()
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
-  const courses = await getClassroomCourses(community.id, viewer.id, viewer.level)
+  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const courses = await getClassroomCourses(community.id, viewer.id, viewer.level, { isAdmin })
+
+  // Admins always get the grid so the "New course" card is reachable, even at zero.
+  if (isAdmin) {
+    return <ClassroomAdminGrid courses={courses} />
+  }
 
   if (courses.length === 0) {
     return (
@@ -23,7 +30,7 @@ export default async function ClassroomPage() {
   }
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {courses.map((course) => (
         <CourseCard key={course.id} course={course} />
       ))}

@@ -1,58 +1,11 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { LessonManager } from '@/components/admin/lesson-manager'
-import { Badge } from '@/components/ui/badge'
 
-export const metadata: Metadata = { title: 'Manage Lessons — Flag School Admin' }
+type PageProps = { params: Promise<{ id: string }> }
 
-type Props = { params: Promise<{ id: string }> }
-
-export default async function LessonsPage({ params }: Props) {
+/** Retired: the lesson manager moved inline to /classroom/<slug>/edit. */
+export default async function AdminLessonsRedirect({ params }: PageProps) {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: { user } = { user: null } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
-
-  const course = await prisma.course.findUnique({
-    where: { id },
-    include: {
-      modules: {
-        orderBy: { sort_order: 'asc' },
-        include: {
-          lessons: { orderBy: { sort_order: 'asc' } },
-        },
-      },
-    },
-  }).catch(() => null)
-
-  if (!course || course.creator_id !== user?.id) notFound()
-
-  return (
-    <div className="space-y-6">
-      <header className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <Link href="/admin/courses" className="text-sm text-fg-subtle hover:text-fg-muted transition-colors">
-              ← Courses
-            </Link>
-            <span className="text-fg-subtle">/</span>
-            <Link
-              href={`/admin/courses/${id}`}
-              className="text-sm text-fg-subtle hover:text-fg-muted transition-colors"
-            >
-              {course.title}
-            </Link>
-          </div>
-          <div className="mt-2 flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-fg">Lessons</h1>
-            <Badge variant={course.status} />
-          </div>
-        </div>
-      </header>
-
-      <LessonManager courseId={id} initialModules={course.modules} courseStatus={course.status} />
-    </div>
-  )
+  const course = await prisma.course.findUnique({ where: { id }, select: { slug: true } })
+  redirect(course ? `/classroom/${course.slug}/edit` : '/classroom')
 }

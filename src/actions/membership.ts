@@ -27,6 +27,10 @@ export async function joinFree(): Promise<JoinResult> {
     return { success: false, error: 'Community not found.' }
   }
 
+  if (!community.doors_open) {
+    return { success: false, error: 'This community is not accepting new members right now.' }
+  }
+
   if (community.price_kobo > 0) {
     return { success: false, error: 'This community requires payment to join.' }
   }

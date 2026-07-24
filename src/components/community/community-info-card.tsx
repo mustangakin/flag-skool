@@ -101,7 +101,8 @@ export function CommunityInfoCard({
 
           {isAdmin && (
             <Link
-              href="/admin"
+              href="?settings=general"
+              scroll={false}
               className="mt-4 flex h-10 items-center justify-center rounded-lg border border-border-strong text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
             >
               SETTINGS

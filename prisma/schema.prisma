@@ -98,6 +98,7 @@ model Profile {
   chat_threads_a   ChatThread[]   @relation("ChatA")
   chat_threads_b   ChatThread[]   @relation("ChatB")
   chat_messages    ChatMessage[]  @relation("ChatSender")
+  community_admin_of CommunityAdmin[] @relation("CommunityAdminUser")
 
   @@map("profiles")
 }
@@ -115,18 +116,49 @@ model Community {
   is_private       Boolean  @default(true)
   owner_id         String   @db.Uuid
   links            Json? // [{ label, url }]
+
+  // Admin-configurable settings (per tenant)
+  icon_path          String?
+  rules              String?
+  keywords           String?
+  doors_open         Boolean @default(true) // false = stop new members ("Close doors")
+  pricing_type       String  @default("free") // free|subscription|freemium|tiers|onetime
+  chat_unlock_level  Int     @default(2)
+  post_min_level     Int     @default(1)
+  visible_tabs       Json? // which community tabs are shown
+  discovery_listed   Boolean @default(false)
+  discovery_category String?
+  affiliate_pct      Int     @default(0)
+
   created_at       DateTime @default(now()) @db.Timestamptz
   updated_at       DateTime @updatedAt @db.Timestamptz
 
-  owner           Profile        @relation("CommunityOwner", fields: [owner_id], references: [id])
+  owner           Profile          @relation("CommunityOwner", fields: [owner_id], references: [id])
   memberships     Membership[]
   post_categories PostCategory[]
   posts           Post[]
   payments        Payment[]
   courses         Course[]
   events          Event[]
+  admins          CommunityAdmin[]
 
   @@map("communities")
+}
+
+model CommunityAdmin {
+  id           String   @id @default(uuid()) @db.Uuid
+  community_id String   @db.Uuid
+  user_id      String   @db.Uuid
+  role         String   @default("admin") // owner|admin|moderator
+  notif_prefs  Json? // per-group admin notification toggles
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  user      Profile   @relation("CommunityAdminUser", fields: [user_id], references: [id])
+
+  @@unique([community_id, user_id])
+  @@index([user_id])
+  @@map("community_admins")
 }
 
 model Membership {
@@ -322,6 +354,8 @@ model Course {
   thumbnail_url String?
   price_ngn     Int
   unlock_level  Int          @default(1) // level-gating: member must be >= this level
+  access_type   String       @default("open") // open|level|buy|time|private
+  unlock_after_days Int? // Time-unlock: available N days after joining
   sort_order    Int          @default(0)
   status        CourseStatus @default(draft)
   category      String?

@@ -1,23 +1,19 @@
 import type { Metadata } from 'next'
-import { getViewerProfile } from '@/lib/community'
+import { getViewerProfile, getCurrentCommunity } from '@/lib/community'
 import { getLeaderboard, getLevelDistribution } from '@/actions/leaderboard'
 import { Avatar } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { LeaderboardBoard } from '@/components/community/leaderboard-board'
-import {
-  CHAT_UNLOCK_LEVEL,
-  levelName,
-  levelProgress,
-  pointsToNextLevel,
-} from '@/lib/gamification'
+import { levelName, levelProgress, pointsToNextLevel } from '@/lib/gamification'
 
 export const metadata: Metadata = { title: 'Leaderboards — Flag Skool' }
 
 export default async function LeaderboardsPage() {
-  const viewer = await getViewerProfile()
-  if (!viewer) return null
+  const [viewer, community] = await Promise.all([getViewerProfile(), getCurrentCommunity()])
+  if (!viewer || !community) return null
 
+  const chatUnlockLevel = community.chat_unlock_level
   const [weekly, monthly, allTime, distribution] = await Promise.all([
     getLeaderboard('7d'),
     getLeaderboard('30d'),
@@ -65,7 +61,7 @@ export default async function LeaderboardsPage() {
                     <span className="text-sm font-semibold text-fg">{levelName(d.level)}</span>
                   </div>
                   <p className="mt-1 text-xs text-fg-subtle">{d.pct}% of members</p>
-                  {d.level === CHAT_UNLOCK_LEVEL && (
+                  {d.level === chatUnlockLevel && (
                     <p className="mt-0.5 text-xs text-link">Unlocks chat</p>
                   )}
                 </div>

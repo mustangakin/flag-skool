@@ -4,7 +4,9 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
 
-export type MemberFilter = 'all' | 'admins' | 'online'
+import type { MemberFilter, MemberSort, MemberStatus } from '@/types/members'
+
+export type { MemberFilter, MemberSort, MemberStatus }
 
 export type MemberRow = {
   id: string
@@ -16,6 +18,15 @@ export type MemberRow = {
   level: number
   online: boolean
   joinedAt: string
+  status: string
+}
+
+export type MemberQuery = {
+  filter?: MemberFilter
+  /** Only honored for admins; members always see active-only. */
+  status?: MemberStatus
+  sort?: MemberSort
+  isAdmin?: boolean
 }
 
 export type MemberCounts = { members: number; admins: number; online: number }
@@ -41,8 +52,28 @@ export async function getMemberCounts(communityId: string): Promise<MemberCounts
   return { members, admins, online: onlineCount }
 }
 
-export async function getMembers(communityId: string, filter: MemberFilter): Promise<MemberRow[]> {
+/** Sort clause for the members list. */
+function orderFor(sort: MemberSort): Prisma.MembershipOrderByWithRelationInput {
+  switch (sort) {
+    case 'oldest':
+      return { joined_at: 'asc' }
+    case 'name':
+      return { user: { full_name: 'asc' } }
+    case 'level':
+      return { user: { points: 'desc' } }
+    case 'recent':
+    default:
+      return { joined_at: 'desc' }
+  }
+}
+
+export async function getMembers(
+  communityId: string,
+  filter: MemberFilter,
+  query: MemberQuery = {},
+): Promise<MemberRow[]> {
   const onlineSince = new Date(Date.now() - ONLINE_WINDOW_MS)
+  const isAdmin = query.isAdmin ?? false
 
   const userFilter: Prisma.ProfileWhereInput =
     filter === 'admins'
@@ -51,12 +82,18 @@ export async function getMembers(communityId: string, filter: MemberFilter): Pro
         ? { online_visible: true, last_seen_at: { gte: onlineSince } }
         : {}
 
+  // Non-admins only ever see active members; admins may inspect other statuses.
+  const status = isAdmin ? (query.status ?? 'active') : 'active'
+  const statusWhere =
+    status === 'all' ? {} : { status: status as Prisma.EnumMembershipStatusFilter['equals'] }
+
   const rows = await prisma.membership.findMany({
-    where: { community_id: communityId, status: 'active', user: userFilter },
-    orderBy: { joined_at: 'asc' },
+    where: { community_id: communityId, ...statusWhere, user: userFilter },
+    orderBy: orderFor(query.sort ?? 'oldest'),
     take: PAGE_SIZE,
     select: {
       joined_at: true,
+      status: true,
       user: {
         select: {
           id: true,
@@ -87,6 +124,7 @@ export async function getMembers(communityId: string, filter: MemberFilter): Pro
       level: computeLevel(u.points),
       online,
       joinedAt: row.joined_at.toISOString(),
+      status: row.status,
     }
   })
 }

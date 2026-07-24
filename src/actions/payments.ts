@@ -29,6 +29,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
 
     const community = await getCommunity()
     if (!community) return { error: 'Community not found.' }
+    if (!community.doors_open) return { error: 'This community is not accepting new members right now.' }
     if (community.price_kobo <= 0) return { error: 'This community is free to join.' }
 
     const membership = await getMembership(user.id)

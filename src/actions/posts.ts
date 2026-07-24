@@ -168,6 +168,14 @@ export async function createPost(input: {
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community, userId, isAdmin } = ctx.value
 
+  // Posting can be gated behind a level (admins always bypass).
+  if (!isAdmin && community.post_min_level > 1) {
+    const author = await prisma.profile.findUnique({ where: { id: userId }, select: { points: true } })
+    if (computeLevel(author?.points ?? 0) < community.post_min_level) {
+      return { success: false, error: `Posting unlocks at level ${community.post_min_level}.` }
+    }
+  }
+
   const categoryId = parsed.data.categoryId ?? null
   if (categoryId) {
     const category = await prisma.postCategory.findFirst({

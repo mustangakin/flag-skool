@@ -54,6 +54,28 @@ export const getCommunity = cache(async (): Promise<Community | null> => {
   return prisma.community.findUnique({ where: { slug: PRIMARY_COMMUNITY_SLUG } })
 })
 
+/**
+ * Multi-tenant resolution seam. Today Phase 1 has one community, so this returns
+ * it. When multi-tenancy lands, this resolves the community from the route
+ * (slug/subdomain) instead — callers should use THIS, never assume a singleton.
+ */
+export async function getCurrentCommunity(): Promise<Community | null> {
+  return getCommunity()
+}
+
+/** The caller's admin role on a specific community (owner|admin|moderator), or null. */
+export async function getCommunityAdminRole(
+  community: Pick<Community, 'id' | 'owner_id'>,
+  userId: string,
+): Promise<string | null> {
+  if (community.owner_id === userId) return 'owner'
+  const admin = await prisma.communityAdmin.findUnique({
+    where: { community_id_user_id: { community_id: community.id, user_id: userId } },
+    select: { role: true },
+  })
+  return admin?.role ?? null
+}
+
 /** The active membership for a user in the primary community, or null. */
 export async function getMembership(userId: string): Promise<Membership | null> {
   const community = await getCommunity()

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { requireMember } from '@/lib/guards'
-import { computeLevel, CHAT_UNLOCK_LEVEL } from '@/lib/gamification'
+import { computeLevel } from '@/lib/gamification'
 
 export type ThreadSummary = {
   id: string
@@ -41,8 +41,8 @@ export async function startThread(otherUserId: string): Promise<StartResult> {
   const { userId, community } = ctx.value
 
   if (otherUserId === userId) return { success: false, error: 'You cannot message yourself.' }
-  if ((await viewerLevel(userId)) < CHAT_UNLOCK_LEVEL) {
-    return { success: false, error: `Chat unlocks at level ${CHAT_UNLOCK_LEVEL}.` }
+  if ((await viewerLevel(userId)) < community.chat_unlock_level) {
+    return { success: false, error: `Chat unlocks at level ${community.chat_unlock_level}.` }
   }
 
   const otherMembership = await prisma.membership.findUnique({
@@ -141,10 +141,10 @@ export async function sendMessage(threadId: string, body: string): Promise<SendR
 
   const ctx = await requireMember()
   if (!ctx.ok) return { success: false, error: ctx.error }
-  const { userId } = ctx.value
+  const { userId, community } = ctx.value
 
-  if ((await viewerLevel(userId)) < CHAT_UNLOCK_LEVEL) {
-    return { success: false, error: `Chat unlocks at level ${CHAT_UNLOCK_LEVEL}.` }
+  if ((await viewerLevel(userId)) < community.chat_unlock_level) {
+    return { success: false, error: `Chat unlocks at level ${community.chat_unlock_level}.` }
   }
   if (!(await assertParticipant(threadId, userId))) return { success: false, error: 'Thread not found.' }
 

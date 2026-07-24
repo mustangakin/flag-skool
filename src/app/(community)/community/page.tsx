@@ -1,6 +1,12 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
-import { getCommunity, getCommunityStats, getMemberAvatars, getViewerProfile } from '@/lib/community'
+import {
+  getCurrentCommunity,
+  getCommunityStats,
+  getMemberAvatars,
+  getViewerProfile,
+  getCommunityAdminRole,
+} from '@/lib/community'
 import Link from 'next/link'
 import { getFeed } from '@/actions/posts'
 import { getLeaderboard } from '@/actions/leaderboard'
@@ -10,6 +16,7 @@ import { LeaderboardBoard } from '@/components/community/leaderboard-board'
 import { PostComposer } from '@/components/feed/post-composer'
 import { CategoryPills } from '@/components/feed/category-pills'
 import { FeedList } from '@/components/feed/feed-list'
+import { SetupChecklist, type SetupStep } from '@/components/community/setup-checklist'
 import { TimeAgo } from '@/components/ui/time-ago'
 
 export const metadata: Metadata = {
@@ -21,7 +28,7 @@ type PageProps = { searchParams: Promise<{ category?: string }> }
 export default async function CommunityFeedPage({ searchParams }: PageProps) {
   const { category: categorySlug = null } = await searchParams
 
-  const community = await getCommunity()
+  const community = await getCurrentCommunity()
   if (!community) return null
 
   const [stats, viewer, categories, feed, leaderboard, nextEvent, memberAvatars] = await Promise.all([
@@ -38,9 +45,60 @@ export default async function CommunityFeedPage({ searchParams }: PageProps) {
     getMemberAvatars(community.id),
   ])
 
+  const isAdmin = viewer ? (await getCommunityAdminRole(community, viewer.id)) !== null : false
+
+  // Every step is derived from real data so the card retires itself.
+  let setupSteps: SetupStep[] = []
+  if (isAdmin) {
+    const [postCount, memberCount] = await Promise.all([
+      prisma.post.count({ where: { community_id: community.id } }),
+      prisma.membership.count({ where: { community_id: community.id, status: 'active' } }),
+    ])
+    setupSteps = [
+      {
+        key: 'cover',
+        label: 'Add a cover image',
+        done: Boolean(community.cover_image_path),
+        href: '?settings=general',
+        cta: 'Add',
+      },
+      {
+        key: 'description',
+        label: 'Describe what your group is about',
+        done: Boolean(community.description && community.description.length >= 30),
+        href: '?settings=general',
+        cta: 'Write',
+      },
+      {
+        key: 'categories',
+        label: 'Create categories for your posts',
+        done: categories.length > 0,
+        href: '?settings=community',
+        cta: 'Create',
+      },
+      {
+        key: 'rules',
+        label: 'Set your community rules',
+        done: Boolean(community.rules),
+        href: '?settings=community',
+        cta: 'Set',
+      },
+      { key: 'post', label: 'Write your first post', done: postCount > 0, href: '/community', cta: 'Post' },
+      {
+        key: 'invite',
+        label: 'Invite your first members',
+        done: memberCount > 1,
+        href: '?settings=invite',
+        cta: 'Invite',
+      },
+    ]
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="min-w-0 space-y-4">
+        {isAdmin && setupSteps.length > 0 && <SetupChecklist steps={setupSteps} />}
+
         {viewer && (
           <PostComposer
             author={{ name: viewer.name, avatarUrl: viewer.avatarUrl, level: viewer.level }}
@@ -50,7 +108,7 @@ export default async function CommunityFeedPage({ searchParams }: PageProps) {
               emoji: c.emoji,
               adminOnly: c.admin_only_posting,
             }))}
-            canPostAdminOnly={viewer.isAdmin}
+            canPostAdminOnly={isAdmin}
           />
         )}
 
@@ -80,7 +138,7 @@ export default async function CommunityFeedPage({ searchParams }: PageProps) {
           <CommunityInfoCard
             community={community}
             stats={stats}
-            isAdmin={viewer?.isAdmin ?? false}
+            isAdmin={isAdmin}
             memberAvatars={memberAvatars}
           />
           {leaderboard.length > 0 && (

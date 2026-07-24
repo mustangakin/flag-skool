@@ -15,7 +15,10 @@ const PROTECTED_PATHS = [
   '/u',
   '/chat',
 ]
-const ADMIN_PATHS = ['/admin']
+// No global admin gate here: admin rights are per-community (owner /
+// CommunityAdmin), which middleware cannot resolve. The legacy /admin routes
+// only redirect into the inline admin surfaces, and every page and server
+// action enforces requireCommunityAdmin itself.
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -52,18 +55,6 @@ export async function middleware(request: NextRequest) {
     const redirectUrl = new URL('/login', request.url)
     redirectUrl.searchParams.set('redirectTo', path)
     return NextResponse.redirect(redirectUrl)
-  }
-
-  if (ADMIN_PATHS.some((p) => path.startsWith(p)) && user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.role !== 'admin' && profile?.role !== 'creator') {
-      return NextResponse.redirect(new URL('/community', request.url))
-    }
   }
 
   return supabaseResponse

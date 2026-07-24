@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       // Placeholder photos for post media / covers (dev/demo data only).
       { protocol: 'https', hostname: 'picsum.photos' },
       { protocol: 'https', hostname: 'fastly.picsum.photos' },
+      // Supabase storage (community assets, course thumbnails, avatars).
+      { protocol: 'https', hostname: '*.supabase.co' },
     ],
   },
 }

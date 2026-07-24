@@ -1,0 +1,60 @@
+/** Serializable community-settings snapshot passed from the server into the Settings modal. */
+export type CommunitySettings = {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  isPrivate: boolean
+  iconPath: string | null
+  coverImagePath: string | null
+  rules: string | null
+  keywords: string | null
+  doorsOpen: boolean
+  pricingType: string
+  priceKobo: number
+  chatUnlockLevel: number
+  postMinLevel: number
+  visibleTabs: string[] | null
+  discoveryListed: boolean
+  discoveryCategory: string | null
+  affiliatePct: number
+  ownerEmail: string | null
+  /** This admin's per-community notification toggles (null = never set). */
+  notifPrefs: Record<string, boolean> | null
+}
+
+export type SettingsTabKey =
+  | 'dashboard'
+  | 'discovery'
+  | 'invite'
+  | 'general'
+  | 'payouts'
+  | 'pricing'
+  | 'affiliates'
+  | 'plugins'
+  | 'community'
+  | 'notifications'
+  | 'billing'
+
+/** Community navigation tabs an admin can show/hide. Community + About are always visible. */
+export const TOGGLEABLE_TABS: { key: string; label: string }[] = [
+  { key: 'classroom', label: 'Classroom' },
+  { key: 'calendar', label: 'Calendar' },
+  { key: 'members', label: 'Members' },
+  { key: 'map', label: 'Map' },
+  { key: 'leaderboards', label: 'Leaderboards' },
+]
+
+export const SETTINGS_TABS: { key: SettingsTabKey; label: string; badge?: string }[] = [
+  { key: 'dashboard', label: 'Dashboard' },
+  { key: 'discovery', label: 'Discovery', badge: 'UNLISTED' },
+  { key: 'invite', label: 'Invite' },
+  { key: 'general', label: 'General' },
+  { key: 'payouts', label: 'Payouts' },
+  { key: 'pricing', label: 'Pricing' },
+  { key: 'affiliates', label: 'Affiliates' },
+  { key: 'plugins', label: 'Plugins' },
+  { key: 'community', label: 'Community' },
+  { key: 'notifications', label: 'Notifications' },
+  { key: 'billing', label: 'Billing' },
+]

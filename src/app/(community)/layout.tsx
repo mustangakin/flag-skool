@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCommunity, isActiveMember } from '@/lib/community'
+import { getCommunity, getCommunityAdminRole, isActiveMember } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
 import { PresencePing } from '@/components/community/presence-ping'
+import { SettingsModal } from '@/components/admin/settings/settings-modal'
+import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
 
 export default async function CommunityLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient()
@@ -28,7 +30,48 @@ export default async function CommunityLayout({ children }: { children: ReactNod
 
   if (!isActiveMember(membership)) redirect('/about')
 
-  const isAdmin = profile?.role === 'admin' || profile?.role === 'creator'
+  const adminRole = await getCommunityAdminRole(community, user.id)
+  const isAdmin = adminRole !== null
+
+  // This admin's saved notification toggles, if any (owners may lack a row).
+  const adminRow = isAdmin
+    ? await prisma.communityAdmin.findUnique({
+        where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
+        select: { notif_prefs: true },
+      })
+    : null
+  const notifPrefs = (adminRow?.notif_prefs as Record<string, boolean> | null) ?? null
+
+  // visible_tabs null = all shown; otherwise it lists the visible toggleable keys,
+  // so any toggleable key NOT in the list is hidden.
+  const visibleTabs = community.visible_tabs as string[] | null
+  const hiddenTabKeys =
+    visibleTabs === null
+      ? []
+      : TOGGLEABLE_TABS.map((t) => t.key).filter((key) => !visibleTabs.includes(key))
+
+  const settings: CommunitySettings = {
+    id: community.id,
+    name: community.name,
+    slug: community.slug,
+    description: community.description,
+    isPrivate: community.is_private,
+    iconPath: community.icon_path,
+    coverImagePath: community.cover_image_path,
+    rules: community.rules,
+    keywords: community.keywords,
+    doorsOpen: community.doors_open,
+    pricingType: community.pricing_type,
+    priceKobo: community.price_kobo,
+    chatUnlockLevel: community.chat_unlock_level,
+    postMinLevel: community.post_min_level,
+    visibleTabs: (community.visible_tabs as string[] | null) ?? null,
+    discoveryListed: community.discovery_listed,
+    discoveryCategory: community.discovery_category,
+    affiliatePct: community.affiliate_pct,
+    ownerEmail: user.email ?? null,
+    notifPrefs,
+  }
 
   return (
     <div className="min-h-screen bg-bg">
@@ -43,8 +86,9 @@ export default async function CommunityLayout({ children }: { children: ReactNod
         }}
         community={{ name: community.name, slug: community.slug }}
       />
-      <CommunityTabs />
+      <CommunityTabs hiddenKeys={hiddenTabKeys} />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+      {isAdmin && <SettingsModal community={settings} role={adminRole} />}
     </div>
   )
 }

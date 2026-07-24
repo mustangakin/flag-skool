@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getViewerProfile } from '@/lib/community'
+import { getViewerProfile, getCurrentCommunity, getCommunityAdminRole } from '@/lib/community'
 import { getEventsForMonth, type EventView } from '@/actions/events'
+import { EventCreateButton } from '@/components/calendar/event-create-button'
 import { Card } from '@/components/ui/card'
 import {
   MONTH_NAMES,
@@ -16,8 +17,10 @@ type PageProps = { searchParams: Promise<{ y?: string; m?: string }> }
 
 export default async function CalendarPage({ searchParams }: PageProps) {
   const viewer = await getViewerProfile()
-  if (!viewer) return null
+  const community = await getCurrentCommunity()
+  if (!viewer || !community) return null
   const tz = viewer.timezone
+  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
 
   const { y, m } = await searchParams
   const todayKey = dayKeyInTz(new Date(), tz)
@@ -55,7 +58,7 @@ export default async function CalendarPage({ searchParams }: PageProps) {
           </p>
           <p className="text-xs text-fg-subtle">{tz.replace('_', ' ')} time</p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
           <Link
             href={`/calendar?y=${prev.y}&m=${prev.m}`}
             aria-label="Previous month"
@@ -70,6 +73,11 @@ export default async function CalendarPage({ searchParams }: PageProps) {
           >
             ›
           </Link>
+          {isAdmin && (
+            <div className="ml-2">
+              <EventCreateButton />
+            </div>
+          )}
         </div>
       </div>
 
@@ -123,6 +131,16 @@ export default async function CalendarPage({ searchParams }: PageProps) {
           )
         })}
       </div>
+
+      {events.length === 0 && isAdmin && (
+        <div className="border-t border-border p-8 text-center">
+          <p className="text-lg font-semibold text-fg">No events this month</p>
+          <p className="mb-4 mt-1 text-sm text-fg-subtle">
+            Host a call, workshop, or Q&amp;A to bring members together.
+          </p>
+          <EventCreateButton variant="cta" />
+        </div>
+      )}
     </Card>
   )
 }

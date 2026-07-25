@@ -10,7 +10,7 @@ import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/commun
 type PaymentActionResult = { url: string } | { error: string }
 
 function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3001'
+  return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 }
 
 /**
@@ -88,7 +88,7 @@ export async function initializePayment(courseId: string): Promise<PaymentAction
       },
     })
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3001'
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
     const result = await initializeTransaction({
       email: user.email,
       amount: course.price_ngn,

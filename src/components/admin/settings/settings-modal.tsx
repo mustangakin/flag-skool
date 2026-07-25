@@ -15,6 +15,7 @@ import { InviteTab } from './tabs/invite-tab'
 import { DiscoveryTab } from './tabs/discovery-tab'
 import { AffiliatesTab } from './tabs/affiliates-tab'
 import { DashboardTab } from './tabs/dashboard-tab'
+import { PayoutsTab } from './tabs/payouts-tab'
 
 type SettingsModalProps = {
   community: CommunitySettings
@@ -157,14 +158,7 @@ function TabContent({ tab, community }: { tab: SettingsTabKey; community: Commun
   if (tab === 'invite') return <InviteTab />
   if (tab === 'discovery') return <DiscoveryTab community={community} />
   if (tab === 'affiliates') return <AffiliatesTab community={community} />
-  if (tab === 'payouts') {
-    return (
-      <ComingSoonTab
-        title="Payouts"
-        description="Track your balance and cash out. Creator payouts arrive with the multi-community launch."
-      />
-    )
-  }
+  if (tab === 'payouts') return <PayoutsTab community={community} />
   if (tab === 'billing') {
     return (
       <ComingSoonTab

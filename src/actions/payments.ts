@@ -4,6 +4,7 @@ import crypto from 'crypto'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { initializeTransaction } from '@/lib/paystack'
+import { transactionFeePct } from '@/lib/plans'
 import { checkEnrollment } from '@/actions/enrollments'
 import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/community'
 
@@ -31,9 +32,18 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
     if (!community) return { error: 'Community not found.' }
     if (!community.doors_open) return { error: 'This community is not accepting new members right now.' }
     if (community.price_kobo <= 0) return { error: 'This community is free to join.' }
+    // The owner must have connected a payout bank (subaccount) so their share
+    // can be split out; otherwise there's nowhere to settle their money.
+    if (!community.paystack_subaccount_code) {
+      return { error: "This community isn't accepting payments yet. Please check back soon." }
+    }
 
     const membership = await getMembership(user.id)
     if (isActiveMember(membership)) return { error: 'You are already a member.' }
+
+    // Record the platform's cut for reporting; Paystack enforces the actual
+    // split via the subaccount's percentage_charge.
+    const platformFeeKobo = Math.round((community.price_kobo * transactionFeePct(community.plan)) / 100)
 
     const payment = await prisma.payment.create({
       data: {
@@ -41,6 +51,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
         community_id: community.id,
         kind: 'membership',
         amount_kobo: community.price_kobo,
+        platform_fee_kobo: platformFeeKobo,
         currency: 'NGN',
         paystack_reference: `fs-mem-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,
         paystack_status: 'pending',
@@ -52,6 +63,8 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
       amount: community.price_kobo,
       reference: payment.paystack_reference,
       callback_url: `${appUrl()}/${community.slug}?payment=success`,
+      subaccount: community.paystack_subaccount_code,
+      bearer: 'subaccount', // owner bears Paystack processing; platform's fee stays clean margin
       metadata: { kind: 'membership', community_id: community.id, user_id: user.id, payment_id: payment.id },
     })
 

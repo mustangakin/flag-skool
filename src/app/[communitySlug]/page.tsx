@@ -86,8 +86,12 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
               </Link>
             ) : isFree ? (
               <JoinFreeButton />
-            ) : (
+            ) : community.paystack_subaccount_code ? (
               <JoinPaidButton priceLabel={priceLabel} />
+            ) : (
+              <div className="rounded-xl border border-border bg-surface-2 p-4 text-center text-sm text-fg-muted">
+                This community isn&apos;t accepting payments yet. Check back soon.
+              </div>
             )}
           </div>
         </div>

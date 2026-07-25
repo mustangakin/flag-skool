@@ -20,6 +20,12 @@ export type CommunitySettings = {
   affiliatePct: number
   /** Platform plan: 'basic' | 'pro'. Gates custom URL + affiliates. */
   plan: string
+  /** Payouts: whether a Paystack payout subaccount is connected + its display info. */
+  payoutConnected: boolean
+  payoutBusinessName: string | null
+  payoutAccountName: string | null
+  payoutAccountNumber: string | null
+  payoutBankCode: string | null
   ownerEmail: string | null
   /** This admin's per-community notification toggles (null = never set). */
   notifPrefs: Record<string, boolean> | null

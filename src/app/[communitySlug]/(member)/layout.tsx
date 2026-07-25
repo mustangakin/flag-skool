@@ -92,6 +92,11 @@ export default async function CommunityLayout({
     discoveryCategory: community.discovery_category,
     affiliatePct: community.affiliate_pct,
     plan: community.plan,
+    payoutConnected: Boolean(community.paystack_subaccount_code),
+    payoutBusinessName: community.payout_business_name,
+    payoutAccountName: community.payout_account_name,
+    payoutAccountNumber: community.payout_account_number,
+    payoutBankCode: community.payout_bank_code,
     ownerEmail: user.email ?? null,
     notifPrefs,
   }

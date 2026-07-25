@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { themeInitScript } from '@/lib/theme'
@@ -45,13 +44,14 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* No-flash theme init: runs synchronously before first paint so the
+            correct theme is applied immediately. dangerouslySetInnerHTML is the
+            one form of inline <script> React actually executes — passing the code
+            as children instead triggers the "script tag in a component" warning. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+      </head>
       <body>
-        {/* No-flash theme init: runs before hydration so the correct theme is
-            applied on first paint. next/script (beforeInteractive) is injected
-            early and avoids React's "script tag in a component" warning. */}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript()}
-        </Script>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

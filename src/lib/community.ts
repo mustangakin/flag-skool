@@ -131,6 +131,22 @@ export async function getUserCommunities(
   }
 }
 
+/**
+ * All communities a user belongs to for "Your communities" surfaces: owned
+ * first (their created ones lead), then joined, deduped by id. A created but
+ * unlisted community shows here even though it never appears in Discover.
+ */
+export function mergeUserCommunities(groups: {
+  memberOf: SwitcherCommunity[]
+  owned: SwitcherCommunity[]
+}): SwitcherCommunity[] {
+  const byId = new Map<string, SwitcherCommunity>()
+  for (const c of [...groups.owned, ...groups.memberOf]) {
+    if (!byId.has(c.id)) byId.set(c.id, c)
+  }
+  return Array.from(byId.values())
+}
+
 /** The user's membership in the CURRENT community (resolved from the request), or null. */
 export async function getMembership(userId: string): Promise<Membership | null> {
   const community = await getCurrentCommunity()

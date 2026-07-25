@@ -3,10 +3,12 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
+import { getUserCommunities, mergeUserCommunities, type SwitcherCommunity } from '@/lib/community'
 import { getDiscoverCommunities } from '@/lib/discover'
 import { DiscoverTopNav, type DiscoverNavUser } from '@/components/discover/discover-top-nav'
 import { DiscoverFilters } from '@/components/discover/discover-filters'
 import { DiscoverCard } from '@/components/discover/discover-card'
+import { YourCommunities } from '@/components/community/your-communities'
 
 export const metadata: Metadata = {
   title: 'Discover communities — Flag School',
@@ -15,15 +17,9 @@ export const metadata: Metadata = {
 
 type PageProps = { searchParams: Promise<{ category?: string; q?: string }> }
 
-async function getNavUser(): Promise<DiscoverNavUser> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
-  if (!user) return null
-
+async function getNavUser(userId: string): Promise<DiscoverNavUser> {
   const profile = await prisma.profile.findUnique({
-    where: { id: user.id },
+    where: { id: userId },
     select: { full_name: true, handle: true, avatar_url: true, points: true },
   })
   if (!profile) return null
@@ -39,17 +35,30 @@ export default async function DiscoverPage({ searchParams }: PageProps) {
   const { category: rawCategory, q } = await searchParams
   const category = rawCategory ?? 'Trending'
   const query = q ?? ''
+  const isDefaultView = category === 'Trending' && !query
 
-  const [user, communities] = await Promise.all([
-    getNavUser(),
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
+
+  const [navUser, communities, yourCommunities] = await Promise.all([
+    user ? getNavUser(user.id) : Promise.resolve(null),
     getDiscoverCommunities({ category, query }),
+    user
+      ? getUserCommunities(user.id).then(mergeUserCommunities)
+      : Promise.resolve([] as SwitcherCommunity[]),
   ])
 
   return (
     <div className="min-h-screen bg-bg">
-      <DiscoverTopNav user={user} />
+      <DiscoverTopNav user={navUser} />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        {/* Signed-in users see their own communities first (default view only),
+            including unlisted ones they created that aren't in the directory. */}
+        {isDefaultView && <YourCommunities communities={yourCommunities} />}
+
         <header className="mb-8 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">Discover communities</h1>
           <p className="mt-2 text-fg-muted">

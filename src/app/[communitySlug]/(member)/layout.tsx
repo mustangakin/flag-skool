@@ -2,7 +2,13 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCurrentCommunity, getCommunityAdminRole, getUserCommunities, isActiveMember } from '@/lib/community'
+import {
+  getCurrentCommunity,
+  getCommunityAdminRole,
+  getUserCommunities,
+  mergeUserCommunities,
+  isActiveMember,
+} from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
@@ -42,9 +48,12 @@ export default async function CommunityLayout({
   const adminRole = await getCommunityAdminRole(community, user.id)
   const isAdmin = adminRole !== null
 
-  // Communities for the switcher dropdown (member of) and the left rail (owned).
-  const { memberOf, owned } = await getUserCommunities(user.id)
-  const hasRail = owned.length > 0
+  // Communities for the switcher dropdown (member of) and the left rail
+  // (everything you belong to — owned + joined, so created ones show too).
+  const groups = await getUserCommunities(user.id)
+  const memberOf = groups.memberOf
+  const railCommunities = mergeUserCommunities(groups)
+  const hasRail = railCommunities.length > 0
 
   // This admin's saved notification toggles, if any (owners may lack a row).
   const adminRow = isAdmin
@@ -90,7 +99,7 @@ export default async function CommunityLayout({
   return (
     <div className={`min-h-screen bg-bg ${hasRail ? 'lg:pl-16' : ''}`}>
       <PresencePing />
-      {hasRail && <CommunityRail owned={owned} activeSlug={community.slug} />}
+      {hasRail && <CommunityRail communities={railCommunities} activeSlug={community.slug} />}
       <CommunityTopNav
         user={{
           name: profile?.full_name ?? 'Member',

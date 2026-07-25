@@ -25,24 +25,25 @@ function RailIcon({ community, active }: { community: SwitcherCommunity; active:
 }
 
 /**
- * Persistent left rail (lg+) of the communities the user owns/created, plus a
- * create button. Sits in the left margin outside the centered content column.
+ * Persistent left rail (lg+) of every community the user belongs to (owned and
+ * joined), plus a create button. Sits in the left margin outside the centered
+ * content column.
  */
 export function CommunityRail({
-  owned,
+  communities,
   activeSlug,
 }: {
-  owned: SwitcherCommunity[]
+  communities: SwitcherCommunity[]
   activeSlug: string
 }) {
-  if (owned.length === 0) return null
+  if (communities.length === 0) return null
 
   return (
     <nav
       aria-label="Your communities"
       className="fixed left-0 top-0 z-30 hidden h-screen w-16 flex-col items-center gap-2 border-r border-border bg-bg pt-[4.5rem] lg:flex"
     >
-      {owned.map((c) => (
+      {communities.map((c) => (
         <RailIcon key={c.id} community={c} active={c.slug === activeSlug} />
       ))}
       <Link

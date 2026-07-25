@@ -5,7 +5,12 @@ export const metadata: Metadata = {
   title: 'Create account — Flag School',
 }
 
-export default function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>
+}) {
+  const { redirectTo } = await searchParams
   return (
     <section>
       <header className="mb-8">
@@ -16,7 +21,7 @@ export default function SignupPage() {
           Create your Flag School account — it&apos;s free to join
         </p>
       </header>
-      <SignupForm />
+      <SignupForm redirectTo={redirectTo} />
     </section>
   )
 }

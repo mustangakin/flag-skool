@@ -6,11 +6,12 @@ import { signup } from '@/actions/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function SignupForm() {
+export function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const [state, action, isPending] = useActionState(signup, null)
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
+      {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
       {state?.error?.form && (
         <div
           role="alert"

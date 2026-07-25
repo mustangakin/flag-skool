@@ -2,11 +2,22 @@
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
 type AuthState = {
   error?: Record<string, string[]>
 } | null
+
+/**
+ * Only allow redirecting back to a local path. Rejects absolute URLs and
+ * protocol-relative (`//host`) values to avoid open-redirects. Defaults to the
+ * platform home (Discover) where signed-in users see their communities.
+ */
+function safeRedirect(value: FormDataEntryValue | null): string {
+  const v = typeof value === 'string' ? value : ''
+  return v.startsWith('/') && !v.startsWith('//') ? v : '/discover'
+}
 
 export async function login(
   _prevState: AuthState,
@@ -28,7 +39,7 @@ export async function login(
     return { error: { form: [error.message] } }
   }
 
-  redirect('/dashboard')
+  redirect(safeRedirect(formData.get('redirectTo')))
 }
 
 export async function signup(
@@ -46,31 +57,66 @@ export async function signup(
   }
 
   const supabase = await createClient()
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      data: { full_name: parsed.data.full_name },
-    },
-  })
 
-  if (error) {
-    return { error: { form: [error.message] } }
-  }
+  // For the current testing phase we create pre-confirmed accounts server-side
+  // (service role) and sign the user straight in — no confirmation email, which
+  // also sidesteps Supabase's email-send rate limit that was making signups
+  // fail. Flip AUTH_AUTO_CONFIRM=false to restore email verification before
+  // public launch.
+  const autoConfirm =
+    process.env.AUTH_AUTO_CONFIRM !== 'false' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
 
-  // When Supabase email confirmation is enabled the session is null until the
-  // user clicks the confirmation link. Redirecting to /dashboard without a
-  // session would confuse middleware and leave a profile-less auth user.
-  if (!data.session) {
-    return { error: { form: ['Account created! Check your email to confirm your account before signing in.'] } }
+  let userId: string | null = null
+
+  if (autoConfirm) {
+    const admin = createAdminClient()
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      email_confirm: true,
+      user_metadata: { full_name: parsed.data.full_name },
+    })
+    if (createError) {
+      const already = /already|exists|registered/i.test(createError.message)
+      return {
+        error: {
+          form: [already ? 'An account with this email already exists. Sign in instead.' : createError.message],
+        },
+      }
+    }
+    userId = created.user?.id ?? null
+
+    // Establish a session cookie on the request-scoped client (same as login).
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    })
+    if (signInError) {
+      return { error: { form: [signInError.message] } }
+    }
+  } else {
+    // Verification path: normal signUp sends a confirmation email; the user
+    // clicks it before they can sign in.
+    const { data, error } = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: { data: { full_name: parsed.data.full_name } },
+    })
+    if (error) {
+      return { error: { form: [error.message] } }
+    }
+    if (!data.session) {
+      return { error: { form: ['Account created! Check your email to confirm your account before signing in.'] } }
+    }
+    userId = data.user?.id ?? null
   }
 
   // Auto-create profile record for new users.
   // A Postgres trigger (see prisma/migrations/) is the primary mechanism;
   // this upsert is a fallback in case the trigger is not yet deployed.
-  if (data.user) {
+  if (userId) {
     const { error: profileError } = await supabase.from('profiles').upsert({
-      id: data.user.id,
+      id: userId,
       full_name: parsed.data.full_name,
       role: 'student',
     })
@@ -82,7 +128,7 @@ export async function signup(
     }
   }
 
-  redirect('/dashboard')
+  redirect(safeRedirect(formData.get('redirectTo')))
 }
 
 export async function logout(): Promise<void> {

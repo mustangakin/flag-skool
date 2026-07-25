@@ -5,7 +5,12 @@ export const metadata: Metadata = {
   title: 'Sign in — Flag School',
 }
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>
+}) {
+  const { redirectTo } = await searchParams
   return (
     <section>
       <header className="mb-8">
@@ -16,7 +21,7 @@ export default function LoginPage() {
           Sign in to continue learning
         </p>
       </header>
-      <LoginForm />
+      <LoginForm redirectTo={redirectTo} />
     </section>
   )
 }

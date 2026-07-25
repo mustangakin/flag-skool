@@ -33,6 +33,32 @@ export function Toggle({
 }
 
 /**
+ * A "this is a Pro feature" panel shown when a Basic community tries to use a
+ * Pro-only setting (custom URL, affiliates). Links to Billing to upgrade.
+ */
+export function ProUpgradeNotice({ feature, slug }: { feature: string; slug: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent/40 bg-accent/5 px-4 py-3.5">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+          <span className="rounded-pill bg-accent px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-accent-fg">
+            Pro
+          </span>
+          {feature} is a Pro feature
+        </p>
+        <p className="mt-0.5 text-xs text-fg-muted">Upgrade to Pro to unlock it and lower your transaction fee to 2.9%.</p>
+      </div>
+      <a
+        href={`/${slug}/community?settings=billing`}
+        className="shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+      >
+        Upgrade
+      </a>
+    </div>
+  )
+}
+
+/**
  * A feature row that isn't available yet — shown Skool-faithful but locked with
  * a badge (Pro features and delivery-dependent features land with the paid layer).
  */

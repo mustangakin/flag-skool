@@ -82,6 +82,7 @@ export default async function CommunityLayout({
     discoveryListed: community.discovery_listed,
     discoveryCategory: community.discovery_category,
     affiliatePct: community.affiliate_pct,
+    plan: community.plan,
     ownerEmail: user.email ?? null,
     notifPrefs,
   }

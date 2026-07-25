@@ -4,11 +4,14 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateCommunitySettings } from '@/actions/admin/community-settings'
 import { Button } from '@/components/ui/button'
+import { ProUpgradeNotice } from '../settings-ui'
+import { isProPlan } from '@/lib/plans'
 import type { CommunitySettings } from '../types'
 
 const PCT_OPTIONS = [0, 10, 20, 30, 40, 50]
 
 export function AffiliatesTab({ community }: { community: CommunitySettings }) {
+  const isPro = isProPlan(community.plan)
   const [pct, setPct] = useState(community.affiliatePct)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -38,7 +41,9 @@ export function AffiliatesTab({ community }: { community: CommunitySettings }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      {!isPro && <ProUpgradeNotice feature="Affiliates" slug={community.slug} />}
+
+      <div className={`grid grid-cols-3 gap-2 sm:grid-cols-6 ${isPro ? '' : 'pointer-events-none opacity-50'}`}>
         {PCT_OPTIONS.map((option) => {
           const active = option === pct
           return (
@@ -70,7 +75,7 @@ export function AffiliatesTab({ community }: { community: CommunitySettings }) {
       <div className="flex items-center justify-end gap-4 border-t border-border pt-4">
         {error && <p className="text-sm text-danger">{error}</p>}
         {saved && <p className="text-sm text-success">Saved.</p>}
-        <Button onClick={save} isLoading={isPending}>
+        <Button onClick={save} isLoading={isPending} disabled={!isPro}>
           Save changes
         </Button>
       </div>

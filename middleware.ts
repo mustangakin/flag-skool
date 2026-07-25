@@ -14,6 +14,7 @@ const NON_COMMUNITY_SEGMENTS = new Set([
   'api',
   '_next',
   'discover',
+  'create',
   'settings',
   'login',
   'signup',

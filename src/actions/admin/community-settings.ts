@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireCommunityAdmin } from '@/lib/guards'
+import { isProPlan } from '@/lib/plans'
 import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/validations/community'
 
 type Result = { success: true } | { success: false; error: string }
@@ -25,6 +26,16 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
   const p = parsed.data
+
+  // Pro-only gates (defense-in-depth: the UI hides these on Basic, but the
+  // action must reject them too since it's a public boundary).
+  const isPro = isProPlan(community.plan)
+  if (!isPro && p.slug && p.slug !== community.slug) {
+    return { success: false, error: 'A custom URL is a Pro feature. Upgrade to change it.' }
+  }
+  if (!isPro && p.affiliatePct !== undefined && p.affiliatePct > 0) {
+    return { success: false, error: 'Affiliates are a Pro feature. Upgrade to enable them.' }
+  }
 
   // Slug uniqueness (multi-tenant: another community may hold it)
   if (p.slug && p.slug !== community.slug) {

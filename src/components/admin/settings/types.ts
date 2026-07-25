@@ -18,6 +18,8 @@ export type CommunitySettings = {
   discoveryListed: boolean
   discoveryCategory: string | null
   affiliatePct: number
+  /** Platform plan: 'basic' | 'pro'. Gates custom URL + affiliates. */
+  plan: string
   ownerEmail: string | null
   /** This admin's per-community notification toggles (null = never set). */
   notifPrefs: Record<string, boolean> | null

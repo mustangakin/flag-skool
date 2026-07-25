@@ -5,6 +5,8 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { updateCommunitySettings, uploadCommunityAsset } from '@/actions/admin/community-settings'
 import { Button } from '@/components/ui/button'
+import { ProUpgradeNotice } from '../settings-ui'
+import { isProPlan } from '@/lib/plans'
 import type { CommunitySettings } from '../types'
 
 type UploadKind = 'icon' | 'cover'
@@ -80,6 +82,7 @@ function UploadBox({
 }
 
 export function GeneralTab({ community }: { community: CommunitySettings }) {
+  const isPro = isProPlan(community.plan)
   const [name, setName] = useState(community.name)
   const [description, setDescription] = useState(community.description ?? '')
   const [slug, setSlug] = useState(community.slug)
@@ -143,23 +146,27 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
         />
       </label>
 
-      <div className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-2 p-4">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 font-semibold text-fg">✨ Stand out with a custom URL</p>
-          {editingUrl ? (
-            <input
-              value={slug}
-              onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-              className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-link focus:border-accent focus:outline-none"
-            />
-          ) : (
-            <p className="mt-0.5 truncate text-sm text-link">flagschool.com/{slug}</p>
-          )}
+      {isPro ? (
+        <div className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-2 p-4">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 font-semibold text-fg">✨ Stand out with a custom URL</p>
+            {editingUrl ? (
+              <input
+                value={slug}
+                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-link focus:border-accent focus:outline-none"
+              />
+            ) : (
+              <p className="mt-0.5 truncate text-sm text-link">flagschool.com/{slug}</p>
+            )}
+          </div>
+          <Button size="sm" onClick={() => setEditingUrl((v) => !v)}>
+            {editingUrl ? 'Done' : 'Change URL'}
+          </Button>
         </div>
-        <Button size="sm" onClick={() => setEditingUrl((v) => !v)}>
-          {editingUrl ? 'Done' : 'Change URL'}
-        </Button>
-      </div>
+      ) : (
+        <ProUpgradeNotice feature="Custom URL" slug={community.slug} />
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         {(

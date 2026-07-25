@@ -42,16 +42,17 @@ async function main() {
     data: { discovery_listed: true, discovery_category: 'Education', keywords: 'courses, community, africa, creators' },
   })
 
-  // Owners/members come from existing demo profiles (deterministic de3… ids from seed-demo).
-  const demoMembers = await prisma.profile.findMany({
-    where: { id: { startsWith: 'de3' } },
-    select: { id: true },
+  // Owners/members come from Flag Skool's existing members (the ~100 demo users).
+  const demoMembers = await prisma.membership.findMany({
+    where: { community_id: flagSkool.id, status: 'active' },
+    orderBy: { joined_at: 'asc' },
+    select: { user_id: true },
     take: 60,
   })
   if (demoMembers.length < 6) {
-    console.warn('Few demo profiles found; member counts will be low. Run seed-demo first for richer data.')
+    console.warn('Few members found; counts will be low. Run seed-demo first for richer data.')
   }
-  const ids = demoMembers.map((m) => m.id)
+  const ids = demoMembers.map((m) => m.user_id)
   const owner = ids[0] ?? flagSkool.owner_id
 
   for (let i = 0; i < DEMO.length; i++) {

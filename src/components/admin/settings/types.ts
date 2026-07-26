@@ -26,6 +26,14 @@ export type CommunitySettings = {
   payoutAccountName: string | null
   payoutAccountNumber: string | null
   payoutBankCode: string | null
+  /** Billing snapshot (owner's card + subscription) for the Billing tab. */
+  planInterval: string
+  subscriptionStatus: string | null
+  trialEndsAt: string | null
+  cardLast4: string | null
+  cardBrand: string | null
+  hasCard: boolean
+  paystackConfigured: boolean
   ownerEmail: string | null
   /** This admin's per-community notification toggles (null = never set). */
   notifPrefs: Record<string, boolean> | null

@@ -10,12 +10,20 @@ import {
   isActiveMember,
 } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
+import { isPaystackConfigured } from '@/lib/paystack'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
 import { CommunityRail } from '@/components/community/community-rail'
+import { TrialBanner } from '@/components/community/trial-banner'
 import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
+
+/** Whole days remaining until a date (impurity kept out of the render body). */
+function daysUntil(when: Date | null): number | null {
+  if (!when) return null
+  return Math.ceil((when.getTime() - Date.now()) / 86_400_000)
+}
 
 export default async function CommunityLayout({
   children,
@@ -64,6 +72,14 @@ export default async function CommunityLayout({
     : null
   const notifPrefs = (adminRow?.notif_prefs as Record<string, boolean> | null) ?? null
 
+  // Owner's saved card (for the Billing tab). Only admins can open Settings.
+  const ownerCard = isAdmin
+    ? await prisma.profile.findUnique({
+        where: { id: community.owner_id },
+        select: { card_last4: true, card_brand: true, paystack_authorization_code: true },
+      })
+    : null
+
   // visible_tabs null = all shown; otherwise it lists the visible toggleable keys,
   // so any toggleable key NOT in the list is hidden.
   const visibleTabs = community.visible_tabs as string[] | null
@@ -97,9 +113,25 @@ export default async function CommunityLayout({
     payoutAccountName: community.payout_account_name,
     payoutAccountNumber: community.payout_account_number,
     payoutBankCode: community.payout_bank_code,
+    planInterval: community.plan_interval,
+    subscriptionStatus: community.subscription_status,
+    trialEndsAt: community.trial_ends_at ? community.trial_ends_at.toISOString() : null,
+    cardLast4: ownerCard?.card_last4 ?? null,
+    cardBrand: ownerCard?.card_brand ?? null,
+    hasCard: Boolean(ownerCard?.paystack_authorization_code),
+    paystackConfigured: isPaystackConfigured(),
     ownerEmail: user.email ?? null,
     notifPrefs,
   }
+
+  // Trial nudge for admins: still on trial (no active subscription) with time left.
+  const trialDaysLeft = daysUntil(community.trial_ends_at)
+  const showTrialBanner =
+    isAdmin &&
+    community.subscription_status !== 'active' &&
+    community.subscription_status !== 'canceled' &&
+    trialDaysLeft !== null &&
+    trialDaysLeft > 0
 
   return (
     <div className={`min-h-screen bg-bg ${hasRail ? 'lg:pl-16' : ''}`}>
@@ -116,6 +148,9 @@ export default async function CommunityLayout({
         community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
         memberCommunities={memberOf}
       />
+      {showTrialBanner && trialDaysLeft !== null && (
+        <TrialBanner slug={community.slug} daysLeft={trialDaysLeft} />
+      )}
       <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
       {isAdmin && <SettingsModal community={settings} role={adminRole} />}

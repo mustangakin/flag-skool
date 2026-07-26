@@ -2,6 +2,10 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   images: {
+    // Demo avatars from dicebear are SVG; allow them (sandboxed via CSP below).
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       // Deterministic placeholder avatars (dev/demo data only).
       { protocol: 'https', hostname: 'api.dicebear.com' },

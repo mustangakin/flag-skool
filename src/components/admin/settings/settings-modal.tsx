@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { SETTINGS_TABS, type CommunitySettings, type SettingsTabKey } from './types'
-import { ComingSoonTab } from './tabs/coming-soon-tab'
 import { GeneralTab } from './tabs/general-tab'
 import { PricingTab } from './tabs/pricing-tab'
 import { CommunityTab } from './tabs/community-tab'
@@ -16,6 +15,7 @@ import { DiscoveryTab } from './tabs/discovery-tab'
 import { AffiliatesTab } from './tabs/affiliates-tab'
 import { DashboardTab } from './tabs/dashboard-tab'
 import { PayoutsTab } from './tabs/payouts-tab'
+import { BillingTab } from './tabs/billing-tab'
 
 type SettingsModalProps = {
   community: CommunitySettings
@@ -159,13 +159,6 @@ function TabContent({ tab, community }: { tab: SettingsTabKey; community: Commun
   if (tab === 'discovery') return <DiscoveryTab community={community} />
   if (tab === 'affiliates') return <AffiliatesTab community={community} />
   if (tab === 'payouts') return <PayoutsTab community={community} />
-  if (tab === 'billing') {
-    return (
-      <ComingSoonTab
-        title="Billing"
-        description="Manage your platform plan and payment method. Available with the multi-community launch."
-      />
-    )
-  }
+  if (tab === 'billing') return <BillingTab community={community} />
   return null
 }

@@ -237,3 +237,11 @@ export async function disableSubscription(input: { code: string; token: string }
     body: JSON.stringify(input),
   })
 }
+
+/** Refund a transaction (used to reverse the small card-capture verification charge). */
+export async function refundTransaction(reference: string, amountKobo?: number): Promise<void> {
+  await paystackRequest('/refund', {
+    method: 'POST',
+    body: JSON.stringify({ transaction: reference, ...(amountKobo ? { amount: amountKobo } : {}) }),
+  })
+}

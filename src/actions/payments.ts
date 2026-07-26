@@ -62,7 +62,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
       email: user.email,
       amount: community.price_kobo,
       reference: payment.paystack_reference,
-      callback_url: `${appUrl()}/${community.slug}?payment=success`,
+      callback_url: `${appUrl()}/api/payment/callback?slug=${community.slug}`,
       subaccount: community.paystack_subaccount_code,
       bearer: 'subaccount', // owner bears Paystack processing; platform's fee stays clean margin
       metadata: { kind: 'membership', community_id: community.id, user_id: user.id, payment_id: payment.id },

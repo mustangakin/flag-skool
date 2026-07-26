@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { prisma } from '@/lib/prisma'
 import { verifyWebhookSignature } from '@/lib/paystack'
+import { grantAccessForPayment } from '@/lib/payments/grant'
 
 /** Extract a Paystack subscription code from the varied event payloads. */
 function subscriptionCodeFrom(data: Record<string, unknown>): string | null {
@@ -32,40 +33,7 @@ async function handleChargeSuccess(data: Record<string, unknown>): Promise<void>
   const channel = typeof data.channel === 'string' ? data.channel : null
   const paidAt = typeof data.paid_at === 'string' ? new Date(data.paid_at) : new Date()
 
-  await prisma.$transaction(async (tx) => {
-    // Optimistic lock: only the first delivery flips pending -> success.
-    const updated = await tx.payment.updateMany({
-      where: { id: payment.id, paystack_status: { not: 'success' } },
-      data: { paystack_status: 'success', amount_kobo: amount, channel, paid_at: paidAt },
-    })
-    if (updated.count === 0) return
-
-    if (payment.kind === 'membership' && payment.community_id) {
-      await tx.membership.upsert({
-        where: {
-          community_id_user_id: { community_id: payment.community_id, user_id: payment.user_id },
-        },
-        create: {
-          community_id: payment.community_id,
-          user_id: payment.user_id,
-          payment_id: payment.id,
-          status: 'active',
-        },
-        update: { status: 'active', payment_id: payment.id },
-      })
-    } else if (payment.course_id) {
-      await tx.enrollment.upsert({
-        where: { user_id_course_id: { user_id: payment.user_id, course_id: payment.course_id } },
-        create: {
-          user_id: payment.user_id,
-          course_id: payment.course_id,
-          payment_id: payment.id,
-          status: 'active',
-        },
-        update: { status: 'active', payment_id: payment.id },
-      })
-    }
-  })
+  await grantAccessForPayment(payment, { channel, paidAt })
 }
 
 /** Move a community's subscription to a new status by its subscription code. */

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import {
-  getCurrentCommunity,
+  getCommunityBySlug,
   getCommunityAdminRole,
   getUserCommunities,
   mergeUserCommunities,
@@ -40,7 +40,7 @@ export default async function CommunityLayout({
 
   if (!user) redirect(`/login?redirectTo=/${communitySlug}/community`)
 
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   if (!community) redirect('/')
 
   const [profile, membership] = await Promise.all([
@@ -139,6 +139,7 @@ export default async function CommunityLayout({
       {hasRail && <CommunityRail communities={railCommunities} activeSlug={community.slug} />}
       <CommunityTopNav
         user={{
+          id: user.id,
           name: profile?.full_name ?? 'Member',
           handle: profile?.handle ?? null,
           avatarUrl: profile?.avatar_url ?? null,

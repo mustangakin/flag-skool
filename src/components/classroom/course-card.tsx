@@ -66,6 +66,8 @@ export function CourseCard({
   return (
     <Link
       href={`/${communitySlug}/classroom/${course.slug}`}
+      target="_blank"
+      rel="noopener noreferrer"
       className="group block transition-transform duration-150 hover:-translate-y-0.5"
     >
       <CardInner course={course} />

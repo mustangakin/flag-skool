@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getCurrentCommunity, getCommunityStats, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
+import { getCommunityBySlug, getCommunityStats, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
 import { getMemberCounts, getMembers } from '@/lib/members'
 import {
   MEMBER_SORTS,
@@ -22,13 +22,17 @@ export const metadata: Metadata = { title: 'Members — Flag Skool' }
 
 const VALID: MemberFilter[] = ['all', 'admins', 'online']
 
-type PageProps = { searchParams: Promise<{ filter?: string; status?: string; sort?: string }> }
+type PageProps = {
+  params: Promise<{ communitySlug: string }>
+  searchParams: Promise<{ filter?: string; status?: string; sort?: string }>
+}
 
-export default async function MembersPage({ searchParams }: PageProps) {
+export default async function MembersPage({ params, searchParams }: PageProps) {
+  const { communitySlug } = await params
   const { filter: raw, status: rawStatus, sort: rawSort } = await searchParams
   const filter: MemberFilter = VALID.includes(raw as MemberFilter) ? (raw as MemberFilter) : 'all'
 
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   const viewer = await getViewerProfile()
   if (!community) return null
 
@@ -71,13 +75,9 @@ export default async function MembersPage({ searchParams }: PageProps) {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    {m.handle ? (
-                      <Link href={`/u/${m.handle}`} className="font-semibold text-fg hover:underline">
-                        {m.name}
-                      </Link>
-                    ) : (
-                      <span className="font-semibold text-fg">{m.name}</span>
-                    )}
+                    <Link href={`/u/${m.handle ?? m.id}`} className="font-semibold text-fg hover:underline">
+                      {m.name}
+                    </Link>
                     {m.handle && <span className="text-xs text-fg-subtle">@{m.handle}</span>}
                     {isAdmin && m.status !== 'active' && (
                       <span className="rounded-pill bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-fg-subtle">

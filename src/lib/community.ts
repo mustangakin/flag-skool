@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { computeLevel } from '@/lib/gamification'
+import { isCommunitySlugSegment } from '@/lib/community-slugs'
 import type { Community, Membership } from '@prisma/client'
 
 /** Request header the middleware sets to the resolved community slug (if any). */
@@ -71,9 +72,33 @@ export const getCommunity = cache(async (): Promise<Community | null> => {
  * Falls back to the primary community when no slug is in context.
  */
 export async function getCurrentCommunity(): Promise<Community | null> {
-  const slug = (await headers()).get(COMMUNITY_SLUG_HEADER)
-  if (slug) return getCommunityBySlug(slug)
+  const h = await headers()
+
+  // 1) Middleware-set header (page/layout renders under a community route).
+  const headerSlug = h.get(COMMUNITY_SLUG_HEADER)
+  if (headerSlug) return getCommunityBySlug(headerSlug)
+
+  // 2) Server Actions don't reliably receive the header, but their request's
+  // Referer is the community page they were invoked from — parse the slug from it.
+  const refererSlug = communitySlugFromReferer(h.get('referer'))
+  if (refererSlug) {
+    const community = await getCommunityBySlug(refererSlug)
+    if (community) return community
+  }
+
+  // 3) Fallback: the primary community (settings/account routes with no tenant).
   return getCommunity()
+}
+
+/** Extract a community slug from a Referer URL, or null if it isn't a community path. */
+function communitySlugFromReferer(referer: string | null): string | null {
+  if (!referer) return null
+  try {
+    const firstSegment = new URL(referer).pathname.split('/')[1] ?? ''
+    return isCommunitySlugSegment(firstSegment) ? firstSegment : null
+  } catch {
+    return null
+  }
 }
 
 /** The caller's admin role on a specific community (owner|admin|moderator), or null. */

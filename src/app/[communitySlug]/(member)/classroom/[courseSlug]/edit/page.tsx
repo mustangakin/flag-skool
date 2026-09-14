@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { getCurrentCommunity, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
+import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
 import { getEditableCourse } from '@/lib/classroom'
 import { LessonManager } from '@/components/admin/lesson-manager'
 import { Card } from '@/components/ui/card'
@@ -12,7 +12,7 @@ type PageProps = { params: Promise<{ communitySlug: string; courseSlug: string }
 
 export default async function EditCoursePage({ params }: PageProps) {
   const { communitySlug, courseSlug } = await params
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 

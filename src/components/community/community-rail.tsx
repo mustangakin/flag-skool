@@ -3,9 +3,13 @@ import Image from 'next/image'
 import type { SwitcherCommunity } from '@/lib/community'
 
 function RailIcon({ community, active }: { community: SwitcherCommunity; active: boolean }) {
+  // Skool-style: switching to another community opens it in a new browser tab;
+  // the active one stays in place (clicking it is a no-op nav).
   return (
     <Link
       href={`/${community.slug}/community`}
+      target={active ? undefined : '_blank'}
+      rel={active ? undefined : 'noopener noreferrer'}
       title={community.name}
       aria-label={community.name}
       aria-current={active ? 'true' : undefined}

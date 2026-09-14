@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { logout } from '@/actions/auth'
 import { Avatar } from '@/components/ui/avatar'
-import { Dropdown } from '@/components/ui/dropdown'
+import { Dropdown, useDropdownClose } from '@/components/ui/dropdown'
 import { NotificationsBell } from '@/components/community/notifications-bell'
 import { SearchBar } from '@/components/community/search-bar'
 import { CommunitySwitcher } from '@/components/community/community-switcher'
 import type { SwitcherCommunity } from '@/lib/community'
 
 export type TopNavUser = {
+  id: string
   name: string
   handle: string | null
   avatarUrl: string | null
@@ -27,6 +28,16 @@ type CommunityTopNavProps = {
   user: TopNavUser
   community: TopNavCommunity
   memberCommunities: SwitcherCommunity[]
+}
+
+/** A dropdown menu row that navigates AND closes the panel on click. */
+function MenuLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const close = useDropdownClose()
+  return (
+    <Link href={href} onClick={close} className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2">
+      {children}
+    </Link>
+  )
 }
 
 function IconChat() {
@@ -47,7 +58,7 @@ export function CommunityTopNav({ user, community, memberCommunities }: Communit
         {/* Wide centered search */}
         <div className="hidden flex-1 justify-center md:flex">
           <div className="w-full max-w-xl">
-            <SearchBar />
+            <SearchBar slug={community.slug} />
           </div>
         </div>
 
@@ -55,7 +66,7 @@ export function CommunityTopNav({ user, community, memberCommunities }: Communit
           <Link href={`/${community.slug}/chat`} aria-label="Chats" className="grid size-10 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg">
             <IconChat />
           </Link>
-          <NotificationsBell />
+          <NotificationsBell slug={community.slug} />
 
           <Dropdown
             label="Account menu"
@@ -66,21 +77,10 @@ export function CommunityTopNav({ user, community, memberCommunities }: Communit
               {user.handle && <p className="text-xs text-fg-subtle">@{user.handle}</p>}
             </div>
             <div className="border-t border-border py-1">
-              {user.handle && (
-                <Link href={`/u/${user.handle}`} className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2">
-                  Profile
-                </Link>
-              )}
-              <Link href="/settings/profile" className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2">
-                Settings
-              </Link>
+              <MenuLink href={`/u/${user.handle ?? user.id}`}>Profile</MenuLink>
+              <MenuLink href="/settings/profile">Settings</MenuLink>
               {user.isAdmin && (
-                <Link
-                  href={`/${community.slug}/community?settings=dashboard`}
-                  className="block px-4 py-2.5 text-sm text-fg hover:bg-surface-2"
-                >
-                  Admin
-                </Link>
+                <MenuLink href={`/${community.slug}/community?settings=dashboard`}>Admin</MenuLink>
               )}
             </div>
             <form action={logout} className="border-t border-border">

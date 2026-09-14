@@ -62,8 +62,8 @@ export async function startThread(otherUserId: string): Promise<StartResult> {
 }
 
 /** All threads for the current member, most recent first. */
-export async function getThreads(): Promise<ThreadSummary[]> {
-  const ctx = await requireMember()
+export async function getThreads(communityId?: string): Promise<ThreadSummary[]> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return []
   const { userId } = ctx.value
 

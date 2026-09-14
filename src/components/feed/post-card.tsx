@@ -30,7 +30,9 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
             <Avatar src={post.author.avatarUrl} name={post.author.name} size="md" level={post.author.level} />
             <div className="leading-tight">
               <p className="flex items-center gap-1 text-sm font-semibold text-fg">
-                {post.author.name}
+                <Link href={`/u/${post.author.handle ?? post.author.id}`} className="hover:underline">
+                  {post.author.name}
+                </Link>
                 {post.author.isAdmin && <span aria-label="Admin" className="text-accent">★</span>}
               </p>
               <p className="mt-0.5 text-xs text-fg-subtle">

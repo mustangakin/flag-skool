@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { requireMember } from '@/lib/guards'
 import { computeLevel } from '@/lib/gamification'
 import { dayKeyInTz } from '@/lib/dates'
 import { accountSchema, updateProfileSchema } from '@/lib/validations/profile'
@@ -36,14 +35,26 @@ export type HeatmapCell = { date: string; count: number }
 
 const ONLINE_WINDOW_MS = 5 * 60 * 1000
 
-/** Public member profile by handle (viewer-aware for follow state / self). */
-export async function getProfileByHandle(handle: string): Promise<ProfileView | null> {
-  const ctx = await requireMember()
-  if (!ctx.ok) return null
-  const viewerId = ctx.value.userId
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Public member profile by handle OR user id (viewer-aware for follow state /
+ * self). Accepting the id as a fallback keeps profiles reachable even when a
+ * member has no handle yet.
+ */
+export async function getProfileByHandle(handleOrId: string): Promise<ProfileView | null> {
+  // A profile is a global member card, not community-scoped — any signed-in user
+  // may view it. (Gating on community membership here wrongly 404s the /u/ route,
+  // which carries no community context.)
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+  const viewerId = user.id
 
   const profile = await prisma.profile.findUnique({
-    where: { handle },
+    where: UUID_RE.test(handleOrId) ? { id: handleOrId } : { handle: handleOrId },
     select: {
       id: true,
       full_name: true,

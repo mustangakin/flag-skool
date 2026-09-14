@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getCurrentCommunity, getViewerProfile } from '@/lib/community'
+import { getCommunityBySlug, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { getSignedVideoUrl } from '@/lib/supabase/storage'
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ClassroomLessonPage({ params }: Props) {
   const { communitySlug, courseSlug, lessonId } = await params
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getCurrentCommunity, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
+import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
 import { getClassroomCourses } from '@/lib/classroom'
 import { CourseCard } from '@/components/classroom/course-card'
 import { ClassroomAdminGrid } from '@/components/classroom/classroom-admin-grid'
@@ -7,8 +7,13 @@ import { Card } from '@/components/ui/card'
 
 export const metadata: Metadata = { title: 'Classroom — Flag Skool' }
 
-export default async function ClassroomPage() {
-  const community = await getCurrentCommunity()
+export default async function ClassroomPage({
+  params,
+}: {
+  params: Promise<{ communitySlug: string }>
+}) {
+  const { communitySlug } = await params
+  const community = await getCommunityBySlug(communitySlug)
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 

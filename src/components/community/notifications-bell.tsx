@@ -9,7 +9,7 @@ import { relativeTime } from '@/lib/time'
 
 const POLL_MS = 30_000
 
-export function NotificationsBell() {
+export function NotificationsBell({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<NotificationView[]>([])
   const [unread, setUnread] = useState(0)
@@ -84,7 +84,7 @@ export function NotificationsBell() {
                   </div>
                 )
                 return n.postId ? (
-                  <Link key={n.id} href={`/community/post/${n.postId}`} onClick={() => setOpen(false)}>
+                  <Link key={n.id} href={`/${slug}/community/post/${n.postId}`} onClick={() => setOpen(false)}>
                     {inner}
                   </Link>
                 ) : (

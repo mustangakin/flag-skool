@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPost } from '@/actions/posts'
 import { getComments } from '@/actions/comments'
-import { getViewerProfile } from '@/lib/community'
+import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
 import { Avatar } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
 import { LikeButton } from '@/components/feed/like-button'
@@ -19,10 +19,13 @@ type PageProps = { params: Promise<{ communitySlug: string; postId: string }> }
 export default async function PostDetailPage({ params }: PageProps) {
   const { communitySlug, postId } = await params
 
-  const [post, viewer] = await Promise.all([getPost(postId), getViewerProfile()])
+  const community = await getCommunityBySlug(communitySlug)
+  if (!community) notFound()
+
+  const [post, viewer] = await Promise.all([getPost(postId, community.id), getViewerProfile()])
   if (!post || !viewer) notFound()
 
-  const comments = await getComments(postId)
+  const comments = await getComments(postId, community.id)
   const canDelete = post.author.id === viewer.id || viewer.isAdmin
 
   return (
@@ -36,7 +39,11 @@ export default async function PostDetailPage({ params }: PageProps) {
           <div className="flex items-center gap-3">
             <Avatar src={post.author.avatarUrl} name={post.author.name} size="md" level={post.author.level} />
             <div>
-              <p className="text-sm font-semibold text-fg">{post.author.name}</p>
+              <p className="text-sm font-semibold text-fg">
+                <Link href={`/u/${post.author.handle ?? post.author.id}`} className="hover:underline">
+                  {post.author.name}
+                </Link>
+              </p>
               <p className="text-xs text-fg-subtle">
                 <TimeAgo iso={post.createdAt} />
                 {post.category && ` · ${post.category.emoji ?? ''} ${post.category.name}`}

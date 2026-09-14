@@ -1,30 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isCommunitySlugSegment } from '@/lib/community-slugs'
 
 /** Explicit-auth non-community routes (community member pages gate themselves in-layout). */
 const PROTECTED_PATHS = ['/dashboard', '/learn', '/settings', '/u', '/chat', '/admin']
-
-/**
- * First-path-segments that are app routes, NOT community slugs. The community
- * URL model is root-path (skool.com/{group}), so anything else at the root is a
- * community — unless it's one of these (kept in sync with RESERVED_COMMUNITY_SLUGS).
- */
-const NON_COMMUNITY_SEGMENTS = new Set([
-  '',
-  'api',
-  '_next',
-  'discover',
-  'create',
-  'settings',
-  'login',
-  'signup',
-  'u',
-  'dashboard',
-  'learn',
-  'admin',
-  'about',
-  'onboarding',
-])
 
 const COMMUNITY_SLUG_HEADER = 'x-community-slug'
 
@@ -34,8 +13,7 @@ export async function middleware(request: NextRequest) {
 
   // Resolve a community slug from the root segment and pass it downstream.
   const requestHeaders = new Headers(request.headers)
-  const isCommunityPath =
-    firstSegment !== '' && !NON_COMMUNITY_SEGMENTS.has(firstSegment) && !firstSegment.includes('.')
+  const isCommunityPath = isCommunitySlugSegment(firstSegment)
   if (isCommunityPath) {
     requestHeaders.set(COMMUNITY_SLUG_HEADER, firstSegment)
   } else {
@@ -54,6 +32,10 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          // Sync the forwarded cookie header so downstream Server Components in
+          // this same request read the freshly rotated cookies, not the stale
+          // pre-refresh snapshot captured above.
+          requestHeaders.set('cookie', request.cookies.toString())
           supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
@@ -71,7 +53,12 @@ export async function middleware(request: NextRequest) {
   if (PROTECTED_PATHS.some((p) => path.startsWith(p)) && !user) {
     const redirectUrl = new URL('/login', request.url)
     redirectUrl.searchParams.set('redirectTo', path)
-    return NextResponse.redirect(redirectUrl)
+    // Carry over any auth cookies that getUser() rotated/cleared onto the
+    // redirect response — otherwise the browser keeps a stale (single-use)
+    // refresh token and stays wedged in a logged-out loop.
+    const redirectResponse = NextResponse.redirect(redirectUrl)
+    supabaseResponse.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie))
+    return redirectResponse
   }
 
   return supabaseResponse

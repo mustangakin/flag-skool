@@ -54,18 +54,22 @@ export async function requireCommunityAdmin(
 
 /**
  * Server-action gate: ensures the caller is signed in AND an active member of
- * the primary community. This is the primary authorization check for all
- * community mutations (RLS is defense-in-depth; Prisma connects with a role
- * that bypasses it).
+ * the community. This is the primary authorization check for all community
+ * mutations (RLS is defense-in-depth; Prisma connects with a role that bypasses
+ * it). `communityId` pins the tenant explicitly — render-time reads pass the
+ * page's resolved community id; client-invoked mutations omit it and fall back
+ * to `getCurrentCommunity()` (which resolves from the request).
  */
-export async function requireMember(): Promise<GuardResult<MemberContext>> {
+export async function requireMember(communityId?: string): Promise<GuardResult<MemberContext>> {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { ok: false, error: 'You must be signed in.' }
 
-  const community = await getCurrentCommunity()
+  const community = communityId
+    ? await prisma.community.findUnique({ where: { id: communityId } })
+    : await getCurrentCommunity()
   if (!community) return { ok: false, error: 'Community not found.' }
 
   const [membership, adminRole] = await Promise.all([

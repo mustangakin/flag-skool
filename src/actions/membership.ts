@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentCommunity } from '@/lib/community'
+import { ensureProfile } from '@/lib/profile'
 
 type JoinResult = { success: true } | { success: false; error: string }
 
@@ -20,6 +21,14 @@ export async function joinFree(): Promise<JoinResult> {
 
   if (!user) {
     return { success: false, error: 'You must be signed in to join.' }
+  }
+
+  // Self-heal: guarantee the profiles row (FK target of memberships.user_id)
+  // exists — accounts created before profile creation was fixed may be missing it.
+  const profile = await ensureProfile(user.id, user.user_metadata?.full_name as string | undefined)
+  if (!profile.ok) {
+    console.error('[joinFree] ensureProfile failed', profile.error)
+    return { success: false, error: 'Could not join right now. Please try again.' }
   }
 
   const community = await getCurrentCommunity()
@@ -43,7 +52,8 @@ export async function joinFree(): Promise<JoinResult> {
       update: { status: 'active' },
       create: { community_id: community.id, user_id: user.id, status: 'active' },
     })
-  } catch {
+  } catch (err) {
+    console.error('[joinFree] membership upsert failed', err)
     return { success: false, error: 'Could not join right now. Please try again.' }
   }
 

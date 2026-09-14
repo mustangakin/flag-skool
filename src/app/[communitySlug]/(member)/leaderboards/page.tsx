@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getViewerProfile, getCurrentCommunity } from '@/lib/community'
+import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
 import { getLeaderboard, getLevelDistribution } from '@/actions/leaderboard'
 import { Avatar } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
@@ -9,16 +9,24 @@ import { levelName, levelProgress, pointsToNextLevel } from '@/lib/gamification'
 
 export const metadata: Metadata = { title: 'Leaderboards — Flag Skool' }
 
-export default async function LeaderboardsPage() {
-  const [viewer, community] = await Promise.all([getViewerProfile(), getCurrentCommunity()])
+export default async function LeaderboardsPage({
+  params,
+}: {
+  params: Promise<{ communitySlug: string }>
+}) {
+  const { communitySlug } = await params
+  const [viewer, community] = await Promise.all([
+    getViewerProfile(),
+    getCommunityBySlug(communitySlug),
+  ])
   if (!viewer || !community) return null
 
   const chatUnlockLevel = community.chat_unlock_level
   const [weekly, monthly, allTime, distribution] = await Promise.all([
-    getLeaderboard('7d'),
-    getLeaderboard('30d'),
-    getLeaderboard('all'),
-    getLevelDistribution(),
+    getLeaderboard('7d', community.id),
+    getLeaderboard('30d', community.id),
+    getLeaderboard('all', community.id),
+    getLevelDistribution(community.id),
   ])
 
   const toNext = pointsToNextLevel(viewer.points)

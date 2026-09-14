@@ -32,6 +32,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
     <div className="min-h-screen bg-bg">
       <CommunityTopNav
         user={{
+          id: user.id,
           name: profile?.full_name ?? 'Member',
           handle: profile?.handle ?? null,
           avatarUrl: profile?.avatar_url ?? null,

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import { useOnClickOutside } from '@/hooks/use-on-click-outside'
 
 type Align = 'left' | 'right'
@@ -11,6 +11,17 @@ type DropdownProps = {
   align?: Align
   menuClassName?: string
   label?: string
+}
+
+// Lets menu items close the panel on their OWN click, instead of a blanket
+// container handler. A container-level onClick unmounts the panel in the same
+// click tick, which cancels a native <form> submit (e.g. sign out) before the
+// browser dispatches it — so navigation/actions must own their own close.
+const DropdownCloseContext = createContext<() => void>(() => {})
+
+/** Close the enclosing <Dropdown> — call from a menu item's onClick. */
+export function useDropdownClose(): () => void {
+  return useContext(DropdownCloseContext)
 }
 
 /**
@@ -41,15 +52,16 @@ export function Dropdown({
         {trigger}
       </button>
       {open && (
-        <div
-          role="menu"
-          onClick={() => setOpen(false)}
-          className={`absolute z-50 mt-2 min-w-56 overflow-hidden rounded-card border border-border bg-surface shadow-lg ${
-            align === 'right' ? 'right-0' : 'left-0'
-          } ${menuClassName}`.trim()}
-        >
-          {children}
-        </div>
+        <DropdownCloseContext.Provider value={() => setOpen(false)}>
+          <div
+            role="menu"
+            className={`absolute z-50 mt-2 min-w-56 overflow-hidden rounded-card border border-border bg-surface shadow-lg ${
+              align === 'right' ? 'right-0' : 'left-0'
+            } ${menuClassName}`.trim()}
+          >
+            {children}
+          </div>
+        </DropdownCloseContext.Provider>
       )}
     </div>
   )
@@ -63,11 +75,15 @@ type DropdownItemProps = {
 
 /** A single row in a dropdown menu. Use inside <Dropdown>. */
 export function DropdownItem({ children, onSelect }: DropdownItemProps) {
+  const close = useDropdownClose()
   return (
     <button
       type="button"
       role="menuitem"
-      onClick={onSelect}
+      onClick={() => {
+        onSelect?.()
+        close()
+      }}
       className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-fg transition-colors hover:bg-surface-2"
     >
       {children}

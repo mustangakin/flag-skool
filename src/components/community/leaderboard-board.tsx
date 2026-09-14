@@ -14,12 +14,13 @@ export function LeaderboardBoard({ title, entries }: { title: string; entries: L
       ) : (
         <ol className="space-y-2">
           {entries.map((entry) => {
-            const nameEl = entry.handle ? (
-              <Link href={`/u/${entry.handle}`} className="truncate font-medium text-fg hover:underline">
+            const nameEl = (
+              <Link
+                href={`/u/${entry.handle ?? entry.userId}`}
+                className="truncate font-medium text-fg hover:underline"
+              >
                 {entry.name}
               </Link>
-            ) : (
-              <span className="truncate font-medium text-fg">{entry.name}</span>
             )
             return (
               <li key={entry.userId} className="flex items-center gap-3">

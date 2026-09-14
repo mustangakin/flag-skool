@@ -5,7 +5,7 @@ import { requireMember } from '@/lib/guards'
 
 export type SearchResults = {
   posts: { id: string; title: string; snippet: string }[]
-  members: { handle: string | null; name: string; avatarUrl: string | null }[]
+  members: { id: string; handle: string | null; name: string; avatarUrl: string | null }[]
   courses: { slug: string; title: string }[]
 }
 
@@ -42,7 +42,7 @@ export async function searchCommunity(query: string): Promise<SearchResults> {
         },
       },
       take: 5,
-      select: { user: { select: { full_name: true, handle: true, avatar_url: true } } },
+      select: { user: { select: { id: true, full_name: true, handle: true, avatar_url: true } } },
     }),
     prisma.course.findMany({
       where: { community_id: community.id, status: 'published', title: { contains: q, mode: 'insensitive' } },
@@ -58,6 +58,7 @@ export async function searchCommunity(query: string): Promise<SearchResults> {
       snippet: p.body.slice(0, 100),
     })),
     members: memberships.map((m) => ({
+      id: m.user.id,
       handle: m.user.handle,
       name: m.user.full_name ?? 'Member',
       avatarUrl: m.user.avatar_url,

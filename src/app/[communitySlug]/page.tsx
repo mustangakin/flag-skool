@@ -79,7 +79,7 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
                 shortly and you&apos;ll be in.
               </div>
             ) : !user ? (
-              <Link href={`/signup?redirectTo=/${community.slug}`}>
+              <Link href="/signup">
                 <Button size="lg" className="w-full">
                   Sign up to join
                 </Button>

@@ -120,8 +120,8 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
 }
 
 /** Read all comments for a post as view models, oldest first. */
-export async function getComments(postId: string): Promise<CommentView[]> {
-  const ctx = await requireMember()
+export async function getComments(postId: string, communityId?: string): Promise<CommentView[]> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return []
   const viewerId = ctx.value.userId
 

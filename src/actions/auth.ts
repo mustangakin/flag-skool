@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ensureProfile } from '@/lib/profile'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
 type AuthState = {
@@ -33,10 +34,16 @@ export async function login(
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
 
   if (error) {
     return { error: { form: [error.message] } }
+  }
+
+  // Self-heal: accounts created before profile creation was fixed have an auth
+  // user but no `profiles` row. Create it on sign-in so downstream reads/joins work.
+  if (data.user) {
+    await ensureProfile(data.user.id, data.user.user_metadata?.full_name as string | undefined)
   }
 
   redirect(safeRedirect(formData.get('redirectTo')))
@@ -67,9 +74,9 @@ export async function signup(
     process.env.AUTH_AUTO_CONFIRM !== 'false' && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
 
   let userId: string | null = null
+  const admin = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : null
 
-  if (autoConfirm) {
-    const admin = createAdminClient()
+  if (autoConfirm && admin) {
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email: parsed.data.email,
       password: parsed.data.password,
@@ -111,18 +118,15 @@ export async function signup(
     userId = data.user?.id ?? null
   }
 
-  // Auto-create profile record for new users.
-  // A Postgres trigger (see prisma/migrations/) is the primary mechanism;
-  // this upsert is a fallback in case the trigger is not yet deployed.
+  // Auto-create profile record for new users. The handle_new_user Postgres
+  // trigger is the primary mechanism; ensureProfile is an idempotent fallback
+  // (service-role, bypasses RLS) for when the trigger is not deployed.
   if (userId) {
-    const { error: profileError } = await supabase.from('profiles').upsert({
-      id: userId,
-      full_name: parsed.data.full_name,
-      role: 'student',
-    })
-    if (profileError) {
+    const profile = await ensureProfile(userId, parsed.data.full_name)
+    if (!profile.ok) {
       // Profile creation failed — sign the user out so they aren't in a broken
       // half-created state, then surface the error.
+      console.error('[signup] ensureProfile failed', profile.error)
       await supabase.auth.signOut()
       return { error: { form: ['Account setup failed. Please try again.'] } }
     }

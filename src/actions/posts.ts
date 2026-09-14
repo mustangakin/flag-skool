@@ -90,8 +90,11 @@ type GetFeedArgs = {
  * returned only on the first page (cursor null); the paginated body excludes
  * them and is ordered by last activity (keyset on last_activity_at, id).
  */
-export async function getFeed({ categorySlug, cursor }: GetFeedArgs = {}): Promise<FeedPage> {
-  const ctx = await requireMember()
+export async function getFeed(
+  { categorySlug, cursor }: GetFeedArgs = {},
+  communityId?: string,
+): Promise<FeedPage> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return { posts: [], pinned: [], nextCursor: null }
   const { community, userId } = ctx.value
 
@@ -141,8 +144,8 @@ export async function getFeed({ categorySlug, cursor }: GetFeedArgs = {}): Promi
 }
 
 /** Read a single post as a view model, or null if not visible to the member. */
-export async function getPost(postId: string): Promise<PostView | null> {
-  const ctx = await requireMember()
+export async function getPost(postId: string, communityId?: string): Promise<PostView | null> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return null
 
   const post = await prisma.post.findUnique({ where: { id: postId }, include: postInclude })

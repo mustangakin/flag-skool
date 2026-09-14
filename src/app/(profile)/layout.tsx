@@ -33,6 +33,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
       <PresencePing />
       <CommunityTopNav
         user={{
+          id: user.id,
           name: profile?.full_name ?? 'Member',
           handle: profile?.handle ?? null,
           avatarUrl: profile?.avatar_url ?? null,

@@ -113,8 +113,13 @@ export async function deleteEvent(eventId: string): Promise<{ success: boolean; 
 }
 
 /** Events overlapping the given month, bucketed by the viewer's timezone. */
-export async function getEventsForMonth(year: number, month: number, timeZone: string): Promise<EventView[]> {
-  const ctx = await requireMember()
+export async function getEventsForMonth(
+  year: number,
+  month: number,
+  timeZone: string,
+  communityId?: string,
+): Promise<EventView[]> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return []
 
   // Widen the range by a day on each side to catch timezone edge cases.
@@ -141,8 +146,10 @@ export async function getEventsForMonth(year: number, month: number, timeZone: s
 }
 
 /** The next upcoming event (for the feed banner), or null. */
-export async function getNextUpcomingEvent(): Promise<{ id: string; title: string; startsAtISO: string } | null> {
-  const ctx = await requireMember()
+export async function getNextUpcomingEvent(
+  communityId?: string,
+): Promise<{ id: string; title: string; startsAtISO: string } | null> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return null
 
   const event = await prisma.event.findFirst({

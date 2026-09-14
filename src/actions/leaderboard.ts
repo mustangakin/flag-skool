@@ -26,8 +26,11 @@ const TOP_N = 30
  * by likes *received* within the window (computed from Like.created_at, the
  * source of truth — self-likes excluded, matching the points rule).
  */
-export async function getLeaderboard(period: LeaderboardPeriod): Promise<LeaderboardEntry[]> {
-  const ctx = await requireMember()
+export async function getLeaderboard(
+  period: LeaderboardPeriod,
+  communityId?: string,
+): Promise<LeaderboardEntry[]> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return []
   const { community } = ctx.value
 
@@ -94,8 +97,8 @@ export async function getLeaderboard(period: LeaderboardPeriod): Promise<Leaderb
 }
 
 /** Share of active members at each level 1–9, for the leaderboards grid. */
-export async function getLevelDistribution(): Promise<LevelDistribution> {
-  const ctx = await requireMember()
+export async function getLevelDistribution(communityId?: string): Promise<LevelDistribution> {
+  const ctx = await requireMember(communityId)
   if (!ctx.ok) return []
   const { community } = ctx.value
 

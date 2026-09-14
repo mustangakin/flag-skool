@@ -1,15 +1,22 @@
 import type { Metadata } from 'next'
-import { getViewerProfile, getCurrentCommunity } from '@/lib/community'
+import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
 import { getThreads } from '@/actions/chat'
 import { ChatView } from '@/components/chat/chat-view'
 import { Card } from '@/components/ui/card'
 
 export const metadata: Metadata = { title: 'Chat — Flag Skool' }
 
-type PageProps = { searchParams: Promise<{ thread?: string }> }
+type PageProps = {
+  params: Promise<{ communitySlug: string }>
+  searchParams: Promise<{ thread?: string }>
+}
 
-export default async function ChatPage({ searchParams }: PageProps) {
-  const [viewer, community] = await Promise.all([getViewerProfile(), getCurrentCommunity()])
+export default async function ChatPage({ params, searchParams }: PageProps) {
+  const { communitySlug } = await params
+  const [viewer, community] = await Promise.all([
+    getViewerProfile(),
+    getCommunityBySlug(communitySlug),
+  ])
   if (!viewer || !community) return null
 
   const chatUnlockLevel = community.chat_unlock_level
@@ -27,7 +34,7 @@ export default async function ChatPage({ searchParams }: PageProps) {
   }
 
   const { thread } = await searchParams
-  const threads = await getThreads()
+  const threads = await getThreads(community.id)
 
   return <ChatView threads={threads} initialThreadId={thread ?? null} />
 }

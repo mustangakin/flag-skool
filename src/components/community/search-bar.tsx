@@ -8,7 +8,7 @@ import { Avatar } from '@/components/ui/avatar'
 
 const EMPTY: SearchResults = { posts: [], members: [], courses: [] }
 
-export function SearchBar() {
+export function SearchBar({ slug }: { slug: string }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResults>(EMPTY)
   const [open, setOpen] = useState(false)
@@ -58,8 +58,8 @@ export function SearchBar() {
             <div className="py-1">
               {results.members.map((m) => (
                 <Link
-                  key={`m-${m.handle ?? m.name}`}
-                  href={m.handle ? `/u/${m.handle}` : '/members'}
+                  key={`m-${m.id}`}
+                  href={`/u/${m.handle ?? m.id}`}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 px-4 py-2 hover:bg-surface-2"
                 >
@@ -70,7 +70,7 @@ export function SearchBar() {
               {results.courses.map((c) => (
                 <Link
                   key={`c-${c.slug}`}
-                  href={`/classroom/${c.slug}`}
+                  href={`/${slug}/classroom/${c.slug}`}
                   onClick={() => setOpen(false)}
                   className="block px-4 py-2 text-sm text-fg hover:bg-surface-2"
                 >
@@ -80,7 +80,7 @@ export function SearchBar() {
               {results.posts.map((p) => (
                 <Link
                   key={`p-${p.id}`}
-                  href={`/community/post/${p.id}`}
+                  href={`/${slug}/community/post/${p.id}`}
                   onClick={() => setOpen(false)}
                   className="block px-4 py-2 hover:bg-surface-2"
                 >

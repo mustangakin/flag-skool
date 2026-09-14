@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import {
-  getCurrentCommunity,
+  getCommunityBySlug,
   getCommunityStats,
   getMemberAvatars,
   getViewerProfile,
@@ -32,7 +32,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
   const { communitySlug } = await params
   const { category: categorySlug = null } = await searchParams
 
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   if (!community) return null
 
   const [stats, viewer, categories, feed, leaderboard, nextEvent, memberAvatars] = await Promise.all([
@@ -43,9 +43,9 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
       orderBy: { sort_order: 'asc' },
       select: { id: true, name: true, slug: true, emoji: true, admin_only_posting: true },
     }),
-    getFeed({ categorySlug }),
-    getLeaderboard('30d'),
-    getNextUpcomingEvent(),
+    getFeed({ categorySlug }, community.id),
+    getLeaderboard('30d', community.id),
+    getNextUpcomingEvent(community.id),
     getMemberAvatars(community.id),
   ])
 

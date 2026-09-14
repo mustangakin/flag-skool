@@ -118,6 +118,8 @@ export function CommunitySwitcher({
                   <Link
                     key={c.id}
                     href={`/${c.slug}/community`}
+                    target={active ? undefined : '_blank'}
+                    rel={active ? undefined : 'noopener noreferrer'}
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'true' : undefined}
                     className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors ${

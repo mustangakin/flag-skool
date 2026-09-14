@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getViewerProfile, getCurrentCommunity, getCommunityAdminRole } from '@/lib/community'
+import { getViewerProfile, getCommunityBySlug, getCommunityAdminRole } from '@/lib/community'
 import { getEventsForMonth, type EventView } from '@/actions/events'
 import { EventCreateButton } from '@/components/calendar/event-create-button'
 import { Card } from '@/components/ui/card'
@@ -21,7 +21,7 @@ type PageProps = {
 export default async function CalendarPage({ params, searchParams }: PageProps) {
   const { communitySlug } = await params
   const viewer = await getViewerProfile()
-  const community = await getCurrentCommunity()
+  const community = await getCommunityBySlug(communitySlug)
   if (!viewer || !community) return null
   const tz = viewer.timezone
   const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
@@ -34,7 +34,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
 
   const [cells, events] = await Promise.all([
     Promise.resolve(monthGrid(year, month)),
-    getEventsForMonth(year, month, tz),
+    getEventsForMonth(year, month, tz, community.id),
   ])
 
   const byDay = new Map<string, EventView[]>()

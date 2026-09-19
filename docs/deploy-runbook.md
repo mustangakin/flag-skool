@@ -4,6 +4,19 @@ Owner: Tobi (hosting, domain, env). Run top to bottom. Each step says who you ne
 
 Order constraint for the weekend: **David's DB wipe + seed → DNS cutover → final merge + deploy → smoke test.**
 
+## Audited state (2026-09-19)
+
+Check these before following the steps below. Several steps are already done or are blocked.
+
+| Item | State |
+|---|---|
+| Vercel project | **Already exists**: `flag-skool` in the `flag-iq` team, Git-connected to `mustangakin/flag-skool`, and production branch `main` is live at `https://flag-skool.vercel.app`. **Skip step 2.** |
+| `NEXT_PUBLIC_APP_URL` (Production) | **Missing.** Live `robots.txt` and `sitemap.xml` point to `http://localhost:3000`, so Paystack callbacks do too. Set it now to `https://flag-skool.vercel.app` (then to the custom domain once connected), and redeploy. |
+| `flagschool.com` | **Not ours.** Its nameservers are HugeDomains "domain for sale" parking (registrar: NameBright). Buy it, or use a domain we own. |
+| `flagskool.com` | Registered 2026-07-25 at **Namecheap**. It currently shows Namecheap parking. This is probably the intended domain. Confirm with Teni. |
+| Supabase project the app uses | The ref in `.env.local` (`xnkl…txjk`) is **not** in Tobi's Supabase CLI account (which only has "Flag Skool App" `dgyf…`). Whoever owns it has to do step 5, or add Tobi to that org. |
+| Google OAuth | Not implemented in the code (see step 5). |
+
 ---
 
 ## 1. Build check (before creating anything on Vercel)

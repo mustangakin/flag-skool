@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getCommunityBySlug, getViewerProfile } from '@/lib/community'
+import { getCommunityAdminRole, getCommunityBySlug, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { getSignedVideoUrl } from '@/lib/supabase/storage'
@@ -24,7 +24,8 @@ export default async function ClassroomLessonPage({ params }: Props) {
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
-  const course = await getClassroomCourse(courseSlug, community.id)
+  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const course = await getClassroomCourse(courseSlug, community.id, { includeDrafts: isAdmin })
   if (!course) notFound()
 
   if (!canAccessCourse(viewer.level, course.unlock_level)) {

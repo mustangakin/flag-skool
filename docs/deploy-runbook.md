@@ -16,6 +16,7 @@ Check these before following the steps below. Several steps are already done or 
 | `flagskool.com` | Registered 2026-07-25 at **Namecheap**. It currently shows Namecheap parking. This is probably the intended domain. Confirm with Teni. |
 | Supabase project the app uses | The ref in `.env.local` (`xnkl…txjk`) is **not** in Tobi's Supabase CLI account (which only has "Flag Skool App" `dgyf…`). Whoever owns it has to do step 5, or add Tobi to that org. |
 | Google OAuth | Not implemented in the code (see step 5). |
+| `DATABASE_URL` (Production) | Points at the **session pooler (5432)**. Vercel logs show 93 `EMAXCONNSESSION` errors across 24 users in 7 days. Switch it to the transaction pooler (**6543**), then redeploy. The pool-size cap is in PR #5. |
 
 ---
 
@@ -48,7 +49,7 @@ Prod reuses the **current** Supabase project, so copy the values from `.env.loca
 | `NEXT_PUBLIC_SUPABASE_URL` | Prod + Preview | from Supabase → Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Prod + Preview | from Supabase → Settings → API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Prod + Preview | **server-only**, never `NEXT_PUBLIC_` |
-| `DATABASE_URL` | Prod + Preview | Supabase **Session pooler** URL, port **5432** |
+| `DATABASE_URL` | Prod + Preview | Supabase **Transaction pooler** URL, port **6543** (not the 5432 session pooler: it caps at 15 connections and prod hit `EMAXCONNSESSION`). Keep 5432 locally for migrations. |
 | `NEXT_PUBLIC_APP_URL` | **Prod** | `https://flagschool.com`, with **no trailing slash** |
 | `NEXT_PUBLIC_APP_URL` | Preview | leave unset or use the preview URL |
 | `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Prod | Paystack dashboard → Settings → API |

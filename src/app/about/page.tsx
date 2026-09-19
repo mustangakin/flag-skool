@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'About — Flag School',
+  title: 'About',
   description:
     'Flag School is the community platform for African creators: run a paid community, teach courses, and get paid in naira with Paystack.',
 }

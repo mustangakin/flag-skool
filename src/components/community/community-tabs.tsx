@@ -18,15 +18,25 @@ const TABS: Tab[] = [
   { key: 'about', label: 'About', sub: '' },
 ]
 
-function isActive(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`)
+// Hidden for beta: the Map page is still a placeholder (#6). The route stays so
+// old links don't 404; drop the key from this set once the map ships.
+const BETA_HIDDEN_KEYS = new Set(['map'])
+
+/**
+ * A tab is active on its own path and its sub-paths. About is the community
+ * root, so it must match exactly — otherwise every sub-page would light it up.
+ */
+export function isTabActive(pathname: string, href: string, exact: boolean): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  if (exact) return path === href
+  return path === href || path.startsWith(`${href}/`)
 }
 
 /** `hiddenKeys` are toggleable tabs an admin has hidden; Community/About are never hidden. */
 export function CommunityTabs({ slug, hiddenKeys = [] }: { slug: string; hiddenKeys?: string[] }) {
   const pathname = usePathname()
   const hidden = new Set(hiddenKeys)
-  const visibleTabs = TABS.filter((tab) => !hidden.has(tab.key))
+  const visibleTabs = TABS.filter((tab) => !hidden.has(tab.key) && !BETA_HIDDEN_KEYS.has(tab.key))
 
   return (
     <nav
@@ -36,7 +46,7 @@ export function CommunityTabs({ slug, hiddenKeys = [] }: { slug: string; hiddenK
       <div className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4 sm:px-6">
         {visibleTabs.map((tab) => {
           const href = tab.sub ? `/${slug}/${tab.sub}` : `/${slug}`
-          const active = isActive(pathname, href)
+          const active = isTabActive(pathname, href, tab.sub === '')
           return (
             <Link
               key={tab.key}

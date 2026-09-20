@@ -1,0 +1,5160 @@
+{
+  "nodes": [
+    {
+      "id": "g0",
+      "type": "group",
+      "label": "Project Docs & ECC Context",
+      "x": 0,
+      "y": 0,
+      "width": 1760,
+      "height": 2220,
+      "color": "1"
+    },
+    {
+      "id": "n_claude_md_orch_build_mvp",
+      "type": "file",
+      "file": "orch-build-mvp command.md",
+      "x": 20,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_admin_create_course_flow",
+      "type": "file",
+      "file": "Admin Create Course Flow.md",
+      "x": 220,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_app_structure",
+      "type": "file",
+      "file": "Application Structure (srcapp, components, lib, actions).md",
+      "x": 420,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md",
+      "type": "file",
+      "file": "CLAUDE.md",
+      "x": 20,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_course_entity",
+      "type": "file",
+      "file": "Course entity.md",
+      "x": 220,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_ecc_agents",
+      "type": "file",
+      "file": "ECC Agents.md",
+      "x": 420,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_ecc_skills",
+      "type": "file",
+      "file": "ECC Skills (Everything Claude Code repo).md",
+      "x": 20,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_enrollment_entity",
+      "type": "file",
+      "file": "Enrollment entity.md",
+      "x": 220,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_env_vars",
+      "type": "file",
+      "file": "Environment Variables.md",
+      "x": 420,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_flag_school",
+      "type": "file",
+      "file": "Flag School.md",
+      "x": 20,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd",
+      "type": "file",
+      "file": "Flag School SDD v0.1.md",
+      "x": 220,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_flag_tech",
+      "type": "file",
+      "file": "Flag Tech.md",
+      "x": 420,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_flagwares",
+      "type": "file",
+      "file": "Flagwares (parent company).md",
+      "x": 20,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_geist_font",
+      "type": "file",
+      "file": "Geist font.md",
+      "x": 220,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_high_level_diagram",
+      "type": "file",
+      "file": "High-Level Architecture Diagram.md",
+      "x": 420,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_lesson_entity",
+      "type": "file",
+      "file": "Lesson entity.md",
+      "x": 20,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_lesson_progress_entity",
+      "type": "file",
+      "file": "LessonProgress entity.md",
+      "x": 220,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_locked_decisions",
+      "type": "file",
+      "file": "Locked Decisions.md",
+      "x": 420,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_module_entity",
+      "type": "file",
+      "file": "Module entity.md",
+      "x": 20,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_nextjs",
+      "type": "file",
+      "file": "Next.js 15.md",
+      "x": 220,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_payment_enrollment_flow",
+      "type": "file",
+      "file": "Payment & Enrollment Flow.md",
+      "x": 420,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_payment_entity",
+      "type": "file",
+      "file": "Payment entity.md",
+      "x": 20,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_paystack",
+      "type": "file",
+      "file": "Paystack.md",
+      "x": 220,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_paystack_webhook_handler",
+      "type": "file",
+      "file": "Paystack Webhook Handler (code).md",
+      "x": 420,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_webhook_source_of_truth_rule",
+      "type": "file",
+      "file": "Paystack webhook is the source of truth.md",
+      "x": 20,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_webhook_decision",
+      "type": "file",
+      "file": "Paystack webhooks for payment verification (architecture decision).md",
+      "x": 220,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_indexes",
+      "type": "file",
+      "file": "Performance-critical indexes.md",
+      "x": 420,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_kobo_pricing_rule",
+      "type": "file",
+      "file": "Prices in kobo (integer).md",
+      "x": 20,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_prisma",
+      "type": "file",
+      "file": "Prisma ORM.md",
+      "x": 220,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_problem",
+      "type": "file",
+      "file": "Problem no unified African course+payment platform.md",
+      "x": 420,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_profile_entity",
+      "type": "file",
+      "file": "Profile entity.md",
+      "x": 20,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme",
+      "type": "file",
+      "file": "README.md",
+      "x": 220,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_rls_policies",
+      "type": "file",
+      "file": "RLS Policies (profiles, courses, lessons, enrollments).md",
+      "x": 420,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_resource_entity",
+      "type": "file",
+      "file": "Resource entity.md",
+      "x": 20,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_rls_rule",
+      "type": "file",
+      "file": "Row Level Security (RLS) on all tables.md",
+      "x": 220,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_rls_decision",
+      "type": "file",
+      "file": "Row Level Security (architecture decision).md",
+      "x": 420,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_server_actions_signatures",
+      "type": "file",
+      "file": "Server Actions (key signatures).md",
+      "x": 20,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_signed_urls_rule",
+      "type": "file",
+      "file": "Signed URLs for paid content.md",
+      "x": 220,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_signed_urls_decision",
+      "type": "file",
+      "file": "Signed URLs for video content (architecture decision).md",
+      "x": 420,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_skool_com",
+      "type": "file",
+      "file": "Skool.com.md",
+      "x": 20,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_solution",
+      "type": "file",
+      "file": "Solution Next.js + Supabase + Paystack platform.md",
+      "x": 220,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_supabase_auth",
+      "type": "file",
+      "file": "Supabase Auth.md",
+      "x": 420,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_middleware_auth_decision",
+      "type": "file",
+      "file": "Supabase Auth with Next.js middleware.md",
+      "x": 20,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_supabase_postgresql",
+      "type": "file",
+      "file": "Supabase PostgreSQL.md",
+      "x": 220,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_supabase_storage",
+      "type": "file",
+      "file": "Supabase Storage.md",
+      "x": 420,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_tailwind",
+      "type": "file",
+      "file": "Tailwind CSS.md",
+      "x": 20,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_testing_strategy",
+      "type": "file",
+      "file": "Testing Strategy.md",
+      "x": 220,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_typescript",
+      "type": "file",
+      "file": "TypeScript (strict mode).md",
+      "x": 420,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_user_entity",
+      "type": "file",
+      "file": "User (Supabase Auth).md",
+      "x": 20,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_vercel",
+      "type": "file",
+      "file": "Vercel (deployment).md",
+      "x": 220,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_vertical_slices",
+      "type": "file",
+      "file": "Vertical Slices (Build Order).md",
+      "x": 420,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_video_playback_flow",
+      "type": "file",
+      "file": "Video Playback Flow.md",
+      "x": 20,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_zod",
+      "type": "file",
+      "file": "Zod.md",
+      "x": 220,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_zod_validation_rule",
+      "type": "file",
+      "file": "Zod validation on both sides.md",
+      "x": 420,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_create_next_app",
+      "type": "file",
+      "file": "create-next-app.md",
+      "x": 20,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_middleware_ts",
+      "type": "file",
+      "file": "middleware.ts_1.md",
+      "x": 220,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_middleware_code",
+      "type": "file",
+      "file": "middleware.ts (auth + role check code).md",
+      "x": 420,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_schema_prisma",
+      "type": "file",
+      "file": "prismaschema.prisma.md",
+      "x": 20,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_paystack_webhook_route",
+      "type": "file",
+      "file": "srcappapiwebhookspaystackroute.ts.md",
+      "x": 220,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_paystack_lib_ts",
+      "type": "file",
+      "file": "srclibpaystack.ts.md",
+      "x": 420,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_prisma_lib_ts",
+      "type": "file",
+      "file": "srclibprisma.ts.md",
+      "x": 20,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_supabase_admin_ts",
+      "type": "file",
+      "file": "srclibsupabaseadmin.ts.md",
+      "x": 220,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_claude_md_supabase_server_ts",
+      "type": "file",
+      "file": "srclibsupabaseserver.ts.md",
+      "x": 420,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": "Enrollment & Payment Actions",
+      "x": 1840,
+      "y": 0,
+      "width": 1540,
+      "height": 1820,
+      "color": "2"
+    },
+    {
+      "id": "n_slug_page_coursedetailpage",
+      "type": "file",
+      "file": "CourseDetailPage().md",
+      "x": 1860,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_layout_dashboardlayout",
+      "type": "file",
+      "file": "DashboardLayout().md",
+      "x": 2060,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_page_dashboardpage",
+      "type": "file",
+      "file": "DashboardPage().md",
+      "x": 2260,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_id_page_editcoursepage",
+      "type": "file",
+      "file": "EditCoursePage().md",
+      "x": 1860,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_footer_footer",
+      "type": "file",
+      "file": "Footer().md",
+      "x": 2060,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_lesson_manager_lessonmanager",
+      "type": "file",
+      "file": "LessonManager().md",
+      "x": 2260,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessonid_page_lessonpage",
+      "type": "file",
+      "file": "LessonPage().md",
+      "x": 1860,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessons_page_lessonspage",
+      "type": "file",
+      "file": "LessonsPage().md",
+      "x": 2060,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_navbar_navbar",
+      "type": "file",
+      "file": "Navbar().md",
+      "x": 2260,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_not_found_notfound",
+      "type": "file",
+      "file": "NotFound().md",
+      "x": 1860,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_payments_paymentactionresult",
+      "type": "file",
+      "file": "PaymentActionResult.md",
+      "x": 2060,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_progress_progressinput",
+      "type": "file",
+      "file": "ProgressInput.md",
+      "x": 2260,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_progress_progressresult",
+      "type": "file",
+      "file": "ProgressResult.md",
+      "x": 1860,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_id_page_props",
+      "type": "file",
+      "file": "Props_1.md",
+      "x": 2060,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessonid_page_props",
+      "type": "file",
+      "file": "Props_2.md",
+      "x": 2260,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessons_page_props",
+      "type": "file",
+      "file": "Props.md",
+      "x": 1860,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_layout_publiclayout",
+      "type": "file",
+      "file": "PublicLayout().md",
+      "x": 2060,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_enrollments_checkenrollment",
+      "type": "file",
+      "file": "checkEnrollment().md",
+      "x": 2260,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_server_createclient",
+      "type": "file",
+      "file": "createClient()_1.md",
+      "x": 1860,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_prisma_createprismaclient",
+      "type": "file",
+      "file": "createPrismaClient().md",
+      "x": 2060,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_enrollments",
+      "type": "file",
+      "file": "enrollments.ts.md",
+      "x": 2260,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_footer",
+      "type": "file",
+      "file": "footer.tsx.md",
+      "x": 1860,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessonid_page_generatemetadata",
+      "type": "file",
+      "file": "generateMetadata().md",
+      "x": 2060,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_enrollments_getmyenrollments",
+      "type": "file",
+      "file": "getMyEnrollments().md",
+      "x": 2260,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_prisma_globalforprisma",
+      "type": "file",
+      "file": "globalForPrisma.md",
+      "x": 1860,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_payments_initializepayment",
+      "type": "file",
+      "file": "initializePayment().md",
+      "x": 2060,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_initializetransaction",
+      "type": "file",
+      "file": "initializeTransaction().md",
+      "x": 2260,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_layout",
+      "type": "file",
+      "file": "layout.tsx_2.md",
+      "x": 1860,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_layout",
+      "type": "file",
+      "file": "layout.tsx_3.md",
+      "x": 2060,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_page_metadata",
+      "type": "file",
+      "file": "metadata_9.md",
+      "x": 2260,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_id_page_metadata",
+      "type": "file",
+      "file": "metadata_1.md",
+      "x": 1860,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessons_page_metadata",
+      "type": "file",
+      "file": "metadata.md",
+      "x": 2060,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_navbar",
+      "type": "file",
+      "file": "navbar.tsx.md",
+      "x": 2260,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_not_found",
+      "type": "file",
+      "file": "not-found.tsx.md",
+      "x": 1860,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_page",
+      "type": "file",
+      "file": "page.tsx_8.md",
+      "x": 2060,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_id_page",
+      "type": "file",
+      "file": "page.tsx_1.md",
+      "x": 2260,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessonid_page",
+      "type": "file",
+      "file": "page.tsx_9.md",
+      "x": 1860,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessons_page",
+      "type": "file",
+      "file": "page.tsx.md",
+      "x": 2060,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_payments",
+      "type": "file",
+      "file": "payments.ts.md",
+      "x": 2260,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_prisma",
+      "type": "file",
+      "file": "prisma.ts.md",
+      "x": 1860,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_progress_test",
+      "type": "file",
+      "file": "progress.test.ts.md",
+      "x": 2060,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_progress",
+      "type": "file",
+      "file": "progress.ts.md",
+      "x": 2260,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_progress",
+      "type": "file",
+      "file": "progress.ts_1.md",
+      "x": 1860,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_progress_progressschema",
+      "type": "file",
+      "file": "progressSchema.md",
+      "x": 2060,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_progress_saveprogress",
+      "type": "file",
+      "file": "saveProgress().md",
+      "x": 2260,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_server",
+      "type": "file",
+      "file": "server.ts.md",
+      "x": 1860,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_sitemap_sitemap",
+      "type": "file",
+      "file": "sitemap().md",
+      "x": 2060,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_sitemap",
+      "type": "file",
+      "file": "sitemap.ts.md",
+      "x": 2260,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_progress_test_validinput",
+      "type": "file",
+      "file": "validInput.md",
+      "x": 1860,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": "Course Management Actions",
+      "x": 3460,
+      "y": 0,
+      "width": 1540,
+      "height": 1520,
+      "color": "3"
+    },
+    {
+      "id": "n_actions_courses_actionstate",
+      "type": "file",
+      "file": "ActionState.md",
+      "x": 3480,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_course_form_category_options",
+      "type": "file",
+      "file": "CATEGORY_OPTIONS.md",
+      "x": 3680,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_course_categories",
+      "type": "file",
+      "file": "COURSE_CATEGORIES.md",
+      "x": 3880,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils_classinput",
+      "type": "file",
+      "file": "ClassInput.md",
+      "x": 3480,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_course_form_courseform",
+      "type": "file",
+      "file": "CourseForm().md",
+      "x": 3680,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_course_form_courseformprops",
+      "type": "file",
+      "file": "CourseFormProps.md",
+      "x": 3880,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_createcourseinput",
+      "type": "file",
+      "file": "CreateCourseInput.md",
+      "x": 3480,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_lessoninput",
+      "type": "file",
+      "file": "LessonInput.md",
+      "x": 3680,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_moduleinput",
+      "type": "file",
+      "file": "ModuleInput.md",
+      "x": 3880,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_new_page_newcoursepage",
+      "type": "file",
+      "file": "NewCoursePage().md",
+      "x": 3480,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_select_select",
+      "type": "file",
+      "file": "Select().md",
+      "x": 3680,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_select_selectoption",
+      "type": "file",
+      "file": "SelectOption.md",
+      "x": 3880,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_select_selectprops",
+      "type": "file",
+      "file": "SelectProps.md",
+      "x": 3480,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_textarea_textarea",
+      "type": "file",
+      "file": "Textarea().md",
+      "x": 3680,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_textarea_textareaprops",
+      "type": "file",
+      "file": "TextareaProps.md",
+      "x": 3880,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_updatecourseinput",
+      "type": "file",
+      "file": "UpdateCourseInput.md",
+      "x": 3480,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_admin",
+      "type": "file",
+      "file": "admin.ts.md",
+      "x": 3680,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils_cn",
+      "type": "file",
+      "file": "cn().md",
+      "x": 3880,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_course_form",
+      "type": "file",
+      "file": "course-form.tsx.md",
+      "x": 3480,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_course_test",
+      "type": "file",
+      "file": "course.test.ts.md",
+      "x": 3680,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course",
+      "type": "file",
+      "file": "course.ts.md",
+      "x": 3880,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses",
+      "type": "file",
+      "file": "courses.ts.md",
+      "x": 3480,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_admin_createadminclient",
+      "type": "file",
+      "file": "createAdminClient().md",
+      "x": 3680,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses_createcourse",
+      "type": "file",
+      "file": "createCourse().md",
+      "x": 3880,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_createcourseschema",
+      "type": "file",
+      "file": "createCourseSchema.md",
+      "x": 3480,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses_deletecourse",
+      "type": "file",
+      "file": "deleteCourse().md",
+      "x": 3680,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses_getauthenticatedcreator",
+      "type": "file",
+      "file": "getAuthenticatedCreator().md",
+      "x": 3880,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_storage_getsignedvideourl",
+      "type": "file",
+      "file": "getSignedVideoUrl().md",
+      "x": 3480,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_lessonschema",
+      "type": "file",
+      "file": "lessonSchema.md",
+      "x": 3680,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_new_page_metadata",
+      "type": "file",
+      "file": "metadata_2.md",
+      "x": 3880,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_moduleschema",
+      "type": "file",
+      "file": "moduleSchema.md",
+      "x": 3480,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_new_page",
+      "type": "file",
+      "file": "page.tsx_2.md",
+      "x": 3680,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses_publishcourse",
+      "type": "file",
+      "file": "publishCourse().md",
+      "x": 3880,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_select",
+      "type": "file",
+      "file": "select.tsx.md",
+      "x": 3480,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils_slugify",
+      "type": "file",
+      "file": "slugify().md",
+      "x": 3680,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_storage",
+      "type": "file",
+      "file": "storage.ts.md",
+      "x": 3880,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_textarea",
+      "type": "file",
+      "file": "textarea.tsx.md",
+      "x": 3480,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_courses_updatecourse",
+      "type": "file",
+      "file": "updateCourse().md",
+      "x": 3680,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_course_updatecourseschema",
+      "type": "file",
+      "file": "updateCourseSchema.md",
+      "x": 3880,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils",
+      "type": "file",
+      "file": "utils.ts.md",
+      "x": 3480,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "label": "Auth Flow & Layout",
+      "x": 5080,
+      "y": 0,
+      "width": 1320,
+      "height": 1320,
+      "color": "4"
+    },
+    {
+      "id": "n_admin_layout_adminlayout",
+      "type": "file",
+      "file": "AdminLayout().md",
+      "x": 5100,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_admin_sidebar_adminsidebar",
+      "type": "file",
+      "file": "AdminSidebar().md",
+      "x": 5300,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_auth_authstate",
+      "type": "file",
+      "file": "AuthState.md",
+      "x": 5500,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_buttonprops",
+      "type": "file",
+      "file": "ButtonProps.md",
+      "x": 5100,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_input_input",
+      "type": "file",
+      "file": "Input().md",
+      "x": 5300,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_input_inputprops",
+      "type": "file",
+      "file": "InputProps.md",
+      "x": 5500,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_login_form_loginform",
+      "type": "file",
+      "file": "LoginForm().md",
+      "x": 5100,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_auth_logininput",
+      "type": "file",
+      "file": "LoginInput.md",
+      "x": 5300,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_login_page_loginpage",
+      "type": "file",
+      "file": "LoginPage().md",
+      "x": 5500,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_admin_sidebar_nav_links",
+      "type": "file",
+      "file": "NAV_LINKS.md",
+      "x": 5100,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_signup_form_signupform",
+      "type": "file",
+      "file": "SignupForm().md",
+      "x": 5300,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_auth_signupinput",
+      "type": "file",
+      "file": "SignupInput.md",
+      "x": 5500,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_signup_page_signuppage",
+      "type": "file",
+      "file": "SignupPage().md",
+      "x": 5100,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_size",
+      "type": "file",
+      "file": "Size.md",
+      "x": 5300,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_variant",
+      "type": "file",
+      "file": "Variant.md",
+      "x": 5500,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_layout_admin_sidebar",
+      "type": "file",
+      "file": "admin-sidebar.tsx.md",
+      "x": 5100,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_auth_test",
+      "type": "file",
+      "file": "auth.test.ts.md",
+      "x": 5300,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_auth",
+      "type": "file",
+      "file": "auth.ts.md",
+      "x": 5500,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_auth",
+      "type": "file",
+      "file": "auth.ts_1.md",
+      "x": 5100,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button",
+      "type": "file",
+      "file": "button.tsx.md",
+      "x": 5300,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_input",
+      "type": "file",
+      "file": "input.tsx.md",
+      "x": 5500,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_layout",
+      "type": "file",
+      "file": "layout.tsx.md",
+      "x": 5100,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_auth_login",
+      "type": "file",
+      "file": "login().md",
+      "x": 5300,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_login_form",
+      "type": "file",
+      "file": "login-form.tsx.md",
+      "x": 5500,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_auth_loginschema",
+      "type": "file",
+      "file": "loginSchema.md",
+      "x": 5100,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_auth_logout",
+      "type": "file",
+      "file": "logout().md",
+      "x": 5300,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_login_page_metadata",
+      "type": "file",
+      "file": "metadata_7.md",
+      "x": 5500,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_signup_page_metadata",
+      "type": "file",
+      "file": "metadata_8.md",
+      "x": 5100,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_login_page",
+      "type": "file",
+      "file": "page.tsx_6.md",
+      "x": 5300,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_signup_page",
+      "type": "file",
+      "file": "page.tsx_7.md",
+      "x": 5500,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_auth_signup",
+      "type": "file",
+      "file": "signup().md",
+      "x": 5100,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_signup_form",
+      "type": "file",
+      "file": "signup-form.tsx.md",
+      "x": 5300,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_auth_signupschema",
+      "type": "file",
+      "file": "signupSchema.md",
+      "x": 5500,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_sizeclasses",
+      "type": "file",
+      "file": "sizeClasses.md",
+      "x": 5100,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_variantclasses",
+      "type": "file",
+      "file": "variantClasses_1.md",
+      "x": 5300,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g4",
+      "type": "group",
+      "label": "Curriculum & Paystack UI",
+      "x": 6480,
+      "y": 0,
+      "width": 1320,
+      "height": 1320,
+      "color": "5"
+    },
+    {
+      "id": "n_course_coursecurriculum_coursecurriculum",
+      "type": "file",
+      "file": "CourseCurriculum().md",
+      "x": 6500,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_course_coursecurriculum",
+      "type": "file",
+      "file": "CourseCurriculum.tsx.md",
+      "x": 6700,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_course_coursecurriculum_coursecurriculumprops",
+      "type": "file",
+      "file": "CourseCurriculumProps.md",
+      "x": 6900,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_coursewithcreator",
+      "type": "file",
+      "file": "CourseWithCreator.md",
+      "x": 6500,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_coursewithenrollmentstatus",
+      "type": "file",
+      "file": "CourseWithEnrollmentStatus.md",
+      "x": 6700,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_coursewithmodules",
+      "type": "file",
+      "file": "CourseWithModules.md",
+      "x": 6900,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_enrollment",
+      "type": "file",
+      "file": "Enrollment.md",
+      "x": 6500,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_enrollmentstatus",
+      "type": "file",
+      "file": "EnrollmentStatus.md",
+      "x": 6700,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_enrollmentwithcourse",
+      "type": "file",
+      "file": "EnrollmentWithCourse.md",
+      "x": 6900,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_lesson",
+      "type": "file",
+      "file": "Lesson.md",
+      "x": 6500,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_lessonprogress",
+      "type": "file",
+      "file": "LessonProgress.md",
+      "x": 6700,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_lessonsidebar_lessonsidebar",
+      "type": "file",
+      "file": "LessonSidebar().md",
+      "x": 6900,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_lessonsidebar",
+      "type": "file",
+      "file": "LessonSidebar.tsx.md",
+      "x": 6500,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_lessonsidebar_lessonsidebarprops",
+      "type": "file",
+      "file": "LessonSidebarProps.md",
+      "x": 6700,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_lessonwithprogress",
+      "type": "file",
+      "file": "LessonWithProgress.md",
+      "x": 6900,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_module",
+      "type": "file",
+      "file": "Module.md",
+      "x": 6500,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_modulewithlessons",
+      "type": "file",
+      "file": "ModuleWithLessons.md",
+      "x": 6700,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_payment",
+      "type": "file",
+      "file": "Payment.md",
+      "x": 6900,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_paymentwithcourse",
+      "type": "file",
+      "file": "PaymentWithCourse.md",
+      "x": 6500,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_payment_paystackbutton_paystackbutton",
+      "type": "file",
+      "file": "PaystackButton().md",
+      "x": 6700,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_payment_paystackbutton",
+      "type": "file",
+      "file": "PaystackButton.tsx.md",
+      "x": 6900,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_payment_paystackbutton_paystackbuttonprops",
+      "type": "file",
+      "file": "PaystackButtonProps.md",
+      "x": 6500,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_paystackstatus",
+      "type": "file",
+      "file": "PaystackStatus.md",
+      "x": 6700,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_profile",
+      "type": "file",
+      "file": "Profile.md",
+      "x": 6900,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_slug_page_props",
+      "type": "file",
+      "file": "Props_3.md",
+      "x": 6500,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_resource",
+      "type": "file",
+      "file": "Resource.md",
+      "x": 6700,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_role",
+      "type": "file",
+      "file": "Role.md",
+      "x": 6900,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_videoplayer_videoplayer",
+      "type": "file",
+      "file": "VideoPlayer().md",
+      "x": 6500,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_videoplayer",
+      "type": "file",
+      "file": "VideoPlayer.tsx.md",
+      "x": 6700,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_video_videoplayer_videoplayerprops",
+      "type": "file",
+      "file": "VideoPlayerProps.md",
+      "x": 6900,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database",
+      "type": "file",
+      "file": "database.ts.md",
+      "x": 6500,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils_formatduration",
+      "type": "file",
+      "file": "formatDuration().md",
+      "x": 6700,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_slug_page_generatemetadata",
+      "type": "file",
+      "file": "generateMetadata()_1.md",
+      "x": 6900,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_slug_page",
+      "type": "file",
+      "file": "page.tsx_10.md",
+      "x": 6500,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g5",
+      "type": "group",
+      "label": "Revenue Analytics",
+      "x": 7880,
+      "y": 0,
+      "width": 1320,
+      "height": 1120,
+      "color": "6"
+    },
+    {
+      "id": "n_courses_page_admincoursespage",
+      "type": "file",
+      "file": "AdminCoursesPage().md",
+      "x": 7900,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_page_adminoverviewpage",
+      "type": "file",
+      "file": "AdminOverviewPage().md",
+      "x": 8100,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics_analyticsdata",
+      "type": "file",
+      "file": "AnalyticsData.md",
+      "x": 8300,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge_badge",
+      "type": "file",
+      "file": "Badge().md",
+      "x": 7900,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge_badgeprops",
+      "type": "file",
+      "file": "BadgeProps.md",
+      "x": 8100,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge_badgevariant",
+      "type": "file",
+      "file": "BadgeVariant.md",
+      "x": 8300,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_course",
+      "type": "file",
+      "file": "Course.md",
+      "x": 7900,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics_courseanalytics",
+      "type": "file",
+      "file": "CourseAnalytics.md",
+      "x": 8100,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_course_coursecard_coursecard",
+      "type": "file",
+      "file": "CourseCard().md",
+      "x": 8300,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_course_coursecard",
+      "type": "file",
+      "file": "CourseCard.tsx.md",
+      "x": 7900,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_course_coursecard_coursecardprops",
+      "type": "file",
+      "file": "CourseCardProps.md",
+      "x": 8100,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_types_database_coursestatus",
+      "type": "file",
+      "file": "CourseStatus.md",
+      "x": 8300,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_courses_page_coursespage",
+      "type": "file",
+      "file": "CoursesPage().md",
+      "x": 7900,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics_recentpayment",
+      "type": "file",
+      "file": "RecentPayment.md",
+      "x": 8100,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_revenue_page_revenuepage",
+      "type": "file",
+      "file": "RevenuePage().md",
+      "x": 8300,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics",
+      "type": "file",
+      "file": "analytics.ts.md",
+      "x": 7900,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge",
+      "type": "file",
+      "file": "badge.tsx.md",
+      "x": 8100,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics_emptyanalytics",
+      "type": "file",
+      "file": "emptyAnalytics().md",
+      "x": 8300,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_utils_formatnaira",
+      "type": "file",
+      "file": "formatNaira().md",
+      "x": 7900,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_analytics_getrevenueanalytics",
+      "type": "file",
+      "file": "getRevenueAnalytics().md",
+      "x": 8100,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge_labels",
+      "type": "file",
+      "file": "labels.md",
+      "x": 8300,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_page_metadata",
+      "type": "file",
+      "file": "metadata_4.md",
+      "x": 7900,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_revenue_page_metadata",
+      "type": "file",
+      "file": "metadata_5.md",
+      "x": 8100,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_src_app_admin_admin_courses_page_tsx_courses_page_metadata",
+      "type": "file",
+      "file": "metadata_3.md",
+      "x": 8300,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_src_app_public_courses_page_tsx_courses_page_metadata",
+      "type": "file",
+      "file": "metadata_10.md",
+      "x": 7900,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_page",
+      "type": "file",
+      "file": "page.tsx_4.md",
+      "x": 8100,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_revenue_page",
+      "type": "file",
+      "file": "page.tsx_5.md",
+      "x": 8300,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_src_app_admin_admin_courses_page_tsx_courses_page",
+      "type": "file",
+      "file": "page.tsx_3.md",
+      "x": 7900,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_src_app_public_courses_page_tsx_courses_page",
+      "type": "file",
+      "file": "page.tsx_11.md",
+      "x": 8100,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_badge_variantclasses",
+      "type": "file",
+      "file": "variantClasses.md",
+      "x": 8300,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g6",
+      "type": "group",
+      "label": "Lesson Management Actions",
+      "x": 0,
+      "y": 2300,
+      "width": 1320,
+      "height": 1020,
+      "color": "1"
+    },
+    {
+      "id": "n_actions_lessons_actionstate",
+      "type": "file",
+      "file": "ActionState_1.md",
+      "x": 20,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_actionstate",
+      "type": "file",
+      "file": "ActionState_2.md",
+      "x": 220,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_ui_button_button",
+      "type": "file",
+      "file": "Button().md",
+      "x": 420,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_lesson_manager_lessonrow",
+      "type": "file",
+      "file": "LessonRow.md",
+      "x": 20,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_lesson_manager_modulerow",
+      "type": "file",
+      "file": "ModuleRow.md",
+      "x": 220,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_lesson_manager_props",
+      "type": "file",
+      "file": "Props_4.md",
+      "x": 420,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_video_uploader_uploadstate",
+      "type": "file",
+      "file": "UploadState.md",
+      "x": 20,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_video_uploader_videouploader",
+      "type": "file",
+      "file": "VideoUploader().md",
+      "x": 220,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_video_uploader_videouploaderprops",
+      "type": "file",
+      "file": "VideoUploaderProps.md",
+      "x": 420,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_assertcourseowner",
+      "type": "file",
+      "file": "assertCourseOwner().md",
+      "x": 20,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_createlesson",
+      "type": "file",
+      "file": "createLesson().md",
+      "x": 220,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_createmodule",
+      "type": "file",
+      "file": "createModule().md",
+      "x": 420,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_deletelesson",
+      "type": "file",
+      "file": "deleteLesson().md",
+      "x": 20,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_deletemodule",
+      "type": "file",
+      "file": "deleteModule().md",
+      "x": 220,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_getauthenticateduser",
+      "type": "file",
+      "file": "getAuthenticatedUser().md",
+      "x": 420,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_getauthenticateduser",
+      "type": "file",
+      "file": "getAuthenticatedUser()_1.md",
+      "x": 20,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_getmodulewithowner",
+      "type": "file",
+      "file": "getModuleWithOwner().md",
+      "x": 220,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_getsignedvideouploadurl",
+      "type": "file",
+      "file": "getSignedVideoUploadUrl().md",
+      "x": 420,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_lesson_manager",
+      "type": "file",
+      "file": "lesson-manager.tsx.md",
+      "x": 20,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons",
+      "type": "file",
+      "file": "lessons.ts.md",
+      "x": 220,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules",
+      "type": "file",
+      "file": "modules.ts.md",
+      "x": 420,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_reorderlessons",
+      "type": "file",
+      "file": "reorderLessons().md",
+      "x": 20,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_reordermodules",
+      "type": "file",
+      "file": "reorderModules().md",
+      "x": 220,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_savevideopath",
+      "type": "file",
+      "file": "saveVideoPath().md",
+      "x": 420,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_lessons_updatelesson",
+      "type": "file",
+      "file": "updateLesson().md",
+      "x": 20,
+      "y": 3020,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_actions_modules_updatemodule",
+      "type": "file",
+      "file": "updateModule().md",
+      "x": 220,
+      "y": 3020,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_admin_video_uploader",
+      "type": "file",
+      "file": "video-uploader.tsx.md",
+      "x": 420,
+      "y": 3020,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g7",
+      "type": "group",
+      "label": "Runtime Dependencies",
+      "x": 1840,
+      "y": 2300,
+      "width": 1100,
+      "height": 1020,
+      "color": "2"
+    },
+    {
+      "id": "n_package_dependencies_prisma_adapter_pg",
+      "type": "file",
+      "file": "@prismaadapter-pg.md",
+      "x": 1860,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_prisma_client",
+      "type": "file",
+      "file": "@prismaclient.md",
+      "x": 2060,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_supabase_ssr",
+      "type": "file",
+      "file": "@supabasessr.md",
+      "x": 2260,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_supabase_supabase_js",
+      "type": "file",
+      "file": "@supabasesupabase-js.md",
+      "x": 1860,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_build",
+      "type": "file",
+      "file": "build.md",
+      "x": 2060,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies",
+      "type": "file",
+      "file": "dependencies.md",
+      "x": 2260,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_dev",
+      "type": "file",
+      "file": "dev.md",
+      "x": 1860,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_lint",
+      "type": "file",
+      "file": "lint.md",
+      "x": 2060,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_name",
+      "type": "file",
+      "file": "name.md",
+      "x": 2260,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_next",
+      "type": "file",
+      "file": "next.md",
+      "x": 1860,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package",
+      "type": "file",
+      "file": "package.json.md",
+      "x": 2060,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_pg",
+      "type": "file",
+      "file": "pg.md",
+      "x": 2260,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_prisma",
+      "type": "file",
+      "file": "prisma.md",
+      "x": 1860,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_private",
+      "type": "file",
+      "file": "private.md",
+      "x": 2060,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_react",
+      "type": "file",
+      "file": "react.md",
+      "x": 2260,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_react_dom",
+      "type": "file",
+      "file": "react-dom.md",
+      "x": 1860,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts",
+      "type": "file",
+      "file": "scripts.md",
+      "x": 2060,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_prisma_seed",
+      "type": "file",
+      "file": "seed.md",
+      "x": 2260,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_server_only",
+      "type": "file",
+      "file": "server-only.md",
+      "x": 1860,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_start",
+      "type": "file",
+      "file": "start.md",
+      "x": 2060,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_test",
+      "type": "file",
+      "file": "test.md",
+      "x": 2260,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_test_watch",
+      "type": "file",
+      "file": "testwatch.md",
+      "x": 1860,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_scripts_typecheck",
+      "type": "file",
+      "file": "typecheck.md",
+      "x": 2060,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_version",
+      "type": "file",
+      "file": "version.md",
+      "x": 2260,
+      "y": 2940,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_dependencies_zod",
+      "type": "file",
+      "file": "zod.md",
+      "x": 1860,
+      "y": 3020,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g8",
+      "type": "group",
+      "label": "Dev Dependencies & Tooling",
+      "x": 3460,
+      "y": 2300,
+      "width": 1100,
+      "height": 820,
+      "color": "3"
+    },
+    {
+      "id": "n_package_devdependencies_tailwindcss_postcss",
+      "type": "file",
+      "file": "@tailwindcsspostcss.md",
+      "x": 3480,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_testing_library_react",
+      "type": "file",
+      "file": "@testing-libraryreact.md",
+      "x": 3680,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_testing_library_user_event",
+      "type": "file",
+      "file": "@testing-libraryuser-event.md",
+      "x": 3880,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_jsdom",
+      "type": "file",
+      "file": "@typesjsdom.md",
+      "x": 3480,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_node",
+      "type": "file",
+      "file": "@typesnode.md",
+      "x": 3680,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_pg",
+      "type": "file",
+      "file": "@typespg.md",
+      "x": 3880,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_react",
+      "type": "file",
+      "file": "@typesreact.md",
+      "x": 3480,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_react_dom",
+      "type": "file",
+      "file": "@typesreact-dom.md",
+      "x": 3680,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_types_ws",
+      "type": "file",
+      "file": "@typesws.md",
+      "x": 3880,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_vitejs_plugin_react",
+      "type": "file",
+      "file": "@vitejsplugin-react.md",
+      "x": 3480,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies",
+      "type": "file",
+      "file": "devDependencies.md",
+      "x": 3680,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_eslint",
+      "type": "file",
+      "file": "eslint.md",
+      "x": 3880,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_eslint_config_next",
+      "type": "file",
+      "file": "eslint-config-next.md",
+      "x": 3480,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_jsdom",
+      "type": "file",
+      "file": "jsdom.md",
+      "x": 3680,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_prisma",
+      "type": "file",
+      "file": "prisma_1.md",
+      "x": 3880,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_tailwindcss",
+      "type": "file",
+      "file": "tailwindcss.md",
+      "x": 3480,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_tsx",
+      "type": "file",
+      "file": "tsx.md",
+      "x": 3680,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_typescript",
+      "type": "file",
+      "file": "typescript.md",
+      "x": 3880,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_vitest",
+      "type": "file",
+      "file": "vitest.md",
+      "x": 3480,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_package_devdependencies_ws",
+      "type": "file",
+      "file": "ws.md",
+      "x": 3680,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g9",
+      "type": "group",
+      "label": "TypeScript Config",
+      "x": 5080,
+      "y": 2300,
+      "width": 1100,
+      "height": 820,
+      "color": "4"
+    },
+    {
+      "id": "n_tsconfig_paths",
+      "type": "file",
+      "file": "@.md",
+      "x": 5100,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_allowjs",
+      "type": "file",
+      "file": "allowJs.md",
+      "x": 5300,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions",
+      "type": "file",
+      "file": "compilerOptions.md",
+      "x": 5500,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_esmoduleinterop",
+      "type": "file",
+      "file": "esModuleInterop.md",
+      "x": 5100,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_exclude",
+      "type": "file",
+      "file": "exclude.md",
+      "x": 5300,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_include",
+      "type": "file",
+      "file": "include.md",
+      "x": 5500,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_incremental",
+      "type": "file",
+      "file": "incremental.md",
+      "x": 5100,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_isolatedmodules",
+      "type": "file",
+      "file": "isolatedModules.md",
+      "x": 5300,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_jsx",
+      "type": "file",
+      "file": "jsx.md",
+      "x": 5500,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_lib",
+      "type": "file",
+      "file": "lib.md",
+      "x": 5100,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_module",
+      "type": "file",
+      "file": "module.md",
+      "x": 5300,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_moduleresolution",
+      "type": "file",
+      "file": "moduleResolution.md",
+      "x": 5500,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_noemit",
+      "type": "file",
+      "file": "noEmit.md",
+      "x": 5100,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_paths",
+      "type": "file",
+      "file": "paths.md",
+      "x": 5300,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_plugins",
+      "type": "file",
+      "file": "plugins.md",
+      "x": 5500,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_resolvejsonmodule",
+      "type": "file",
+      "file": "resolveJsonModule.md",
+      "x": 5100,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_skiplibcheck",
+      "type": "file",
+      "file": "skipLibCheck.md",
+      "x": 5300,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_strict",
+      "type": "file",
+      "file": "strict.md",
+      "x": 5500,
+      "y": 2780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig_compileroptions_target",
+      "type": "file",
+      "file": "target.md",
+      "x": 5100,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tsconfig",
+      "type": "file",
+      "file": "tsconfig.json.md",
+      "x": 5300,
+      "y": 2860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g10",
+      "type": "group",
+      "label": "Paystack API Client",
+      "x": 6480,
+      "y": 2300,
+      "width": 880,
+      "height": 620,
+      "color": "5"
+    },
+    {
+      "id": "n_lib_paystack_initializetransactioninput",
+      "type": "file",
+      "file": "InitializeTransactionInput.md",
+      "x": 6500,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_initializetransactionresult",
+      "type": "file",
+      "file": "InitializeTransactionResult.md",
+      "x": 6700,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_paystack_route_post",
+      "type": "file",
+      "file": "POST().md",
+      "x": 6900,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_payment_paystackwebhookpayload",
+      "type": "file",
+      "file": "PaystackWebhookPayload.md",
+      "x": 6500,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_verifytransactionresult",
+      "type": "file",
+      "file": "VerifyTransactionResult.md",
+      "x": 6700,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_getsecretkey",
+      "type": "file",
+      "file": "getSecretKey().md",
+      "x": 6900,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_payment_test",
+      "type": "file",
+      "file": "payment.test.ts.md",
+      "x": 6500,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_payment",
+      "type": "file",
+      "file": "payment.ts.md",
+      "x": 6700,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack",
+      "type": "file",
+      "file": "paystack.ts.md",
+      "x": 6900,
+      "y": 2540,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_validations_payment_paystackwebhookschema",
+      "type": "file",
+      "file": "paystackWebhookSchema.md",
+      "x": 6500,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_paystack_route",
+      "type": "file",
+      "file": "route.ts.md",
+      "x": 6700,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_tests_payment_test_validpayload",
+      "type": "file",
+      "file": "validPayload.md",
+      "x": 6900,
+      "y": 2620,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_verifytransaction",
+      "type": "file",
+      "file": "verifyTransaction().md",
+      "x": 6500,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_paystack_verifywebhooksignature",
+      "type": "file",
+      "file": "verifyWebhookSignature().md",
+      "x": 6700,
+      "y": 2700,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g11",
+      "type": "group",
+      "label": "Root Layout & Fonts",
+      "x": 7880,
+      "y": 2300,
+      "width": 660,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_app_layout_rootlayout",
+      "type": "file",
+      "file": "RootLayout().md",
+      "x": 7900,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_layout_geistmono",
+      "type": "file",
+      "file": "geistMono.md",
+      "x": 8100,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_layout_geistsans",
+      "type": "file",
+      "file": "geistSans.md",
+      "x": 8300,
+      "y": 2380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_layout",
+      "type": "file",
+      "file": "layout.tsx_4.md",
+      "x": 7900,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_layout_metadata",
+      "type": "file",
+      "file": "metadata_12.md",
+      "x": 8100,
+      "y": 2460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g12",
+      "type": "group",
+      "label": "Auth/Admin Middleware",
+      "x": 0,
+      "y": 3400,
+      "width": 660,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_middleware_admin_paths",
+      "type": "file",
+      "file": "ADMIN_PATHS.md",
+      "x": 20,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_middleware_protected_paths",
+      "type": "file",
+      "file": "PROTECTED_PATHS.md",
+      "x": 220,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_middleware_config",
+      "type": "file",
+      "file": "config.md",
+      "x": 420,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_middleware_middleware",
+      "type": "file",
+      "file": "middleware().md",
+      "x": 20,
+      "y": 3560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_middleware",
+      "type": "file",
+      "file": "middleware.ts.md",
+      "x": 220,
+      "y": 3560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g13",
+      "type": "group",
+      "label": "Database Seed Script",
+      "x": 1840,
+      "y": 3400,
+      "width": 660,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_prisma_seed_courses",
+      "type": "file",
+      "file": "COURSES.md",
+      "x": 1860,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_prisma_seed_prisma",
+      "type": "file",
+      "file": "prisma_2.md",
+      "x": 2060,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_prisma_seed_seed",
+      "type": "file",
+      "file": "seed().md",
+      "x": 2260,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_prisma_seed",
+      "type": "file",
+      "file": "seed.ts.md",
+      "x": 1860,
+      "y": 3560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_prisma_seed_supabase",
+      "type": "file",
+      "file": "supabase.md",
+      "x": 2060,
+      "y": 3560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g14",
+      "type": "group",
+      "label": "Landing Page",
+      "x": 3460,
+      "y": 3400,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_public_page_features",
+      "type": "file",
+      "file": "FEATURES.md",
+      "x": 3480,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_page_landingpage",
+      "type": "file",
+      "file": "LandingPage().md",
+      "x": 3680,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_page_metadata",
+      "type": "file",
+      "file": "metadata_11.md",
+      "x": 3880,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_page",
+      "type": "file",
+      "file": "page.tsx_12.md",
+      "x": 3480,
+      "y": 3560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g15",
+      "type": "group",
+      "label": "Auth Layout Shell",
+      "x": 5080,
+      "y": 3400,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_auth_layout_authlayout",
+      "type": "file",
+      "file": "AuthLayout().md",
+      "x": 5100,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_layout",
+      "type": "file",
+      "file": "layout.tsx_1.md",
+      "x": 5300,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_auth_layout_metadata",
+      "type": "file",
+      "file": "metadata_6.md",
+      "x": 5500,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g16",
+      "type": "group",
+      "label": "Roadmap Non-Goals",
+      "x": 6480,
+      "y": 3400,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_claude_md_non_goals_mvp",
+      "type": "file",
+      "file": "Non-Goals (MVP).md",
+      "x": 6500,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_non_goals_phase1",
+      "type": "file",
+      "file": "Non-Goals (Phase 1).md",
+      "x": 6700,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_phase2_roadmap",
+      "type": "file",
+      "file": "Phase 2 Roadmap.md",
+      "x": 6900,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g17",
+      "type": "group",
+      "label": "Error Boundary",
+      "x": 7880,
+      "y": 3400,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_app_error_error",
+      "type": "file",
+      "file": "Error()_1.md",
+      "x": 7900,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_error",
+      "type": "file",
+      "file": "error.tsx_1.md",
+      "x": 8100,
+      "y": 3480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g18",
+      "type": "group",
+      "label": "Robots.txt Route",
+      "x": 0,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_app_robots_robots",
+      "type": "file",
+      "file": "robots().md",
+      "x": 20,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_app_robots",
+      "type": "file",
+      "file": "robots.ts.md",
+      "x": 220,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g19",
+      "type": "group",
+      "label": "Server Actions Decision",
+      "x": 1840,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_claude_md_server_actions_rule",
+      "type": "file",
+      "file": "Server Actions for mutations.md",
+      "x": 1860,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_server_actions_decision",
+      "type": "file",
+      "file": "Server Actions for mutations (architecture decision).md",
+      "x": 2060,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g20",
+      "type": "group",
+      "label": "Server Components Decision",
+      "x": 3460,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_claude_md_server_components_rule",
+      "type": "file",
+      "file": "Server Components by default.md",
+      "x": 3480,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_flag_school_sdd_server_components_decision",
+      "type": "file",
+      "file": "Server Components by default (architecture decision).md",
+      "x": 3680,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g21",
+      "type": "group",
+      "label": "ESLint Config",
+      "x": 5080,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_eslint_config",
+      "type": "file",
+      "file": "eslint.config.mjs.md",
+      "x": 5100,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_eslint_config_eslintconfig",
+      "type": "file",
+      "file": "eslintConfig.md",
+      "x": 5300,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g22",
+      "type": "group",
+      "label": "Lesson Loading State",
+      "x": 6480,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_lessonid_loading_lessonloading",
+      "type": "file",
+      "file": "LessonLoading().md",
+      "x": 6500,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lessonid_loading",
+      "type": "file",
+      "file": "loading.tsx.md",
+      "x": 6700,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g23",
+      "type": "group",
+      "label": "Safe Redirect Helper",
+      "x": 7880,
+      "y": 3880,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_lib_safe_redirect",
+      "type": "file",
+      "file": "safe-redirect.ts.md",
+      "x": 7900,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_lib_safe_redirect_saferedirectto",
+      "type": "file",
+      "file": "safeRedirectTo().md",
+      "x": 8100,
+      "y": 3960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g24",
+      "type": "group",
+      "label": "Next.js Config",
+      "x": 0,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_next_config",
+      "type": "file",
+      "file": "next.config.ts.md",
+      "x": 20,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_next_config_nextconfig",
+      "type": "file",
+      "file": "nextConfig.md",
+      "x": 220,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g25",
+      "type": "group",
+      "label": "PostCSS Config",
+      "x": 1840,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_postcss_config_config",
+      "type": "file",
+      "file": "config_1.md",
+      "x": 1860,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_postcss_config",
+      "type": "file",
+      "file": "postcss.config.mjs.md",
+      "x": 2060,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g26",
+      "type": "group",
+      "label": "Error Boundary (secondary)",
+      "x": 3460,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_public_error_error",
+      "type": "file",
+      "file": "Error().md",
+      "x": 3480,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_public_error",
+      "type": "file",
+      "file": "error.tsx.md",
+      "x": 3680,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g27",
+      "type": "group",
+      "label": "Supabase Client Factory",
+      "x": 5080,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_supabase_client",
+      "type": "file",
+      "file": "client.ts.md",
+      "x": 5100,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_supabase_client_createclient",
+      "type": "file",
+      "file": "createClient().md",
+      "x": 5300,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g28",
+      "type": "group",
+      "label": "Prisma Config",
+      "x": 6480,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_prisma_config",
+      "type": "file",
+      "file": "prisma.config.ts.md",
+      "x": 6500,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g29",
+      "type": "group",
+      "label": "Vitest Config",
+      "x": 7880,
+      "y": 4360,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_vitest_config",
+      "type": "file",
+      "file": "vitest.config.ts.md",
+      "x": 7900,
+      "y": 4440,
+      "width": 180,
+      "height": 60
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_eslint_config_eslint_config_eslintconfig",
+      "fromNode": "n_eslint_config",
+      "toNode": "n_eslint_config_eslintconfig",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_middleware_middleware_admin_paths",
+      "fromNode": "n_middleware",
+      "toNode": "n_middleware_admin_paths",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_middleware_middleware_config",
+      "fromNode": "n_middleware",
+      "toNode": "n_middleware_config",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_middleware_middleware_middleware",
+      "fromNode": "n_middleware",
+      "toNode": "n_middleware_middleware",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_middleware_middleware_protected_paths",
+      "fromNode": "n_middleware",
+      "toNode": "n_middleware_protected_paths",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_next_config_next_config_nextconfig",
+      "fromNode": "n_next_config",
+      "toNode": "n_next_config_nextconfig",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_dependencies",
+      "fromNode": "n_package",
+      "toNode": "n_package_dependencies",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_devdependencies",
+      "fromNode": "n_package",
+      "toNode": "n_package_devdependencies",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_name",
+      "fromNode": "n_package",
+      "toNode": "n_package_name",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_prisma",
+      "fromNode": "n_package",
+      "toNode": "n_package_prisma",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_private",
+      "fromNode": "n_package",
+      "toNode": "n_package_private",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_scripts",
+      "fromNode": "n_package",
+      "toNode": "n_package_scripts",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_package_version",
+      "fromNode": "n_package",
+      "toNode": "n_package_version",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_build",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_build",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_dev",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_dev",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_lint",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_lint",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_start",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_start",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_test",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_test",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_test_watch",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_test_watch",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_scripts_package_scripts_typecheck",
+      "fromNode": "n_package_scripts",
+      "toNode": "n_package_scripts_typecheck",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_next",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_next",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_pg",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_pg",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_prisma_adapter_pg",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_prisma_adapter_pg",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_prisma_client",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_prisma_client",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_react",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_react",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_react_dom",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_react_dom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_server_only",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_server_only",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_supabase_ssr",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_supabase_ssr",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_supabase_supabase_js",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_supabase_supabase_js",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_dependencies_package_dependencies_zod",
+      "fromNode": "n_package_dependencies",
+      "toNode": "n_package_dependencies_zod",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_prisma_package_prisma_seed",
+      "fromNode": "n_package_prisma",
+      "toNode": "n_package_prisma_seed",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_eslint",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_eslint",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_eslint_config_next",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_eslint_config_next",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_jsdom",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_jsdom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_prisma",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_prisma",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_tailwindcss",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_tailwindcss",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_tailwindcss_postcss",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_tailwindcss_postcss",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_testing_library_react",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_testing_library_react",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_testing_library_user_event",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_testing_library_user_event",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_tsx",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_tsx",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_jsdom",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_jsdom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_node",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_node",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_pg",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_pg",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_react",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_react",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_react_dom",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_react_dom",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_types_ws",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_types_ws",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_typescript",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_typescript",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_vitejs_plugin_react",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_vitejs_plugin_react",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_vitest",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_vitest",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_package_devdependencies_package_devdependencies_ws",
+      "fromNode": "n_package_devdependencies",
+      "toNode": "n_package_devdependencies_ws",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_postcss_config_postcss_config_config",
+      "fromNode": "n_postcss_config",
+      "toNode": "n_postcss_config_config",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_prisma_seed_prisma_seed_courses",
+      "fromNode": "n_prisma_seed",
+      "toNode": "n_prisma_seed_courses",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_prisma_seed_prisma_seed_prisma",
+      "fromNode": "n_prisma_seed",
+      "toNode": "n_prisma_seed_prisma",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_prisma_seed_prisma_seed_seed",
+      "fromNode": "n_prisma_seed",
+      "toNode": "n_prisma_seed_seed",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_prisma_seed_prisma_seed_supabase",
+      "fromNode": "n_prisma_seed",
+      "toNode": "n_prisma_seed_supabase",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_actions_analytics_analyticsdata",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_actions_analytics_analyticsdata",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_actions_analytics_courseanalytics",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_actions_analytics_courseanalytics",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_actions_analytics_emptyanalytics",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_actions_analytics_emptyanalytics",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_actions_analytics_getrevenueanalytics",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_actions_analytics_getrevenueanalytics",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_actions_analytics_recentpayment",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_actions_analytics_recentpayment",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_lib_prisma",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_lib_prisma",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_supabase_server",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_supabase_server_createclient",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_revenue_page",
+      "fromNode": "n_actions_analytics",
+      "toNode": "n_revenue_page",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_getrevenueanalytics_actions_analytics_emptyanalytics",
+      "fromNode": "n_actions_analytics_getrevenueanalytics",
+      "toNode": "n_actions_analytics_emptyanalytics",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_getrevenueanalytics_supabase_server_createclient",
+      "fromNode": "n_actions_analytics_getrevenueanalytics",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_getrevenueanalytics_revenue_page",
+      "fromNode": "n_actions_analytics_getrevenueanalytics",
+      "toNode": "n_revenue_page",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_analytics_getrevenueanalytics_revenue_page_revenuepage",
+      "fromNode": "n_actions_analytics_getrevenueanalytics",
+      "toNode": "n_revenue_page_revenuepage",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_actions_auth_authstate",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_actions_auth_authstate",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_actions_auth_login",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_actions_auth_login",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_actions_auth_logout",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_actions_auth_logout",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_actions_auth_signup",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_actions_auth_signup",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_supabase_server",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_supabase_server_createclient",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_validations_auth",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_validations_auth",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_validations_auth_loginschema",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_validations_auth_loginschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_validations_auth_signupschema",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_validations_auth_signupschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_auth_login_form",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_auth_login_form",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_auth_signup_form",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_auth_signup_form",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_layout_admin_sidebar",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_layout_admin_sidebar",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_layout_navbar",
+      "fromNode": "n_actions_auth",
+      "toNode": "n_layout_navbar",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_login_supabase_server_createclient",
+      "fromNode": "n_actions_auth_login",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_login_auth_login_form",
+      "fromNode": "n_actions_auth_login",
+      "toNode": "n_auth_login_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_signup_supabase_server_createclient",
+      "fromNode": "n_actions_auth_signup",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_signup_auth_signup_form",
+      "fromNode": "n_actions_auth_signup",
+      "toNode": "n_auth_signup_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_logout_supabase_server_createclient",
+      "fromNode": "n_actions_auth_logout",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_logout_layout_admin_sidebar",
+      "fromNode": "n_actions_auth_logout",
+      "toNode": "n_layout_admin_sidebar",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_auth_logout_layout_navbar",
+      "fromNode": "n_actions_auth_logout",
+      "toNode": "n_layout_navbar",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_actionstate",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_actionstate",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_createcourse",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_createcourse",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_deletecourse",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_deletecourse",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_getauthenticatedcreator",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_getauthenticatedcreator",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_publishcourse",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_publishcourse",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_actions_courses_updatecourse",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_actions_courses_updatecourse",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_lib_prisma",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_lib_prisma",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_lib_utils",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_lib_utils",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_lib_utils_slugify",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_lib_utils_slugify",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_supabase_admin",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_supabase_admin",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_supabase_admin_createadminclient",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_supabase_admin_createadminclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_supabase_server",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_supabase_server_createclient",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_validations_course",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_validations_course",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_validations_course_createcourseschema",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_validations_course_createcourseschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_validations_course_updatecourseschema",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_validations_course_updatecourseschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_admin_course_form",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_admin_course_form",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_admin_lesson_manager",
+      "fromNode": "n_actions_courses",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_getauthenticatedcreator_actions_courses_createcourse",
+      "fromNode": "n_actions_courses_getauthenticatedcreator",
+      "toNode": "n_actions_courses_createcourse",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_getauthenticatedcreator_actions_courses_deletecourse",
+      "fromNode": "n_actions_courses_getauthenticatedcreator",
+      "toNode": "n_actions_courses_deletecourse",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_getauthenticatedcreator_supabase_server_createclient",
+      "fromNode": "n_actions_courses_getauthenticatedcreator",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_getauthenticatedcreator_actions_courses_publishcourse",
+      "fromNode": "n_actions_courses_getauthenticatedcreator",
+      "toNode": "n_actions_courses_publishcourse",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_getauthenticatedcreator_actions_courses_updatecourse",
+      "fromNode": "n_actions_courses_getauthenticatedcreator",
+      "toNode": "n_actions_courses_updatecourse",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_createcourse_lib_utils_slugify",
+      "fromNode": "n_actions_courses_createcourse",
+      "toNode": "n_lib_utils_slugify",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_createcourse_supabase_admin_createadminclient",
+      "fromNode": "n_actions_courses_createcourse",
+      "toNode": "n_supabase_admin_createadminclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_createcourse_admin_course_form",
+      "fromNode": "n_actions_courses_createcourse",
+      "toNode": "n_admin_course_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_updatecourse_supabase_admin_createadminclient",
+      "fromNode": "n_actions_courses_updatecourse",
+      "toNode": "n_supabase_admin_createadminclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_updatecourse_admin_course_form",
+      "fromNode": "n_actions_courses_updatecourse",
+      "toNode": "n_admin_course_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_publishcourse_admin_course_form",
+      "fromNode": "n_actions_courses_publishcourse",
+      "toNode": "n_admin_course_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_publishcourse_admin_lesson_manager",
+      "fromNode": "n_actions_courses_publishcourse",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_courses_deletecourse_admin_course_form",
+      "fromNode": "n_actions_courses_deletecourse",
+      "toNode": "n_admin_course_form",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_actions_enrollments_checkenrollment",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_actions_enrollments_checkenrollment",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_actions_enrollments_getmyenrollments",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_actions_enrollments_getmyenrollments",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_lib_prisma",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_lib_prisma",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_supabase_server",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_supabase_server_createclient",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_types_database",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_types_database",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_types_database_enrollmentwithcourse",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_types_database_enrollmentwithcourse",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_actions_payments",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_actions_payments",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_dashboard_page",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_dashboard_page",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_lessonid_page",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_lessonid_page",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_slug_page",
+      "fromNode": "n_actions_enrollments",
+      "toNode": "n_slug_page",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_supabase_server_createclient",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_actions_payments",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_actions_payments",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_actions_payments_initializepayment",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_actions_payments_initializepayment",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_lessonid_page",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_lessonid_page",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_lessonid_page_lessonpage",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_lessonid_page_lessonpage",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_slug_page",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_slug_page",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_checkenrollment_slug_page_coursedetailpage",
+      "fromNode": "n_actions_enrollments_checkenrollment",
+      "toNode": "n_slug_page_coursedetailpage",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_getmyenrollments_supabase_server_createclient",
+      "fromNode": "n_actions_enrollments_getmyenrollments",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_getmyenrollments_dashboard_page",
+      "fromNode": "n_actions_enrollments_getmyenrollments",
+      "toNode": "n_dashboard_page",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_enrollments_getmyenrollments_dashboard_page_dashboardpage",
+      "fromNode": "n_actions_enrollments_getmyenrollments",
+      "toNode": "n_dashboard_page_dashboardpage",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_actionstate",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_actionstate",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_createlesson",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_createlesson",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_deletelesson",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_deletelesson",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_getauthenticateduser",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_getauthenticateduser",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_getmodulewithowner",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_getmodulewithowner",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_getsignedvideouploadurl",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_getsignedvideouploadurl",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_reorderlessons",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_reorderlessons",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_savevideopath",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_savevideopath",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_actions_lessons_updatelesson",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_actions_lessons_updatelesson",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_lib_prisma",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_lib_prisma",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_supabase_admin",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_supabase_admin",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_supabase_admin_createadminclient",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_supabase_admin_createadminclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_supabase_server",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_supabase_server_createclient",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_validations_course",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_validations_course",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_validations_course_lessonschema",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_validations_course_lessonschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_admin_lesson_manager",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_admin_video_uploader",
+      "fromNode": "n_actions_lessons",
+      "toNode": "n_admin_video_uploader",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_createlesson",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_createlesson",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_deletelesson",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_deletelesson",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_supabase_server_createclient",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_getsignedvideouploadurl",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_getsignedvideouploadurl",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_reorderlessons",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_reorderlessons",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_savevideopath",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_savevideopath",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getauthenticateduser_actions_lessons_updatelesson",
+      "fromNode": "n_actions_lessons_getauthenticateduser",
+      "toNode": "n_actions_lessons_updatelesson",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getmodulewithowner_actions_lessons_createlesson",
+      "fromNode": "n_actions_lessons_getmodulewithowner",
+      "toNode": "n_actions_lessons_createlesson",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getmodulewithowner_actions_lessons_reorderlessons",
+      "fromNode": "n_actions_lessons_getmodulewithowner",
+      "toNode": "n_actions_lessons_reorderlessons",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_createlesson_admin_lesson_manager",
+      "fromNode": "n_actions_lessons_createlesson",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_updatelesson_admin_lesson_manager",
+      "fromNode": "n_actions_lessons_updatelesson",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_deletelesson_admin_lesson_manager",
+      "fromNode": "n_actions_lessons_deletelesson",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_reorderlessons_admin_lesson_manager",
+      "fromNode": "n_actions_lessons_reorderlessons",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getsignedvideouploadurl_supabase_admin_createadminclient",
+      "fromNode": "n_actions_lessons_getsignedvideouploadurl",
+      "toNode": "n_supabase_admin_createadminclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_getsignedvideouploadurl_admin_video_uploader",
+      "fromNode": "n_actions_lessons_getsignedvideouploadurl",
+      "toNode": "n_admin_video_uploader",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_lessons_savevideopath_admin_video_uploader",
+      "fromNode": "n_actions_lessons_savevideopath",
+      "toNode": "n_admin_video_uploader",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_actionstate",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_actionstate",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_assertcourseowner",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_assertcourseowner",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_createmodule",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_createmodule",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_deletemodule",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_deletemodule",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_getauthenticateduser",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_getauthenticateduser",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_reordermodules",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_reordermodules",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_actions_modules_updatemodule",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_actions_modules_updatemodule",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_lib_prisma",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_lib_prisma",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_supabase_server",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_supabase_server",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_supabase_server_createclient",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_supabase_server_createclient",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_validations_course",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_validations_course",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_validations_course_moduleschema",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_validations_course_moduleschema",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_admin_lesson_manager",
+      "fromNode": "n_actions_modules",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_getauthenticateduser_actions_modules_createmodule",
+      "fromNode": "n_actions_modules_getauthenticateduser",
+      "toNode": "n_actions_modules_createmodule",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_getauthenticateduser_actions_modules_deletemodule",
+      "fromNode": "n_actions_modules_getauthenticateduser",
+      "toNode": "n_actions_modules_deletemodule",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_getauthenticateduser_supabase_server_createclient",
+      "fromNode": "n_actions_modules_getauthenticateduser",
+      "toNode": "n_supabase_server_createclient",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_getauthenticateduser_actions_modules_reordermodules",
+      "fromNode": "n_actions_modules_getauthenticateduser",
+      "toNode": "n_actions_modules_reordermodules",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_getauthenticateduser_actions_modules_updatemodule",
+      "fromNode": "n_actions_modules_getauthenticateduser",
+      "toNode": "n_actions_modules_updatemodule",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_assertcourseowner_actions_modules_createmodule",
+      "fromNode": "n_actions_modules_assertcourseowner",
+      "toNode": "n_actions_modules_createmodule",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_assertcourseowner_actions_modules_reordermodules",
+      "fromNode": "n_actions_modules_assertcourseowner",
+      "toNode": "n_actions_modules_reordermodules",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_createmodule_admin_lesson_manager",
+      "fromNode": "n_actions_modules_createmodule",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_updatemodule_admin_lesson_manager",
+      "fromNode": "n_actions_modules_updatemodule",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_deletemodule_admin_lesson_manager",
+      "fromNode": "n_actions_modules_deletemodule",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_modules_reordermodules_admin_lesson_manager",
+      "fromNode": "n_actions_modules_reordermodules",
+      "toNode": "n_admin_lesson_manager",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_payments_actions_payments_initializepayment",
+      "fromNode": "n_actions_payments",
+      "toNode": "n_actions_payments_initializepayment",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_actions_payments_actions_payments_paymentactionresult",
+      "fromNode": "n_actions_payments",
+      "toNode": "n_actions_payments_paymentactionresult",
+      "label": "contains [EXTRACTED]"
+    }
+  ]
+}

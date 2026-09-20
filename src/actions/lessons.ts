@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { lessonSchema } from '@/lib/validations/course'
+import { videoExtension, DEFAULT_VIDEO_EXTENSION } from '@/lib/video'
 
 type ActionState = { error?: Record<string, string[]> } | null
 
@@ -113,21 +114,6 @@ export async function reorderLessons(
   )
 
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
-}
-
-/**
- * Formats the browser can actually play back. Playback is a plain <video> tag on
- * a signed URL — nothing transcodes — so anything outside this list would upload
- * fine and then refuse to play. MP4/H.264 is the safe choice everywhere.
- */
-const PLAYABLE_VIDEO_EXTENSIONS = ['mp4', 'm4v', 'webm', 'mov'] as const
-const DEFAULT_VIDEO_EXTENSION = 'mp4'
-
-/** Normalises a filename to one of the playable extensions, or null if it isn't one. */
-export function videoExtension(fileName: string): string | null {
-  const ext = fileName.split('.').pop()?.toLowerCase() ?? ''
-  if (!ext || ext === fileName.toLowerCase()) return DEFAULT_VIDEO_EXTENSION
-  return (PLAYABLE_VIDEO_EXTENSIONS as readonly string[]).includes(ext) ? ext : null
 }
 
 export async function getSignedVideoUploadUrl(

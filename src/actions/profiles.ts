@@ -18,6 +18,7 @@ export type ProfileView = {
   level: number
   points: number
   online: boolean
+  lastSeenAt: string | null
   joinedAt: string | null
   followerCount: number
   followingCount: number
@@ -104,6 +105,7 @@ export async function getProfileByHandle(handleOrId: string): Promise<ProfileVie
     level: computeLevel(profile.points),
     points: profile.points,
     online,
+    lastSeenAt: profile.last_seen_at && profile.online_visible ? profile.last_seen_at.toISOString() : null,
     joinedAt: earliestMembership?.joined_at.toISOString() ?? null,
     followerCount,
     followingCount,

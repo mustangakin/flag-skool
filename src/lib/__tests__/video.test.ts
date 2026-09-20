@@ -1,12 +1,5 @@
-import { describe, expect, test, vi } from 'vitest'
-
-// The module pulls in the Supabase/Prisma server stack at import time; the
-// extension helper under test is pure, so stub the clients out.
-vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }))
-vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }))
-vi.mock('@/lib/prisma', () => ({ prisma: {} }))
-
-import { videoExtension } from '@/actions/lessons'
+import { describe, expect, test } from 'vitest'
+import { videoExtension } from '@/lib/video'
 
 describe('videoExtension', () => {
   test('keeps the extension of a format the browser can play', () => {

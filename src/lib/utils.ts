@@ -31,6 +31,15 @@ export function formatDuration(seconds: number): string {
 }
 
 /** Slugify a title for course URLs */
+/** One-line preview of a longer body, cut on a word boundary where possible. */
+export function excerpt(body: string, max = 140): string {
+  const flat = body.replace(/\s+/g, ' ').trim()
+  if (flat.length <= max) return flat
+  const cut = flat.slice(0, max)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

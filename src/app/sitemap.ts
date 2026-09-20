@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next'
+import { appUrl } from '@/lib/app-url'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3001'
+  const base = appUrl()
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },

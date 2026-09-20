@@ -18,16 +18,13 @@ import {
   updateSubaccount,
   subscriptionPlanCode,
 } from '@/lib/paystack'
+import { appUrl } from '@/lib/app-url'
 
 type Result = { success: true } | { success: false; error: string }
 
 /** Small refundable charge used only to capture a reusable card authorization. */
 const CARD_CAPTURE_KOBO = 5000 // ₦50
 const NOT_CONFIGURED = 'Payments are not configured yet. Add your Paystack keys first.'
-
-function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-}
 
 /** Begin card capture: a small charge (refunded) that yields a reusable authorization. */
 export async function startCardSetup(): Promise<{ success: true; url: string } | { success: false; error: string }> {

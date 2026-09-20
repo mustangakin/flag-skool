@@ -55,7 +55,7 @@ export default async function MembersPage({ params, searchParams }: PageProps) {
       <div className="min-w-0">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <MemberFilters counts={counts} />
-          <InviteButton />
+          {isAdmin && <InviteButton />}
         </div>
         {isAdmin && (
           <div className="mb-4">

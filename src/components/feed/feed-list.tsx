@@ -17,6 +17,15 @@ type FeedListProps = {
 export function FeedList({ pinned, initialPosts, initialCursor, categorySlug }: FeedListProps) {
   const [posts, setPosts] = useState<PostView[]>(initialPosts)
   const [cursor, setCursor] = useState<FeedCursor | null>(initialCursor)
+  // useState only reads its initial value once, so a router.refresh() after
+  // creating a post (#4) would hand us fresh props that never render. Reset to
+  // the server's first page whenever it sends a new one.
+  const [serverPosts, setServerPosts] = useState(initialPosts)
+  if (serverPosts !== initialPosts) {
+    setServerPosts(initialPosts)
+    setPosts(initialPosts)
+    setCursor(initialCursor)
+  }
   const [isPending, startTransition] = useTransition()
   const slug = useCommunitySlug()
 

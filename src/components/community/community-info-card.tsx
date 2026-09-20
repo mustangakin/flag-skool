@@ -25,6 +25,22 @@ function StatCell({ value, label }: { value: number; label: string }) {
   )
 }
 
+const FALLBACK_HOST = 'flagschool.com'
+
+/**
+ * Display host for community URLs ("flagschool.com/{slug}"), read from
+ * NEXT_PUBLIC_APP_URL so it follows whichever domain prod is served on (#12).
+ * Falls back to the brand domain so the line never renders empty.
+ */
+export function displayHost(appUrl: string | undefined = process.env.NEXT_PUBLIC_APP_URL): string {
+  if (!appUrl) return FALLBACK_HOST
+  try {
+    return new URL(appUrl).host.replace(/^www\./, '') || FALLBACK_HOST
+  } catch {
+    return FALLBACK_HOST
+  }
+}
+
 function parseLinks(raw: Community['links']): CommunityLink[] {
   if (!Array.isArray(raw)) return []
   return (raw as unknown[]).filter(
@@ -57,7 +73,7 @@ export function CommunityInfoCard({
 
         <div className="p-4">
           <h2 className="text-base font-bold text-fg">{community.name}</h2>
-          <p className="text-xs text-fg-subtle">flagschool.com/{community.slug}</p>
+          <p className="text-xs text-fg-subtle">{displayHost()}/{community.slug}</p>
           {community.description && (
             <p className="mt-2.5 line-clamp-4 text-sm leading-relaxed text-fg-muted">
               {community.description}

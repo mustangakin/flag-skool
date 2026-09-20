@@ -152,9 +152,18 @@ export async function getClassroomCourses(
 }
 
 /** Full course (modules + lessons) for the classroom lesson view. */
-export async function getClassroomCourse(slug: string, communityId: string) {
+export async function getClassroomCourse(
+  slug: string,
+  communityId: string,
+  options: { includeDrafts?: boolean } = {},
+) {
   return prisma.course.findFirst({
-    where: { slug, community_id: communityId, status: 'published' },
+    where: {
+      slug,
+      community_id: communityId,
+      // Admins see drafts in the classroom grid, so they must be able to open them.
+      ...(options.includeDrafts ? {} : { status: 'published' as const }),
+    },
     include: {
       modules: {
         orderBy: { sort_order: 'asc' },

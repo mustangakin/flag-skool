@@ -1,5 +1,6 @@
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { getCommunityBySlug, getViewerProfile } from '@/lib/community'
+import { getCommunityAdminRole, getCommunityBySlug, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { Card } from '@/components/ui/card'
@@ -12,7 +13,8 @@ export default async function CourseEntryPage({ params }: Props) {
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
-  const course = await getClassroomCourse(courseSlug, community.id)
+  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const course = await getClassroomCourse(courseSlug, community.id, { includeDrafts: isAdmin })
   if (!course) notFound()
 
   if (!canAccessCourse(viewer.level, course.unlock_level)) {
@@ -29,7 +31,29 @@ export default async function CourseEntryPage({ params }: Props) {
   }
 
   const lessons = course.modules.flatMap((m) => m.lessons)
-  if (lessons.length === 0) notFound()
+  if (lessons.length === 0) {
+    // A course with no lessons yet is a real course, not a missing page (#2).
+    return (
+      <Card className="mx-auto max-w-md p-10 text-center">
+        <h1 className="text-lg font-semibold text-fg">{course.title}</h1>
+        <p className="mt-2 text-sm text-fg-muted">
+          {isAdmin
+            ? 'This course has no lessons yet. Add a module and a lesson to open it up.'
+            : 'Lessons for this course are on the way. Check back soon.'}
+        </p>
+        <div className="mt-5 flex justify-center gap-3 text-sm font-semibold">
+          {isAdmin && (
+            <Link href={`/${communitySlug}/classroom/${courseSlug}/edit`} className="text-link hover:underline">
+              Add lessons
+            </Link>
+          )}
+          <Link href={`/${communitySlug}/classroom`} className="text-fg-muted hover:text-fg">
+            Back to classroom
+          </Link>
+        </div>
+      </Card>
+    )
+  }
 
   const completed = await prisma.lessonProgress.findMany({
     where: { user_id: viewer.id, completed: true, lesson: { id: { in: lessons.map((l) => l.id) } } },

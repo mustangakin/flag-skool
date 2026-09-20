@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { getUserCommunities, mergeUserCommunities, type SwitcherCommunity } from '@/lib/community'
+import { excerpt } from '@/lib/utils'
 
 const MAX_COURSES = 12
 const MAX_ACTIVITY = 8
-const EXCERPT_LENGTH = 140
 
 export type DashboardCourse = {
   id: string
@@ -44,12 +44,6 @@ export function summarizeProgress(
   const completed = lessonIds.filter((id) => completedIds.has(id)).length
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0
   return { completed, total, pct }
-}
-
-/** Collapse whitespace and trim a post body to a one-line preview. */
-export function excerpt(body: string, max = EXCERPT_LENGTH): string {
-  const flat = body.replace(/\s+/g, ' ').trim()
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat
 }
 
 /**

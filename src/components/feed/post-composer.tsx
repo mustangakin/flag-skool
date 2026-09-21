@@ -200,7 +200,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
           {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <input
                 ref={photoInput}
                 type="file"

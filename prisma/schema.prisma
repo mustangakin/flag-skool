@@ -184,7 +184,7 @@ model CommunityAdmin {
   created_at   DateTime @default(now()) @db.Timestamptz
 
   community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
-  user      Profile   @relation("CommunityAdminUser", fields: [user_id], references: [id])
+  user      Profile   @relation("CommunityAdminUser", fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([community_id, user_id])
   @@index([user_id])
@@ -302,8 +302,8 @@ model Notification {
   read_at    DateTime? @db.Timestamptz
   created_at DateTime  @default(now()) @db.Timestamptz
 
-  user  Profile @relation("NotificationRecipient", fields: [user_id], references: [id])
-  actor Profile @relation("NotificationActor", fields: [actor_id], references: [id])
+  user  Profile @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: Cascade)
+  actor Profile @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, read_at, created_at])
   @@map("notifications")
@@ -335,8 +335,8 @@ model Follow {
   followee_id String   @db.Uuid
   created_at  DateTime @default(now()) @db.Timestamptz
 
-  follower Profile @relation("Following", fields: [follower_id], references: [id])
-  followee Profile @relation("Followers", fields: [followee_id], references: [id])
+  follower Profile @relation("Following", fields: [follower_id], references: [id], onDelete: Cascade)
+  followee Profile @relation("Followers", fields: [followee_id], references: [id], onDelete: Cascade)
 
   @@unique([follower_id, followee_id])
   @@index([followee_id])
@@ -350,8 +350,8 @@ model ChatThread {
   last_message_at DateTime @default(now()) @db.Timestamptz
   created_at      DateTime @default(now()) @db.Timestamptz
 
-  a        Profile       @relation("ChatA", fields: [a_id], references: [id])
-  b        Profile       @relation("ChatB", fields: [b_id], references: [id])
+  a        Profile       @relation("ChatA", fields: [a_id], references: [id], onDelete: Cascade)
+  b        Profile       @relation("ChatB", fields: [b_id], references: [id], onDelete: Cascade)
   messages ChatMessage[]
 
   @@unique([a_id, b_id])
@@ -368,7 +368,7 @@ model ChatMessage {
   created_at DateTime  @default(now()) @db.Timestamptz
 
   thread ChatThread @relation(fields: [thread_id], references: [id], onDelete: Cascade)
-  sender Profile    @relation("ChatSender", fields: [sender_id], references: [id])
+  sender Profile    @relation("ChatSender", fields: [sender_id], references: [id], onDelete: Cascade)
 
   @@index([thread_id, created_at])
   @@map("chat_messages")

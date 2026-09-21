@@ -12,11 +12,36 @@ type VideoUploaderProps = {
 
 type UploadState = 'idle' | 'signing' | 'uploading' | 'saving' | 'done' | 'error'
 
+/**
+ * Reads the video's length from the file itself, so the lesson can store it.
+ * Resolves null rather than rejecting — a missing duration is not worth failing
+ * an otherwise good upload over.
+ */
+function readDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const probe = document.createElement('video')
+    const done = (value: number | null) => {
+      URL.revokeObjectURL(url)
+      resolve(value)
+    }
+    probe.preload = 'metadata'
+    probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? probe.duration : null)
+    probe.onerror = () => done(null)
+    probe.src = url
+  })
+}
+
 export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUploaderProps) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<UploadState>('idle')
   const [progress, setProgress] = useState(0)
   const [errorMsg, setErrorMsg] = useState('')
+
+  const fail = (msg: string) => {
+    setErrorMsg(msg)
+    setState('error')
+  }
 
   const handleUpload = async () => {
     const file = fileRef.current?.files?.[0]
@@ -25,20 +50,27 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
     setErrorMsg('')
     setState('signing')
 
-    // Step 1 — get signed upload URL from server
-    const result = await getSignedVideoUploadUrl(lessonId)
+    // Step 1 — get signed upload URL from server. The filename goes along so the
+    // stored object keeps its real extension and an unplayable container is
+    // rejected before we spend the upload.
+    const result = await getSignedVideoUploadUrl(lessonId, file.name)
     if ('error' in result) {
-      setErrorMsg(result.error)
-      setState('error')
+      fail(result.error)
       return
     }
 
     const { signedUrl, path } = result
+
+    // Read the length before uploading — the object URL is local, so this is cheap.
+    const durationSeconds = await readDuration(file)
+
     setState('uploading')
     setProgress(0)
 
-    // Step 2 — upload directly to Supabase Storage with XHR for progress tracking
-    await new Promise<void>((resolve, reject) => {
+    // Step 2 — upload directly to Supabase Storage with XHR for progress tracking.
+    // Going straight to Storage is what keeps large lessons clear of the 4.5 MB
+    // request body limit on our own server.
+    const uploaded = await new Promise<true | string>((resolve) => {
       const xhr = new XMLHttpRequest()
       xhr.open('PUT', signedUrl)
       xhr.setRequestHeader('Content-Type', file.type)
@@ -48,27 +80,29 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
       }
 
       xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) resolve()
-        else reject(new Error(`Upload failed with status ${xhr.status}`))
+        if (xhr.status >= 200 && xhr.status < 300) resolve(true)
+        // 413 is the project's file size limit in Supabase Storage settings.
+        else if (xhr.status === 413) resolve('File is larger than the storage limit for this project.')
+        else resolve(`Upload failed with status ${xhr.status}`)
       }
-      xhr.onerror = () => reject(new Error('Network error during upload'))
+      xhr.onerror = () => resolve('Network error during upload. The upload cannot resume — start again.')
       xhr.send(file)
-    }).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : 'Upload failed'
-      setErrorMsg(msg)
-      setState('error')
-      return
     })
 
-    if (state === 'error') return
+    // Must be the promise result, not `state`: that closure still holds the value
+    // from the render this handler was created in, so a failed upload used to fall
+    // through and mark the lesson as having a video it never received.
+    if (uploaded !== true) {
+      fail(uploaded)
+      return
+    }
 
     setState('saving')
 
-    // Step 3 — save the storage path
-    const saveResult = await saveVideoPath(lessonId, path)
+    // Step 3 — save the storage path and the duration
+    const saveResult = await saveVideoPath(lessonId, path, durationSeconds ?? undefined)
     if (saveResult?.error) {
-      setErrorMsg(saveResult.error.form?.[0] ?? 'Failed to save video path')
-      setState('error')
+      fail(saveResult.error.form?.[0] ?? 'Failed to save video path')
       return
     }
 
@@ -87,9 +121,12 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
         <input
           ref={fileRef}
           type="file"
-          accept="video/*"
+          accept=".mp4,.m4v,.webm,.mov,video/mp4,video/webm,video/quicktime"
           className="rounded-lg border border-border bg-surface-2/60 px-3 py-1.5 text-xs text-fg-muted file:mr-3 file:rounded-md file:border-0 file:bg-accent/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-accent"
-          onChange={() => setState('idle')}
+          onChange={() => {
+            setState('idle')
+            setErrorMsg('')
+          }}
         />
         <Button
           type="button"
@@ -122,6 +159,10 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
 
       {errorMsg && (
         <p className="text-xs text-danger" role="alert">{errorMsg}</p>
+      )}
+
+      {state === 'idle' && !hasVideo && (
+        <p className="text-xs text-fg-subtle">MP4 (H.264) plays everywhere. Don&apos;t close this tab while uploading.</p>
       )}
     </div>
   )

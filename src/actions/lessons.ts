@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { lessonSchema } from '@/lib/validations/course'
+import { videoExtension, DEFAULT_VIDEO_EXTENSION } from '@/lib/video'
 
 type ActionState = { error?: Record<string, string[]> } | null
 
@@ -117,6 +118,7 @@ export async function reorderLessons(
 
 export async function getSignedVideoUploadUrl(
   lessonId: string,
+  fileName = '',
 ): Promise<{ signedUrl: string; path: string } | { error: string }> {
   const user = await getAuthenticatedUser()
 
@@ -128,7 +130,15 @@ export async function getSignedVideoUploadUrl(
     return { error: 'Access denied' }
   }
 
-  const path = `${user.id}/${lessonId}-${Date.now()}.mp4`
+  // Keep the real extension: storing a .mov as .mp4 mislabels the object for
+  // anything that reads the key, and an unplayable container should be rejected
+  // here rather than after a multi-gigabyte upload.
+  const ext = fileName ? videoExtension(fileName) : DEFAULT_VIDEO_EXTENSION
+  if (!ext) {
+    return { error: 'Unsupported video format. Export as MP4 (H.264) — .mkv, .avi and .wmv will not play.' }
+  }
+
+  const path = `${user.id}/${lessonId}-${Date.now()}.${ext}`
   const adminClient = createAdminClient()
 
   const { data, error } = await adminClient.storage
@@ -142,7 +152,11 @@ export async function getSignedVideoUploadUrl(
   return { signedUrl: data.signedUrl, path }
 }
 
-export async function saveVideoPath(lessonId: string, path: string): Promise<ActionState> {
+export async function saveVideoPath(
+  lessonId: string,
+  path: string,
+  durationSeconds?: number,
+): Promise<ActionState> {
   const user = await getAuthenticatedUser()
 
   const lesson = await prisma.lesson.findUnique({
@@ -153,9 +167,20 @@ export async function saveVideoPath(lessonId: string, path: string): Promise<Act
     return { error: { form: ['Access denied'] } }
   }
 
+  // The uploader reads the duration off the file client-side. Nothing else writes
+  // it, so without this the lesson sidebar and the course curriculum total show
+  // no length at all. Ignore a missing or non-finite value rather than storing 0.
+  const duration =
+    typeof durationSeconds === 'number' && Number.isFinite(durationSeconds) && durationSeconds > 0
+      ? Math.round(durationSeconds)
+      : null
+
   await prisma.lesson.update({
     where: { id: lessonId },
-    data: { video_storage_path: path },
+    data: {
+      video_storage_path: path,
+      ...(duration !== null ? { duration_seconds: duration } : {}),
+    },
   })
 
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')

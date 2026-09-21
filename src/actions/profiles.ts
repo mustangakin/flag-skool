@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
 import { dayKeyInTz } from '@/lib/dates'
@@ -17,6 +18,7 @@ export type ProfileView = {
   level: number
   points: number
   online: boolean
+  lastSeenAt: string | null
   joinedAt: string | null
   followerCount: number
   followingCount: number
@@ -103,6 +105,7 @@ export async function getProfileByHandle(handleOrId: string): Promise<ProfileVie
     level: computeLevel(profile.points),
     points: profile.points,
     online,
+    lastSeenAt: profile.last_seen_at && profile.online_visible ? profile.last_seen_at.toISOString() : null,
     joinedAt: earliestMembership?.joined_at.toISOString() ?? null,
     followerCount,
     followingCount,
@@ -165,6 +168,58 @@ export async function updateProfile(input: unknown): Promise<SaveResult> {
 
   revalidatePath('/settings/profile')
   if (data.handle) revalidatePath(`/u/${data.handle}`)
+  return { success: true }
+}
+
+const AVATAR_BUCKET = 'avatars'
+/**
+ * 2 MB, not the 4 MB the image buckets allow: this file is POSTed to a Server
+ * Action, so it also has to clear the platform's request body limit.
+ */
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+const AVATAR_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif']
+
+/**
+ * Set the signed-in member's profile picture. Until this existed `avatar_url` was
+ * read in a dozen places and written nowhere, so nobody could add one.
+ */
+export async function uploadAvatar(file: File): Promise<SaveResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'Not signed in.' }
+
+  if (!file || file.size === 0) return { success: false, error: 'Choose an image first.' }
+  if (!file.type.startsWith('image/')) return { success: false, error: 'That file is not an image.' }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return { success: false, error: 'Image must be under 2 MB. Try a smaller crop.' }
+  }
+
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const safeExt = AVATAR_EXTENSIONS.includes(ext) ? ext : 'png'
+  // Timestamped so the CDN and next/image serve the new picture immediately
+  // instead of a cached copy of the old one at the same key.
+  const path = `${user.id}/avatar-${Date.now()}.${safeExt}`
+
+  const admin = createAdminClient()
+  const { error: uploadError } = await admin.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: true })
+  if (uploadError) {
+    return { success: false, error: `Upload failed: ${uploadError.message}` }
+  }
+
+  const { data } = admin.storage.from(AVATAR_BUCKET).getPublicUrl(path)
+
+  const profile = await prisma.profile.update({
+    where: { id: user.id },
+    data: { avatar_url: data.publicUrl },
+    select: { handle: true },
+  })
+
+  revalidatePath('/settings/profile')
+  if (profile.handle) revalidatePath(`/u/${profile.handle}`)
   return { success: true }
 }
 

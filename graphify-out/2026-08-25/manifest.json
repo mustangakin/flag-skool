@@ -1,0 +1,437 @@
+{
+  "/Users/user/Work/flag-school/eslint.config.mjs": {
+    "mtime": 1781218423.9334807,
+    "ast_hash": "dfa1f5f6a7037bf39dc510f30b180002",
+    "semantic_hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "/Users/user/Work/flag-school/middleware.ts": {
+    "mtime": 1781219448.9160774,
+    "ast_hash": "594efe7b9c672f0594d6fcbc7d7ca1ee",
+    "semantic_hash": "594efe7b9c672f0594d6fcbc7d7ca1ee"
+  },
+  "/Users/user/Work/flag-school/next.config.ts": {
+    "mtime": 1781218423.9390574,
+    "ast_hash": "9b77af189a21a7a64e4bd7a426f64176",
+    "semantic_hash": "9b77af189a21a7a64e4bd7a426f64176"
+  },
+  "/Users/user/Work/flag-school/package.json": {
+    "mtime": 1781459195.7653172,
+    "ast_hash": "81dd38afe1f5b2f96417c2e4a78fcc20",
+    "semantic_hash": "81dd38afe1f5b2f96417c2e4a78fcc20"
+  },
+  "/Users/user/Work/flag-school/postcss.config.mjs": {
+    "mtime": 1781218423.935808,
+    "ast_hash": "239f3ebf717465dc636818a1a619398d",
+    "semantic_hash": "239f3ebf717465dc636818a1a619398d"
+  },
+  "/Users/user/Work/flag-school/prisma.config.ts": {
+    "mtime": 1781459167.6332889,
+    "ast_hash": "3303f1e3c5517bfcf6afd9133b310f6e",
+    "semantic_hash": "3303f1e3c5517bfcf6afd9133b310f6e"
+  },
+  "/Users/user/Work/flag-school/prisma/migrations/00_manual_supabase_profile_trigger.sql": {
+    "mtime": 1781220038.086529,
+    "ast_hash": "f9e2423fbafb33e45708fe2b76734a80",
+    "semantic_hash": "f9e2423fbafb33e45708fe2b76734a80"
+  },
+  "/Users/user/Work/flag-school/prisma/migrations/20260614155538_init/migration.sql": {
+    "mtime": 1781452538.6625094,
+    "ast_hash": "0846847979f907c1fcd092ff60ab6079",
+    "semantic_hash": "0846847979f907c1fcd092ff60ab6079"
+  },
+  "/Users/user/Work/flag-school/prisma/seed.ts": {
+    "mtime": 1781459236.333073,
+    "ast_hash": "9af8b3913e7676b8b41caa4fe8a3c4d9",
+    "semantic_hash": "9af8b3913e7676b8b41caa4fe8a3c4d9"
+  },
+  "/Users/user/Work/flag-school/src/actions/analytics.ts": {
+    "mtime": 1781455850.3158457,
+    "ast_hash": "b779cd026e938375220661569d3f82da",
+    "semantic_hash": "b779cd026e938375220661569d3f82da"
+  },
+  "/Users/user/Work/flag-school/src/actions/auth.ts": {
+    "mtime": 1781460072.653271,
+    "ast_hash": "ffdb5e2bedd953c9e8d76ab9dd471eef",
+    "semantic_hash": "ffdb5e2bedd953c9e8d76ab9dd471eef"
+  },
+  "/Users/user/Work/flag-school/src/actions/courses.ts": {
+    "mtime": 1781220759.049358,
+    "ast_hash": "90b2fc507979deee773bf3fbb2ec9932",
+    "semantic_hash": "90b2fc507979deee773bf3fbb2ec9932"
+  },
+  "/Users/user/Work/flag-school/src/actions/enrollments.ts": {
+    "mtime": 1781436935.9690387,
+    "ast_hash": "e090cbc2d22200b5c27cb9abb106bfc1",
+    "semantic_hash": "e090cbc2d22200b5c27cb9abb106bfc1"
+  },
+  "/Users/user/Work/flag-school/src/actions/lessons.ts": {
+    "mtime": 1781220792.9281657,
+    "ast_hash": "eb53b3ace6d7305a6c57af421d5bfe5b",
+    "semantic_hash": "eb53b3ace6d7305a6c57af421d5bfe5b"
+  },
+  "/Users/user/Work/flag-school/src/actions/modules.ts": {
+    "mtime": 1781220773.4643419,
+    "ast_hash": "a1bf129d203bc7a844654524faf801d8",
+    "semantic_hash": "a1bf129d203bc7a844654524faf801d8"
+  },
+  "/Users/user/Work/flag-school/src/actions/payments.ts": {
+    "mtime": 1781460138.2572749,
+    "ast_hash": "08c42424bea1a56b15f681e5f19eb63c",
+    "semantic_hash": "08c42424bea1a56b15f681e5f19eb63c"
+  },
+  "/Users/user/Work/flag-school/src/actions/progress.ts": {
+    "mtime": 1781460100.0875478,
+    "ast_hash": "4c696279a32148f68af70b3a1f33e460",
+    "semantic_hash": "4c696279a32148f68af70b3a1f33e460"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/courses/[id]/lessons/page.tsx": {
+    "mtime": 1781221807.5020921,
+    "ast_hash": "4dfbfd18d7015a673ef9d766116e3336",
+    "semantic_hash": "4dfbfd18d7015a673ef9d766116e3336"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/courses/[id]/page.tsx": {
+    "mtime": 1781221801.1796966,
+    "ast_hash": "3fecb648cd1ccfdd943d722804adc41f",
+    "semantic_hash": "3fecb648cd1ccfdd943d722804adc41f"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/courses/new/page.tsx": {
+    "mtime": 1781220877.6426544,
+    "ast_hash": "eb4de81ec9ff654bafd0b21f0c1bb94d",
+    "semantic_hash": "eb4de81ec9ff654bafd0b21f0c1bb94d"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/courses/page.tsx": {
+    "mtime": 1781221794.9253962,
+    "ast_hash": "5b9a684f924bf656ae2372ecaa698016",
+    "semantic_hash": "5b9a684f924bf656ae2372ecaa698016"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/page.tsx": {
+    "mtime": 1781221788.4758685,
+    "ast_hash": "673e3e8dbd24aa548d492de2cd366d76",
+    "semantic_hash": "673e3e8dbd24aa548d492de2cd366d76"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/admin/revenue/page.tsx": {
+    "mtime": 1781455877.9736385,
+    "ast_hash": "88cb1669d481c28feecdd882b26a7f2e",
+    "semantic_hash": "88cb1669d481c28feecdd882b26a7f2e"
+  },
+  "/Users/user/Work/flag-school/src/app/(admin)/layout.tsx": {
+    "mtime": 1781221782.4066029,
+    "ast_hash": "b958993c97fe71fa9b138c1c424344b1",
+    "semantic_hash": "b958993c97fe71fa9b138c1c424344b1"
+  },
+  "/Users/user/Work/flag-school/src/app/(auth)/layout.tsx": {
+    "mtime": 1781219591.7422552,
+    "ast_hash": "7afaab4cb9aaf7dc109077e8892faf16",
+    "semantic_hash": "7afaab4cb9aaf7dc109077e8892faf16"
+  },
+  "/Users/user/Work/flag-school/src/app/(auth)/login/page.tsx": {
+    "mtime": 1781219597.8094687,
+    "ast_hash": "30f6598bff29d5fd3fe8e2cac005d53a",
+    "semantic_hash": "30f6598bff29d5fd3fe8e2cac005d53a"
+  },
+  "/Users/user/Work/flag-school/src/app/(auth)/signup/page.tsx": {
+    "mtime": 1781219604.334744,
+    "ast_hash": "fa3a91cd8bc63076e65cbc344fa4a3ba",
+    "semantic_hash": "fa3a91cd8bc63076e65cbc344fa4a3ba"
+  },
+  "/Users/user/Work/flag-school/src/app/(dashboard)/dashboard/page.tsx": {
+    "mtime": 1781455830.4755569,
+    "ast_hash": "ee4729f5906d4bd7ce479837cb342f37",
+    "semantic_hash": "ee4729f5906d4bd7ce479837cb342f37"
+  },
+  "/Users/user/Work/flag-school/src/app/(dashboard)/layout.tsx": {
+    "mtime": 1781221390.151907,
+    "ast_hash": "414e4c00420d1909217383c06e274d87",
+    "semantic_hash": "414e4c00420d1909217383c06e274d87"
+  },
+  "/Users/user/Work/flag-school/src/app/(dashboard)/learn/[courseSlug]/[lessonId]/loading.tsx": {
+    "mtime": 1781454532.0664608,
+    "ast_hash": "318b2afe25f695e880349e945b38234c",
+    "semantic_hash": "318b2afe25f695e880349e945b38234c"
+  },
+  "/Users/user/Work/flag-school/src/app/(dashboard)/learn/[courseSlug]/[lessonId]/page.tsx": {
+    "mtime": 1781456559.6672852,
+    "ast_hash": "a375cfc30c1cc769705b596fbef4cb5c",
+    "semantic_hash": "a375cfc30c1cc769705b596fbef4cb5c"
+  },
+  "/Users/user/Work/flag-school/src/app/(public)/courses/[slug]/page.tsx": {
+    "mtime": 1781456546.1322727,
+    "ast_hash": "0a0a97a0fc19c4b73aa195b7d6af34d7",
+    "semantic_hash": "0a0a97a0fc19c4b73aa195b7d6af34d7"
+  },
+  "/Users/user/Work/flag-school/src/app/(public)/courses/page.tsx": {
+    "mtime": 1781437050.853094,
+    "ast_hash": "07ea458796d65da79106c5cfe1a1a82c",
+    "semantic_hash": "07ea458796d65da79106c5cfe1a1a82c"
+  },
+  "/Users/user/Work/flag-school/src/app/(public)/error.tsx": {
+    "mtime": 1781456656.0682752,
+    "ast_hash": "987ef85cd484d432cb1dde186009c757",
+    "semantic_hash": "987ef85cd484d432cb1dde186009c757"
+  },
+  "/Users/user/Work/flag-school/src/app/(public)/layout.tsx": {
+    "mtime": 1781437204.7674751,
+    "ast_hash": "ed8a4ea360d9bc9a78eb7298d6ab3db4",
+    "semantic_hash": "ed8a4ea360d9bc9a78eb7298d6ab3db4"
+  },
+  "/Users/user/Work/flag-school/src/app/(public)/page.tsx": {
+    "mtime": 1781219653.7933106,
+    "ast_hash": "0bebaea8538957a198f1da7de5124e61",
+    "semantic_hash": "0bebaea8538957a198f1da7de5124e61"
+  },
+  "/Users/user/Work/flag-school/src/app/api/webhooks/paystack/route.ts": {
+    "mtime": 1781460037.6230896,
+    "ast_hash": "4cfea0227f2b98affcc831fbc234cef2",
+    "semantic_hash": "4cfea0227f2b98affcc831fbc234cef2"
+  },
+  "/Users/user/Work/flag-school/src/app/error.tsx": {
+    "mtime": 1781456645.382538,
+    "ast_hash": "987ef85cd484d432cb1dde186009c757",
+    "semantic_hash": "987ef85cd484d432cb1dde186009c757"
+  },
+  "/Users/user/Work/flag-school/src/app/layout.tsx": {
+    "mtime": 1781456526.9507554,
+    "ast_hash": "517b68514c3734b45fe41e3ed8bdc074",
+    "semantic_hash": "517b68514c3734b45fe41e3ed8bdc074"
+  },
+  "/Users/user/Work/flag-school/src/app/not-found.tsx": {
+    "mtime": 1781456625.7590134,
+    "ast_hash": "1983998ada730177ef33c5d73c01cbdd",
+    "semantic_hash": "1983998ada730177ef33c5d73c01cbdd"
+  },
+  "/Users/user/Work/flag-school/src/app/robots.ts": {
+    "mtime": 1781456577.0402024,
+    "ast_hash": "44ba022fda6bf44a5cad933806b81cdc",
+    "semantic_hash": "44ba022fda6bf44a5cad933806b81cdc"
+  },
+  "/Users/user/Work/flag-school/src/app/sitemap.ts": {
+    "mtime": 1781456596.0035086,
+    "ast_hash": "3911381a6cd66e139a347ebab6f5b2c9",
+    "semantic_hash": "3911381a6cd66e139a347ebab6f5b2c9"
+  },
+  "/Users/user/Work/flag-school/src/components/admin/course-form.tsx": {
+    "mtime": 1781220944.0855517,
+    "ast_hash": "5718ca7e2942cf425b0ed048df5bb807",
+    "semantic_hash": "5718ca7e2942cf425b0ed048df5bb807"
+  },
+  "/Users/user/Work/flag-school/src/components/admin/lesson-manager.tsx": {
+    "mtime": 1781221224.823364,
+    "ast_hash": "ebfd1eae116a105fcdfaf11073e88f43",
+    "semantic_hash": "ebfd1eae116a105fcdfaf11073e88f43"
+  },
+  "/Users/user/Work/flag-school/src/components/admin/video-uploader.tsx": {
+    "mtime": 1781220962.981425,
+    "ast_hash": "33a2f283855689a5894cc7eceba083d5",
+    "semantic_hash": "33a2f283855689a5894cc7eceba083d5"
+  },
+  "/Users/user/Work/flag-school/src/components/auth/login-form.tsx": {
+    "mtime": 1781219561.258368,
+    "ast_hash": "57ffd47e5a3d36951de6e89dbed71c17",
+    "semantic_hash": "57ffd47e5a3d36951de6e89dbed71c17"
+  },
+  "/Users/user/Work/flag-school/src/components/auth/signup-form.tsx": {
+    "mtime": 1781219576.7159956,
+    "ast_hash": "2e249085d3eb41b88d8e75ab6a1e89ea",
+    "semantic_hash": "2e249085d3eb41b88d8e75ab6a1e89ea"
+  },
+  "/Users/user/Work/flag-school/src/components/course/CourseCard.tsx": {
+    "mtime": 1781437035.0978425,
+    "ast_hash": "e04b3129e3ffa7e3f633f9221e5126d7",
+    "semantic_hash": "e04b3129e3ffa7e3f633f9221e5126d7"
+  },
+  "/Users/user/Work/flag-school/src/components/course/CourseCurriculum.tsx": {
+    "mtime": 1781437070.728264,
+    "ast_hash": "14f7525cfdab3da76beccbac60a4f830",
+    "semantic_hash": "14f7525cfdab3da76beccbac60a4f830"
+  },
+  "/Users/user/Work/flag-school/src/components/layout/admin-sidebar.tsx": {
+    "mtime": 1781220816.1876805,
+    "ast_hash": "d1da4b9370e615c08467a6863111e6f8",
+    "semantic_hash": "d1da4b9370e615c08467a6863111e6f8"
+  },
+  "/Users/user/Work/flag-school/src/components/layout/footer.tsx": {
+    "mtime": 1781437199.304846,
+    "ast_hash": "ecdb951019fa7d9efdb94981f630e5e7",
+    "semantic_hash": "ecdb951019fa7d9efdb94981f630e5e7"
+  },
+  "/Users/user/Work/flag-school/src/components/layout/navbar.tsx": {
+    "mtime": 1781221383.2063243,
+    "ast_hash": "be38a66ebb5344cc89c0b4acda932281",
+    "semantic_hash": "be38a66ebb5344cc89c0b4acda932281"
+  },
+  "/Users/user/Work/flag-school/src/components/payment/PaystackButton.tsx": {
+    "mtime": 1781437312.1292887,
+    "ast_hash": "ec9615fa61e27b47cd8f535767938abe",
+    "semantic_hash": "ec9615fa61e27b47cd8f535767938abe"
+  },
+  "/Users/user/Work/flag-school/src/components/ui/badge.tsx": {
+    "mtime": 1781220707.6117547,
+    "ast_hash": "a61d0d5b0a6b75a735d2a8de8b651647",
+    "semantic_hash": "a61d0d5b0a6b75a735d2a8de8b651647"
+  },
+  "/Users/user/Work/flag-school/src/components/ui/button.tsx": {
+    "mtime": 1781219536.3877916,
+    "ast_hash": "e7c877c0907c08fa0d0eb6db9166a4d9",
+    "semantic_hash": "e7c877c0907c08fa0d0eb6db9166a4d9"
+  },
+  "/Users/user/Work/flag-school/src/components/ui/input.tsx": {
+    "mtime": 1781221357.758041,
+    "ast_hash": "8d802619fb4f2967b04e39ba790ee958",
+    "semantic_hash": "8d802619fb4f2967b04e39ba790ee958"
+  },
+  "/Users/user/Work/flag-school/src/components/ui/select.tsx": {
+    "mtime": 1781220698.5185378,
+    "ast_hash": "4f946a2db04639389a218278c42feb45",
+    "semantic_hash": "4f946a2db04639389a218278c42feb45"
+  },
+  "/Users/user/Work/flag-school/src/components/ui/textarea.tsx": {
+    "mtime": 1781220688.8899739,
+    "ast_hash": "9053c2e4b179d5d0fccadc29b87d2784",
+    "semantic_hash": "9053c2e4b179d5d0fccadc29b87d2784"
+  },
+  "/Users/user/Work/flag-school/src/components/video/LessonSidebar.tsx": {
+    "mtime": 1781454486.1032856,
+    "ast_hash": "63369e79db166d365f5a91cf11e3be70",
+    "semantic_hash": "63369e79db166d365f5a91cf11e3be70"
+  },
+  "/Users/user/Work/flag-school/src/components/video/VideoPlayer.tsx": {
+    "mtime": 1781460089.940494,
+    "ast_hash": "e35e8f4d644974ca3978b5c9640a6d23",
+    "semantic_hash": "e35e8f4d644974ca3978b5c9640a6d23"
+  },
+  "/Users/user/Work/flag-school/src/lib/paystack.ts": {
+    "mtime": 1781460116.150476,
+    "ast_hash": "de4449988cc27d44e4f9b3de05a4630a",
+    "semantic_hash": "de4449988cc27d44e4f9b3de05a4630a"
+  },
+  "/Users/user/Work/flag-school/src/lib/prisma.ts": {
+    "mtime": 1781219902.2136009,
+    "ast_hash": "51620c06580d501c3b504983549f3e76",
+    "semantic_hash": "51620c06580d501c3b504983549f3e76"
+  },
+  "/Users/user/Work/flag-school/src/lib/safe-redirect.ts": {
+    "mtime": 1781220015.125244,
+    "ast_hash": "cbc56e88f61bcc17f50d039014ebb428",
+    "semantic_hash": "cbc56e88f61bcc17f50d039014ebb428"
+  },
+  "/Users/user/Work/flag-school/src/lib/supabase/admin.ts": {
+    "mtime": 1781219431.0486321,
+    "ast_hash": "977a240f2f9ae75d68e6aa376a7b85f7",
+    "semantic_hash": "977a240f2f9ae75d68e6aa376a7b85f7"
+  },
+  "/Users/user/Work/flag-school/src/lib/supabase/client.ts": {
+    "mtime": 1781219416.627016,
+    "ast_hash": "ce73649606a76e931690c3a412a85337",
+    "semantic_hash": "ce73649606a76e931690c3a412a85337"
+  },
+  "/Users/user/Work/flag-school/src/lib/supabase/server.ts": {
+    "mtime": 1781219423.9473703,
+    "ast_hash": "801168943d8461c653598addfd6e9003",
+    "semantic_hash": "801168943d8461c653598addfd6e9003"
+  },
+  "/Users/user/Work/flag-school/src/lib/supabase/storage.ts": {
+    "mtime": 1781454421.6584015,
+    "ast_hash": "d2132056278f00593efcbba4fc7cd6bc",
+    "semantic_hash": "d2132056278f00593efcbba4fc7cd6bc"
+  },
+  "/Users/user/Work/flag-school/src/lib/utils.ts": {
+    "mtime": 1781219756.833714,
+    "ast_hash": "538add88d490038a4a11520620325cde",
+    "semantic_hash": "538add88d490038a4a11520620325cde"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/__tests__/auth.test.ts": {
+    "mtime": 1781219731.3955467,
+    "ast_hash": "152e1bcb3a578e38f42bfd326b79727e",
+    "semantic_hash": "152e1bcb3a578e38f42bfd326b79727e"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/__tests__/course.test.ts": {
+    "mtime": 1781221845.2320418,
+    "ast_hash": "157df7d36c739dca28d0a08ca0d73f2b",
+    "semantic_hash": "157df7d36c739dca28d0a08ca0d73f2b"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/__tests__/payment.test.ts": {
+    "mtime": 1781437240.0277743,
+    "ast_hash": "3ea10fb0d39433dbaf897936d96883d1",
+    "semantic_hash": "3ea10fb0d39433dbaf897936d96883d1"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/__tests__/progress.test.ts": {
+    "mtime": 1781454586.7658443,
+    "ast_hash": "9a5a18a35a657e25b0edc96514ddbf02",
+    "semantic_hash": "9a5a18a35a657e25b0edc96514ddbf02"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/auth.ts": {
+    "mtime": 1781219467.4646895,
+    "ast_hash": "dab6410a70e4e164f998064fc2cda549",
+    "semantic_hash": "dab6410a70e4e164f998064fc2cda549"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/course.ts": {
+    "mtime": 1781221338.0969737,
+    "ast_hash": "cc9821195e55195611b92511d9916476",
+    "semantic_hash": "cc9821195e55195611b92511d9916476"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/payment.ts": {
+    "mtime": 1781437293.2482417,
+    "ast_hash": "001c283af7c249ab80a7b350597f060f",
+    "semantic_hash": "001c283af7c249ab80a7b350597f060f"
+  },
+  "/Users/user/Work/flag-school/src/lib/validations/progress.ts": {
+    "mtime": 1781460104.1740532,
+    "ast_hash": "b9a0dbe99de7743efd7f0ed0494d86eb",
+    "semantic_hash": "b9a0dbe99de7743efd7f0ed0494d86eb"
+  },
+  "/Users/user/Work/flag-school/src/types/database.ts": {
+    "mtime": 1781454570.605333,
+    "ast_hash": "545fbcfb28c4fefec53d31937c5ff11f",
+    "semantic_hash": "545fbcfb28c4fefec53d31937c5ff11f"
+  },
+  "/Users/user/Work/flag-school/tsconfig.json": {
+    "mtime": 1781460175.834592,
+    "ast_hash": "d335e79291f9a4b1c9921755b0bdaf1c",
+    "semantic_hash": "d335e79291f9a4b1c9921755b0bdaf1c"
+  },
+  "/Users/user/Work/flag-school/vitest.config.ts": {
+    "mtime": 1781219329.510798,
+    "ast_hash": "332ab6efc99a7064661e751816e4f510",
+    "semantic_hash": "332ab6efc99a7064661e751816e4f510"
+  },
+  "/Users/user/Work/flag-school/CLAUDE.md": {
+    "mtime": 1781218472.2108994,
+    "ast_hash": "afb4ee2a737bfd3fa00563bd1061d68c",
+    "semantic_hash": "afb4ee2a737bfd3fa00563bd1061d68c"
+  },
+  "/Users/user/Work/flag-school/README.md": {
+    "mtime": 1781218423.9322922,
+    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "semantic_hash": "f15aaa42d5d299d091b1171097ea56ad"
+  },
+  "/Users/user/Work/flag-school/docs/flag-school-SDD.md": {
+    "mtime": 1781218472.2158456,
+    "ast_hash": "99139f80fa0728d921ca91227256c5c1",
+    "semantic_hash": "99139f80fa0728d921ca91227256c5c1"
+  },
+  "/Users/user/Work/flag-school/public/file.svg": {
+    "mtime": 1781218423.9419153,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71"
+  },
+  "/Users/user/Work/flag-school/public/globe.svg": {
+    "mtime": 1781218423.9435143,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": "2aaafa6a49b6563925fe440891e32717"
+  },
+  "/Users/user/Work/flag-school/public/next.svg": {
+    "mtime": 1781218423.9319937,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": "8e061864f388b47f33a1c3780831193e"
+  },
+  "/Users/user/Work/flag-school/public/vercel.svg": {
+    "mtime": 1781218423.9439268,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": "c0af2f507b369b085b35ef4bbe3bcf1e"
+  },
+  "/Users/user/Work/flag-school/public/window.svg": {
+    "mtime": 1781218423.9428895,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": "a2760511c65806022ad20adf74370ff3"
+  }
+}

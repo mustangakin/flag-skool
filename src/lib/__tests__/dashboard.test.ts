@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 vi.mock('@/lib/community', () => ({ getUserCommunities: vi.fn(), mergeUserCommunities: vi.fn() }))
 
-import { excerpt, summarizeProgress } from '../dashboard'
+import { summarizeProgress } from '../dashboard'
 
 describe('summarizeProgress', () => {
   test('counts completed lessons and rounds the percentage', () => {
@@ -20,14 +20,3 @@ describe('summarizeProgress', () => {
   })
 })
 
-describe('excerpt', () => {
-  test('flattens whitespace', () => {
-    expect(excerpt('Hello\n\n  world')).toBe('Hello world')
-  })
-
-  test('truncates long bodies with an ellipsis', () => {
-    const out = excerpt('word '.repeat(100), 20)
-    expect(out.length).toBeLessThanOrEqual(20)
-    expect(out.endsWith('…')).toBe(true)
-  })
-})

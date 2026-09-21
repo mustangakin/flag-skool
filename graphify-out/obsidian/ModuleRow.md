@@ -1,0 +1,17 @@
+---
+source_file: "src/components/admin/lesson-manager.tsx"
+type: "code"
+community: "Lesson Management Actions"
+location: "L25"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Lesson_Management_Actions
+---
+
+# ModuleRow
+
+## Connections
+- [[lesson-manager.tsx]] - `contains` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Lesson_Management_Actions

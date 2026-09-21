@@ -4,6 +4,7 @@ import type { Community } from '@prisma/client'
 import { Card } from '@/components/ui/card'
 import { Avatar } from '@/components/ui/avatar'
 import type { CommunityStats } from '@/lib/community'
+import { BRAND_HOST } from '@/lib/app-url'
 
 export type InfoCardMember = { id: string; name: string; avatarUrl: string | null }
 type CommunityLink = { label: string; url: string; emoji?: string }
@@ -25,19 +26,17 @@ function StatCell({ value, label }: { value: number; label: string }) {
   )
 }
 
-const FALLBACK_HOST = 'flagschool.com'
-
 /**
- * Display host for community URLs ("flagschool.com/{slug}"), read from
+ * Display host for community URLs ("flagskool.com/{slug}"), read from
  * NEXT_PUBLIC_APP_URL so it follows whichever domain prod is served on (#12).
- * Falls back to the brand domain so the line never renders empty.
+ * Falls back to BRAND_HOST so the line never renders empty.
  */
 export function displayHost(appUrl: string | undefined = process.env.NEXT_PUBLIC_APP_URL): string {
-  if (!appUrl) return FALLBACK_HOST
+  if (!appUrl) return BRAND_HOST
   try {
-    return new URL(appUrl).host.replace(/^www\./, '') || FALLBACK_HOST
+    return new URL(appUrl).host.replace(/^www\./, '') || BRAND_HOST
   } catch {
-    return FALLBACK_HOST
+    return BRAND_HOST
   }
 }
 

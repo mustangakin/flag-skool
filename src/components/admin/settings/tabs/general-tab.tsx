@@ -157,7 +157,7 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
                 className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-link focus:border-accent focus:outline-none"
               />
             ) : (
-              <p className="mt-0.5 truncate text-sm text-link">flagschool.com/{slug}</p>
+              <p className="mt-0.5 truncate text-sm text-link">flagskool.com/{slug}</p>
             )}
           </div>
           <Button size="sm" onClick={() => setEditingUrl((v) => !v)}>

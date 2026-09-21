@@ -51,7 +51,7 @@ export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
         label="Handle"
         value={values.handle}
         onChange={(e) => set('handle', e.target.value)}
-        hint="Your profile URL: flagschool.com/u/your-handle. 3–30 chars, lowercase, hyphens."
+        hint="Your profile URL: flagskool.com/u/your-handle. 3–30 chars, lowercase, hyphens."
       />
       <Textarea label="Bio" value={values.bio} onChange={(e) => set('bio', e.target.value)} hint="Up to 300 characters." />
       <Input label="Location" value={values.location} onChange={(e) => set('location', e.target.value)} />

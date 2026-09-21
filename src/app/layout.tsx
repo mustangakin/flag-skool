@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { themeInitScript } from '@/lib/theme'
+import { appUrl } from '@/lib/app-url'
 import './globals.css'
 
 const geistSans = Geist({
@@ -17,7 +18,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3001'),
+  metadataBase: new URL(appUrl()),
   title: {
     default: 'Flag School',
     template: '%s — Flag School',

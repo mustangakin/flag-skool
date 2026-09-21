@@ -7,12 +7,9 @@ import { initializeTransaction } from '@/lib/paystack'
 import { transactionFeePct } from '@/lib/plans'
 import { checkEnrollment } from '@/actions/enrollments'
 import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/community'
+import { appUrl } from '@/lib/app-url'
 
 type PaymentActionResult = { url: string } | { error: string }
-
-function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-}
 
 /**
  * Start Paystack checkout to join the community (Skool membership model). The
@@ -101,12 +98,11 @@ export async function initializePayment(courseId: string): Promise<PaymentAction
       },
     })
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
     const result = await initializeTransaction({
       email: user.email,
       amount: course.price_ngn,
       reference: payment.paystack_reference,
-      callback_url: `${appUrl}/courses/${course.slug}?payment=success`,
+      callback_url: `${appUrl()}/courses/${course.slug}?payment=success`,
       metadata: { course_id: course.id, user_id: user.id, payment_id: payment.id },
     })
 

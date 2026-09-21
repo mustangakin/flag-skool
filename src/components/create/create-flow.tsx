@@ -203,7 +203,7 @@ function CreateModal({
         </label>
 
         <p className="mt-2 text-xs text-fg-subtle">
-          Your URL: <span className="text-link">flagschool.com/{previewSlug || 'your-community'}</span>
+          Your URL: <span className="text-link">flagskool.com/{previewSlug || 'your-community'}</span>
         </p>
 
         <div className="mt-5 rounded-card border border-dashed border-border bg-surface-2/60 px-4 py-3 text-xs text-fg-muted">

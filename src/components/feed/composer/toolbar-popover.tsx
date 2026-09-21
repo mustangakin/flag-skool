@@ -6,14 +6,14 @@ type ToolbarPopoverProps = {
   label: string
   onClose: () => void
   children: ReactNode
-  className?: string
 }
 
 /**
- * A panel that opens above the composer toolbar. Closes on an outside click or
- * Escape; Escape is stopped here so it doesn't also close the whole composer.
+ * A panel that opens below the composer toolbar, as in Skool. Closes on an
+ * outside click or Escape; Escape is stopped here so it doesn't also close the
+ * whole composer.
  */
-export function ToolbarPopover({ label, onClose, children, className = 'w-80' }: ToolbarPopoverProps) {
+export function ToolbarPopover({ label, onClose, children }: ToolbarPopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export function ToolbarPopover({ label, onClose, children, className = 'w-80' }:
           onClose()
         }
       }}
-      className={`absolute bottom-full left-0 z-10 mb-2 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-card border border-border bg-surface shadow-pop ${className}`}
+      className="absolute left-0 top-full z-10 mt-2 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-card border border-border bg-surface shadow-pop"
     >
       {children}
     </div>

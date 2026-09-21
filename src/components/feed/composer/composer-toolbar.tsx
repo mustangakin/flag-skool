@@ -88,7 +88,7 @@ function LinkForm({ onAdd }: { onAdd: (url: string) => void }) {
 
   return (
     <form
-      className="p-3"
+      className="w-72 p-3"
       onSubmit={(e) => {
         e.preventDefault()
         const url = toSafeLink(value)

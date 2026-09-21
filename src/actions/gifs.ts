@@ -2,7 +2,7 @@
 
 import { requireMember } from '@/lib/guards'
 
-export type GifResult = { id: string; previewUrl: string; width: number; height: number; title: string }
+export type GifResult = { id: string; previewUrl: string; title: string }
 
 export type GifSearchResult =
   | { status: 'ok'; gifs: GifResult[] }
@@ -16,7 +16,7 @@ const QUERY_MAX = 50
 type GiphyGif = {
   id: string
   title?: string
-  images?: { fixed_width_small?: { url?: string; width?: string; height?: string } }
+  images?: { fixed_width_small?: { url?: string } }
 }
 
 /**
@@ -49,8 +49,6 @@ export async function searchGifs(query: string): Promise<GifSearchResult> {
         {
           id: g.id,
           previewUrl: preview.url,
-          width: Number(preview.width) || 100,
-          height: Number(preview.height) || 100,
           title: g.title ?? 'GIF',
         },
       ]

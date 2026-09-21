@@ -1,47 +1,61 @@
 'use client'
 
-import { EmojiPicker } from 'frimousse'
+import { useEffect, useRef } from 'react'
 
-/** Searchable emoji grid; the emoji data loads from jsDelivr on first open. */
+/**
+ * emoji-mart's picker, as Skool uses: search with a skin-tone dot, category
+ * tabs, "Frequently used" first. It's a web component, loaded (with its emoji
+ * data) only when the panel opens, so it never weighs down page loads.
+ */
 export function EmojiPanel({ onPick }: { onPick: (emoji: string) => void }) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  // The picker is created once; keep the latest callback without recreating it.
+  const onPickRef = useRef(onPick)
+  useEffect(() => {
+    onPickRef.current = onPick
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    let picker: HTMLElement | null = null
+
+    Promise.all([import('emoji-mart'), import('@emoji-mart/data')])
+      .then(([{ Picker }, { default: data }]) => {
+        if (cancelled || !hostRef.current) return
+        const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+        picker = new Picker({
+          data,
+          theme,
+          autoFocus: true,
+          perLine: 7,
+          emojiSize: 24,
+          emojiButtonSize: 36,
+          maxFrequentRows: 2,
+          previewPosition: 'none',
+          skinTonePosition: 'search',
+          onEmojiSelect: (emoji: { native?: string }) => {
+            if (emoji.native) onPickRef.current(emoji.native)
+          },
+        }) as unknown as HTMLElement
+        // The popover draws the frame, so drop the picker's own shadow and radius.
+        picker.style.setProperty('height', '360px')
+        picker.style.setProperty('--shadow', 'none')
+        picker.style.setProperty('--border-radius', '0')
+        hostRef.current.replaceChildren(picker)
+      })
+      .catch(() => {
+        if (!cancelled && hostRef.current) hostRef.current.textContent = 'Emoji could not load. Try again.'
+      })
+
+    return () => {
+      cancelled = true
+      picker?.remove()
+    }
+  }, [])
+
   return (
-    <EmojiPicker.Root onEmojiSelect={({ emoji }) => onPick(emoji)} columns={8} className="flex h-80 flex-col">
-      <EmojiPicker.Search
-        autoFocus
-        placeholder="Search emoji"
-        className="m-2 h-9 rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
-      />
-      <EmojiPicker.Viewport className="relative flex-1 outline-none">
-        <EmojiPicker.Loading className="absolute inset-0 grid place-items-center text-sm text-fg-subtle">
-          Loading…
-        </EmojiPicker.Loading>
-        <EmojiPicker.Empty className="absolute inset-0 grid place-items-center text-sm text-fg-subtle">
-          No emoji found.
-        </EmojiPicker.Empty>
-        <EmojiPicker.List
-          className="select-none pb-2"
-          components={{
-            CategoryHeader: ({ category, ...props }) => (
-              <div {...props} className="bg-surface px-3 pb-1 pt-2 text-xs font-semibold text-fg-subtle">
-                {category.label}
-              </div>
-            ),
-            Row: ({ children, ...props }) => (
-              <div {...props} className="scroll-my-1 px-2">
-                {children}
-              </div>
-            ),
-            Emoji: ({ emoji, ...props }) => (
-              <button
-                {...props}
-                className="grid size-9 place-items-center rounded-md text-xl data-[active]:bg-surface-2"
-              >
-                {emoji.emoji}
-              </button>
-            ),
-          }}
-        />
-      </EmojiPicker.Viewport>
-    </EmojiPicker.Root>
+    <div ref={hostRef} className="flex h-[360px] w-[292px] items-center justify-center text-sm text-fg-subtle">
+      Loading…
+    </div>
   )
 }

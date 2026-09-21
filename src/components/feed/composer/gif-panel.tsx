@@ -36,7 +36,7 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
 
   if (result?.status === 'not-configured') {
     return (
-      <div className="p-4 text-sm">
+      <div className="w-72 p-4 text-sm">
         <p className="text-fg-muted">GIF search isn&apos;t set up yet. You can attach a GIF file instead.</p>
         <button
           type="button"
@@ -50,42 +50,51 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
   }
 
   return (
-    <div className="flex h-96 flex-col">
-      <input
-        autoFocus
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search GIPHY"
-        aria-label="Search GIFs"
-        className="m-2 h-9 rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
-      />
-      <div className="min-h-0 flex-1 overflow-y-auto px-2">
-        {result === null && <p className="py-8 text-center text-sm text-fg-subtle">Loading…</p>}
-        {result?.status === 'error' && <p className="py-8 text-center text-sm text-danger">{result.error}</p>}
+    <div className="flex w-72 flex-col p-3">
+      <label className="relative block">
+        <span className="sr-only">Search GIFs</span>
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden>
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth={2} />
+          <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
+        </svg>
+        <input
+          autoFocus
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+          className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        />
+      </label>
+
+      <div className="mt-3 h-64 overflow-y-auto overscroll-contain">
+        {result === null && <p className="py-10 text-center text-sm text-fg-subtle">Loading…</p>}
+        {result?.status === 'error' && <p className="py-10 text-center text-sm text-danger">{result.error}</p>}
         {result?.status === 'ok' && result.gifs.length === 0 && (
-          <p className="py-8 text-center text-sm text-fg-subtle">No GIFs found.</p>
+          <p className="py-10 text-center text-sm text-fg-subtle">No GIFs found.</p>
         )}
-        {result?.status === 'ok' && (
-          <ul className="columns-2 gap-2">
+        {result?.status === 'ok' && result.gifs.length > 0 && (
+          <ul className="grid grid-cols-2 gap-2">
             {result.gifs.map((gif) => (
-              <li key={gif.id} className="mb-2 break-inside-avoid">
+              <li key={gif.id}>
                 <button
                   type="button"
                   onClick={() => onPick(gif.id)}
                   aria-label={gif.title || 'GIF'}
-                  className="block w-full overflow-hidden rounded-md bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  className="block aspect-[3/2] w-full overflow-hidden rounded-md bg-surface-2 transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {/* GIPHY preview, served by GIPHY as they require. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={gif.previewUrl} alt="" width={gif.width} height={gif.height} loading="lazy" className="h-auto w-full" />
+                  <img src={gif.previewUrl} alt="" loading="lazy" className="size-full object-cover" />
                 </button>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <p className="border-t border-border px-3 py-1.5 text-right text-[0.7rem] font-semibold uppercase tracking-wide text-fg-subtle">
-        Powered by GIPHY
+
+      <p className="mt-3 text-[0.6rem] font-semibold uppercase tracking-wide text-fg-subtle">
+        Powered by <span className="text-[0.8rem] font-black tracking-normal text-fg">GIPHY</span>
       </p>
     </div>
   )

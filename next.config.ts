@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Image uploads go through server actions (default limit 1 MB). Keep in step
+    // with MAX_UPLOAD_BYTES in src/lib/shrink-image.ts, under Vercel's 4.5 MB cap.
+    serverActions: { bodySizeLimit: '4.2mb' },
+  },
   images: {
     // Demo avatars from dicebear are SVG; allow them (sandboxed via CSP below).
     dangerouslyAllowSVG: true,

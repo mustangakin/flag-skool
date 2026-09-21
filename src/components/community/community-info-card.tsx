@@ -54,7 +54,16 @@ export function CommunityInfoCard({
       <Card className="overflow-hidden">
         <div className="relative aspect-[16/9] w-full bg-surface-2">
           {cover ? (
-            <Image src={cover} alt={community.name} fill className="object-cover" sizes="320px" />
+            // The cover is the first thing people see on the About page, so fetch it up front.
+            <Image
+              src={cover}
+              alt={community.name}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+              sizes="340px"
+            />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-accent/30 to-surface-2" />
           )}

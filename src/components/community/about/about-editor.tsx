@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { uploadCommunityAsset } from '@/actions/admin/community-settings'
 import { saveAboutPage } from '@/actions/admin/community-about'
 import { Button } from '@/components/ui/button'
+import { shrinkForUpload } from '@/lib/shrink-image'
 import {
   ABOUT_DESCRIPTION_MAX,
   MAX_ABOUT_MEDIA,
@@ -74,16 +75,20 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
     // One at a time, in order, and never past the gallery limit.
     const room = MAX_ABOUT_MEDIA - media.length
     const added: AboutMediaItem[] = []
-    for (const file of Array.from(files).slice(0, room)) {
-      const fd = new FormData()
-      fd.set('file', file)
-      fd.set('kind', 'gallery')
-      const result = await uploadCommunityAsset(fd)
-      if (!result.success) {
-        setError(result.error)
-        break
+    try {
+      for (const file of Array.from(files).slice(0, room)) {
+        const fd = new FormData()
+        fd.set('file', await shrinkForUpload(file))
+        fd.set('kind', 'gallery')
+        const result = await uploadCommunityAsset(fd)
+        if (!result.success) {
+          setError(result.error)
+          break
+        }
+        added.push({ kind: 'image', url: result.url })
       }
-      added.push({ kind: 'image', url: result.url })
+    } catch {
+      setError('Upload failed. Check your connection and try again.')
     }
     setMedia((current) => [...current, ...added].slice(0, MAX_ABOUT_MEDIA))
     setUploading(false)

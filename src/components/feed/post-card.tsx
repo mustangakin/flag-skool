@@ -4,7 +4,7 @@ import type { PostView } from '@/types/feed'
 import { Avatar } from '@/components/ui/avatar'
 import { LikeButton } from '@/components/feed/like-button'
 import { TimeAgo } from '@/components/ui/time-ago'
-import { isGif } from '@/lib/post-media'
+import { isGif, mediaSrc } from '@/lib/post-media'
 
 function CommentIcon() {
   return (
@@ -16,7 +16,7 @@ function CommentIcon() {
 
 /** A single feed post card. Body truncates; clicking opens the detail page. */
 export function PostCard({ post, slug }: { post: PostView; slug: string }) {
-  const cover = post.media[0]
+  const cover = post.media[0] ? mediaSrc(post.media[0]) : null
   const moreMedia = post.media.length - 1
   const postHref = `/${slug}/community/post/${post.id}`
 
@@ -66,7 +66,7 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
             </div>
             {cover && (
               <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-surface-2 sm:size-28">
-                <Image src={cover.url} alt="" fill className="object-cover" sizes="112px" unoptimized={isGif(cover.url)} />
+                <Image src={cover} alt="" fill className="object-cover" sizes="112px" unoptimized={isGif(cover)} />
                 {moreMedia > 0 && (
                   <span className="absolute bottom-1 right-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
                     +{moreMedia}

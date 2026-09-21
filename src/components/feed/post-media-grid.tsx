@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { isGif, type PostMediaItem } from '@/lib/post-media'
+import { isGif, mediaSrc, type PostMediaItem } from '@/lib/post-media'
 
-function fileName(url: string): string {
-  return decodeURIComponent(new URL(url).pathname.split('/').pop() ?? 'image')
+function fileName(item: PostMediaItem): string {
+  if (item.kind === 'gif') return 'GIF via GIPHY'
+  return decodeURIComponent(new URL(item.url).pathname.split('/').pop() ?? 'image')
 }
 
 const iconButton =
@@ -19,6 +20,7 @@ function Lightbox({ media, index, onIndex, onClose }: {
   onClose: () => void
 }) {
   const item = media[index]
+  const src = item ? mediaSrc(item) : ''
   const many = media.length > 1
   const step = useCallback((by: number) => onIndex((index + by + media.length) % media.length), [index, media.length, onIndex])
 
@@ -52,10 +54,10 @@ function Lightbox({ media, index, onIndex, onClose }: {
       <div className="flex items-center justify-between gap-3 p-3 sm:p-4">
         <p className="min-w-0 truncate text-sm font-semibold text-white">
           {many && <span className="mr-2 text-white/60">{index + 1} / {media.length}</span>}
-          {fileName(item.url)}
+          {fileName(item)}
         </p>
         <div className="flex shrink-0 gap-2">
-          <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label="Open original" className={iconButton}>
+          <a href={src} target="_blank" rel="noopener noreferrer" aria-label="Open original" className={iconButton}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
               <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -76,7 +78,7 @@ function Lightbox({ media, index, onIndex, onClose }: {
       >
         {/* Natural size, capped to the viewport: the lightbox is the one place we show the full image. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.url} alt="" className="max-h-full max-w-full rounded-lg object-contain shadow-2xl" />
+        <img src={src} alt="" className="max-h-full max-w-full rounded-lg object-contain shadow-2xl" />
         {many && (
           <>
             <button type="button" onClick={() => step(-1)} aria-label="Previous" className={`${iconButton} absolute left-2 top-1/2 -translate-y-1/2 sm:left-4`}>
@@ -107,14 +109,14 @@ export function PostMediaGrid({ media }: { media: PostMediaItem[] }) {
     <>
       <ul className="mt-4 flex flex-wrap gap-3">
         {media.map((item, i) => (
-          <li key={item.url}>
+          <li key={mediaSrc(item)}>
             <button
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Open attachment ${i + 1} of ${media.length}`}
               className="relative block size-36 overflow-hidden rounded-lg border border-border bg-surface-2 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:size-48"
             >
-              <Image src={item.url} alt="" fill sizes="192px" unoptimized={isGif(item.url)} className="object-cover" />
+              <Image src={mediaSrc(item)} alt="" fill sizes="192px" unoptimized={isGif(mediaSrc(item))} className="object-cover" />
             </button>
           </li>
         ))}

@@ -1,12 +1,25 @@
 /**
- * Media attached to a feed post (Post.media): images and GIFs uploaded by the
- * member, stored in order. Uploads live in the public community-assets bucket
- * under {communityId}/posts/, the same way the About gallery stores its images.
+ * Media attached to a feed post (Post.media), in order: photos the member
+ * uploaded (📎) and GIFs picked from GIPHY (GIF button). Uploads live in the
+ * public community-assets bucket under {communityId}/posts/, the same way the
+ * About gallery stores its images. GIFs are stored by GIPHY id only and the URL
+ * is rebuilt at render time, so a post can never point an image at another site.
  */
 
 export const MAX_POST_MEDIA = 10
 
-export type PostMediaItem = { kind: 'image'; url: string }
+export type PostMediaItem = { kind: 'image'; url: string } | { kind: 'gif'; id: string }
+
+const GIPHY_ID = /^[A-Za-z0-9]{1,64}$/
+
+export function giphyUrl(id: string): string {
+  return `https://media.giphy.com/media/${id}/giphy.gif`
+}
+
+/** The URL to show for an item. */
+export function mediaSrc(item: PostMediaItem): string {
+  return item.kind === 'gif' ? giphyUrl(item.id) : item.url
+}
 
 /** Only a plain file name may follow the post folder: no subfolders, no `..`. */
 const FILE_NAME = /^[\w.-]+$/
@@ -36,9 +49,12 @@ function httpsUrl(value: unknown): URL | null {
   }
 }
 
-function toImage(raw: unknown): PostMediaItem | null {
+function toItem(raw: unknown): PostMediaItem | null {
   if (typeof raw !== 'object' || raw === null) return null
   const item = raw as Record<string, unknown>
+  if (item.kind === 'gif') {
+    return typeof item.id === 'string' && GIPHY_ID.test(item.id) ? { kind: 'gif', id: item.id } : null
+  }
   if (item.kind !== 'image') return null
   const url = httpsUrl(item.url)
   return url ? { kind: 'image', url: url.href } : null
@@ -58,7 +74,11 @@ export function toPostMedia(
   const prefix = postImagePrefix(communityId)
   const media: PostMediaItem[] = []
   for (const entry of raw) {
-    const item = toImage(entry)
+    const item = toItem(entry)
+    if (item?.kind === 'gif') {
+      media.push(item)
+      continue
+    }
     // URL parsing has already resolved any `..`, so the prefix check is exact.
     const rest = item && prefix && item.url.startsWith(prefix) ? item.url.slice(prefix.length) : null
     if (!item || !rest || !FILE_NAME.test(rest)) {
@@ -75,7 +95,7 @@ export function toPostMedia(
  */
 export function parsePostMedia(raw: unknown, legacyImageUrl: string | null): PostMediaItem[] {
   const media = Array.isArray(raw)
-    ? raw.map(toImage).filter((m): m is PostMediaItem => m !== null).slice(0, MAX_POST_MEDIA)
+    ? raw.map(toItem).filter((m): m is PostMediaItem => m !== null).slice(0, MAX_POST_MEDIA)
     : []
   if (media.length === 0 && legacyImageUrl) return [{ kind: 'image', url: legacyImageUrl }]
   return media

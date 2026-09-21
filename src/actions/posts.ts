@@ -209,8 +209,7 @@ function uploadedPaths(media: Prisma.JsonValue, communityId: string): string[] {
   const bucketRoot = prefix?.slice(0, prefix.length - `${communityId}/posts/`.length)
   if (!prefix || !bucketRoot) return []
   return parsePostMedia(media, null)
-    .filter((m) => m.url.startsWith(prefix))
-    .map((m) => m.url.slice(bucketRoot.length))
+    .flatMap((m) => (m.kind === 'image' && m.url.startsWith(prefix) ? [m.url.slice(bucketRoot.length)] : []))
 }
 
 export async function createPost(input: {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { isGif, MAX_POST_MEDIA, parsePostMedia, postImagePrefix, toPostMedia } from '../post-media'
+import { giphyUrl, isGif, MAX_POST_MEDIA, mediaSrc, parsePostMedia, postImagePrefix, toPostMedia } from '../post-media'
 
 const COMMUNITY = '550e8400-e29b-41d4-a716-446655440000'
 const BASE = 'https://abc.supabase.co'
@@ -85,5 +85,28 @@ describe('isGif', () => {
     expect(isGif(`${own('a.gif')}?v=1`)).toBe(true)
     expect(isGif(own('a.webp'))).toBe(false)
     expect(isGif('not a url')).toBe(false)
+  })
+})
+
+describe('GIPHY GIFs', () => {
+  test('are stored by id and rebuilt as a GIPHY URL', () => {
+    expect(toPostMedia([{ kind: 'gif', id: 'l0HlBO7eyXzSZkJri' }], COMMUNITY)).toEqual({
+      ok: true,
+      media: [{ kind: 'gif', id: 'l0HlBO7eyXzSZkJri' }],
+    })
+    expect(mediaSrc({ kind: 'gif', id: 'l0HlBO7eyXzSZkJri' })).toBe(giphyUrl('l0HlBO7eyXzSZkJri'))
+    expect(giphyUrl('abc123')).toBe('https://media.giphy.com/media/abc123/giphy.gif')
+  })
+
+  test('reject ids that could escape the GIPHY path', () => {
+    expect(toPostMedia([{ kind: 'gif', id: '../evil' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia([{ kind: 'gif', id: 'a/b' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia([{ kind: 'gif' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia([{ kind: 'gif', id: '' }], COMMUNITY).ok).toBe(false)
+  })
+
+  test('mix with uploaded photos, keeping order', () => {
+    const media = [{ kind: 'image', url: own('a.webp') }, { kind: 'gif', id: 'abc123' }]
+    expect(parsePostMedia(media, null)).toEqual(media)
   })
 })

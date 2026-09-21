@@ -8,22 +8,21 @@ import { Avatar } from '@/components/ui/avatar'
 import { Modal } from '@/components/ui/modal'
 import { Button } from '@/components/ui/button'
 import { POST_BODY_MAX, POST_TITLE_MAX } from '@/lib/validations/post'
-import { MAX_POST_MEDIA } from '@/lib/post-media'
+import { giphyUrl, MAX_POST_MEDIA, type PostMediaItem } from '@/lib/post-media'
 import { shrinkForUpload } from '@/lib/shrink-image'
+import { ComposerToolbar } from '@/components/feed/composer/composer-toolbar'
 
-/** An image being attached: shown from a local preview until its upload returns a URL. */
-type Attachment = { key: string; preview: string; url: string | null }
+/** Photos 📎 accepts. GIFs come from the GIF button instead. */
+const PHOTO_TYPES = 'image/png,image/jpeg,image/webp,image/avif'
 
-function PaperclipIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-5" aria-hidden>
-      <path
-        d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+/**
+ * Something attached to the post. Uploads show a local preview and have no
+ * item until the upload returns its URL; GIPHY picks are ready immediately.
+ */
+type Attachment = { key: string; preview: string; item: PostMediaItem | null }
+
+function releasePreview(a: Attachment) {
+  if (a.preview.startsWith('blob:')) URL.revokeObjectURL(a.preview)
 }
 
 export type ComposerCategory = { id: string; name: string; emoji: string | null; adminOnly: boolean }
@@ -42,16 +41,19 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
-  const fileInput = useRef<HTMLInputElement>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
+  const gifInput = useRef<HTMLInputElement>(null)
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
   const router = useRouter()
 
   const postable = categories.filter((c) => !c.adminOnly || canPostAdminOnly)
 
-  const uploading = attachments.some((a) => a.url === null)
-  const uploaded = attachments.flatMap((a) => (a.url ? [{ kind: 'image' as const, url: a.url }] : []))
+  const uploading = attachments.some((a) => a.item === null)
+  const ready = attachments.flatMap((a) => (a.item ? [a.item] : []))
+  const isMediaFull = attachments.length >= MAX_POST_MEDIA
 
   function reset() {
-    attachments.forEach((a) => URL.revokeObjectURL(a.preview))
+    attachments.forEach(releasePreview)
     setTitle('')
     setBody('')
     setCategoryId('')
@@ -62,7 +64,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
   function removeAttachment(key: string) {
     setAttachments((list) => {
       const removed = list.find((a) => a.key === key)
-      if (removed) URL.revokeObjectURL(removed.preview)
+      if (removed) releasePreview(removed)
       return list.filter((a) => a.key !== key)
     })
   }
@@ -72,7 +74,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     fd.set('file', await shrinkForUpload(file))
     const result = await uploadPostImage(fd).catch(() => ({ success: false as const, error: 'Upload failed. Try again.' }))
     if (result.success) {
-      setAttachments((list) => list.map((a) => (a.key === key ? { ...a, url: result.url } : a)))
+      setAttachments((list) => list.map((a) => (a.key === key ? { ...a, item: { kind: 'image', url: result.url } } : a)))
     } else {
       setError(result.error)
       removeAttachment(key)
@@ -86,8 +88,33 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     const picked = Array.from(files).slice(0, Math.max(0, room))
     if (files.length > picked.length) setError(`A post can have up to ${MAX_POST_MEDIA} attachments.`)
     const added = picked.map((file) => ({ file, key: crypto.randomUUID(), preview: URL.createObjectURL(file) }))
-    setAttachments((list) => [...list, ...added.map(({ key, preview }) => ({ key, preview, url: null }))])
+    setAttachments((list) => [...list, ...added.map(({ key, preview }) => ({ key, preview, item: null }))])
     added.forEach(({ file, key }) => void uploadOne(file, key))
+  }
+
+  function addGif(id: string) {
+    if (isMediaFull) return
+    setAttachments((list) => [...list, { key: crypto.randomUUID(), preview: giphyUrl(id), item: { kind: 'gif', id } }])
+  }
+
+  /**
+   * Insert text at the cursor (or the end), keeping the cursor after it. Links
+   * are `spaced` so they don't run into the words around them.
+   */
+  function insertText(text: string, spaced = false) {
+    const el = bodyRef.current
+    const start = el?.selectionStart ?? body.length
+    const end = el?.selectionEnd ?? body.length
+    const before = body.slice(0, start)
+    const pad = (edge: string | undefined) => (spaced && edge && !/\s/.test(edge) ? ' ' : '')
+    const insert = `${pad(before.at(-1))}${text}${pad(body[end])}`
+    const next = (before + insert + body.slice(end)).slice(0, POST_BODY_MAX)
+    setBody(next)
+    requestAnimationFrame(() => {
+      el?.focus()
+      const caret = Math.min(start + insert.length, next.length)
+      el?.setSelectionRange(caret, caret)
+    })
   }
 
   function submit() {
@@ -97,7 +124,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
         title: title.trim() || undefined,
         body,
         categoryId: categoryId || null,
-        media: uploaded,
+        media: ready,
       })
       if (result.success) {
         reset()
@@ -135,6 +162,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
             className="mb-3 w-full bg-transparent text-lg font-semibold text-fg placeholder:text-fg-subtle focus:outline-none"
           />
           <textarea
+            ref={bodyRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             maxLength={POST_BODY_MAX}
@@ -149,7 +177,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 <li key={a.key} className="relative size-20 overflow-hidden rounded-lg border border-border bg-surface-2">
                   {/* Local blob preview, so it shows before the upload finishes. */}
                   <Image src={a.preview} alt="" fill unoptimized sizes="80px" className="object-cover" />
-                  {a.url === null && (
+                  {a.item === null && (
                     <span className="absolute inset-0 grid place-items-center bg-black/50" role="status" aria-label="Uploading">
                       <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                     </span>
@@ -174,9 +202,9 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <div className="flex items-center gap-2">
               <input
-                ref={fileInput}
+                ref={photoInput}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                accept={PHOTO_TYPES}
                 multiple
                 hidden
                 onChange={(e) => {
@@ -184,16 +212,23 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                   e.target.value = ''
                 }}
               />
-              <button
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                disabled={attachments.length >= MAX_POST_MEDIA}
-                aria-label="Attach images or GIFs"
-                title="Attach images or GIFs"
-                className="grid size-9 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-40"
-              >
-                <PaperclipIcon />
-              </button>
+              <input
+                ref={gifInput}
+                type="file"
+                accept="image/gif"
+                hidden
+                onChange={(e) => {
+                  addFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+              <ComposerToolbar
+                onAttach={() => photoInput.current?.click()}
+                onInsert={insertText}
+                onPickGif={addGif}
+                onUploadGif={() => gifInput.current?.click()}
+                isMediaFull={isMediaFull}
+              />
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -216,7 +251,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 size="sm"
                 onClick={submit}
                 isLoading={isPending}
-                disabled={uploading || (body.trim().length === 0 && uploaded.length === 0)}
+                disabled={uploading || (body.trim().length === 0 && ready.length === 0)}
                 type="button"
               >
                 Post

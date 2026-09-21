@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { login } from '@/actions/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, action, isPending] = useActionState(login, null)
@@ -32,10 +33,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       />
 
       <div className="flex flex-col gap-1.5">
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           placeholder="••••••••"
           error={state?.error?.password}

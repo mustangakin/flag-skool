@@ -72,9 +72,11 @@ export async function getProfileByHandle(handleOrId: string): Promise<ProfileVie
       instagram_url: true,
       youtube_url: true,
       linkedin_url: true,
+      archived_at: true,
     },
   })
-  if (!profile) return null
+  // Archived profiles (deleted accounts) are kept for investigations but never shown.
+  if (!profile || profile.archived_at) return null
 
   const [followerCount, followingCount, followEdge, earliestMembership] = await Promise.all([
     prisma.follow.count({ where: { followee_id: profile.id } }),

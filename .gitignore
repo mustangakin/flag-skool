@@ -42,3 +42,6 @@ next-env.d.ts
 
 # design reference material (not shipped)
 /design-refs
+
+# Supabase CLI local link state
+supabase/.temp/

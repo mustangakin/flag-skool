@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { isGif, MAX_POST_MEDIA, parsePostMedia, postImagePrefix, toPostMedia } from '../post-media'
+
+const COMMUNITY = '550e8400-e29b-41d4-a716-446655440000'
+const BASE = 'https://abc.supabase.co'
+const original = process.env.NEXT_PUBLIC_SUPABASE_URL
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = BASE
+})
+
+afterEach(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = original
+})
+
+const own = (name: string) => `${BASE}/storage/v1/object/public/community-assets/${COMMUNITY}/posts/${name}`
+
+describe('postImagePrefix', () => {
+  test('points at this community’s post folder in the public assets bucket', () => {
+    expect(postImagePrefix(COMMUNITY)).toBe(own(''))
+  })
+
+  test('is null when storage is not configured', () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    expect(postImagePrefix(COMMUNITY)).toBeNull()
+  })
+})
+
+describe('toPostMedia', () => {
+  test('accepts images uploaded to this community’s post folder, in order', () => {
+    const result = toPostMedia([{ kind: 'image', url: own('a.webp') }, { kind: 'image', url: own('b.gif') }], COMMUNITY)
+    expect(result).toEqual({
+      ok: true,
+      media: [
+        { kind: 'image', url: own('a.webp') },
+        { kind: 'image', url: own('b.gif') },
+      ],
+    })
+  })
+
+  test('accepts no attachments', () => {
+    expect(toPostMedia([], COMMUNITY)).toEqual({ ok: true, media: [] })
+  })
+
+  test('rejects hot-linked images and another community’s uploads', () => {
+    expect(toPostMedia([{ kind: 'image', url: 'https://evil.example/x.png' }], COMMUNITY).ok).toBe(false)
+    const otherCommunity = own('a.webp').replace(COMMUNITY, '11111111-1111-1111-1111-111111111111')
+    expect(toPostMedia([{ kind: 'image', url: otherCommunity }], COMMUNITY).ok).toBe(false)
+  })
+
+  test('rejects path tricks that climb out of the post folder', () => {
+    expect(toPostMedia([{ kind: 'image', url: own('../icon-1.webp') }], COMMUNITY).ok).toBe(false)
+  })
+
+  test('rejects malformed items and too many attachments', () => {
+    expect(toPostMedia([{ kind: 'image' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia(['nope'], COMMUNITY).ok).toBe(false)
+    const tooMany = Array.from({ length: MAX_POST_MEDIA + 1 }, (_, i) => ({ kind: 'image', url: own(`${i}.webp`) }))
+    expect(toPostMedia(tooMany, COMMUNITY).ok).toBe(false)
+  })
+})
+
+describe('parsePostMedia', () => {
+  test('reads the stored list and drops anything invalid', () => {
+    expect(parsePostMedia([{ kind: 'image', url: own('a.webp') }, { kind: 'image', url: 'not a url' }, 42], null)).toEqual([
+      { kind: 'image', url: own('a.webp') },
+    ])
+  })
+
+  test('falls back to the legacy single image when the list is empty', () => {
+    expect(parsePostMedia([], 'https://picsum.photos/400')).toEqual([{ kind: 'image', url: 'https://picsum.photos/400' }])
+    expect(parsePostMedia(null, null)).toEqual([])
+  })
+
+  test('prefers the list over the legacy image', () => {
+    expect(parsePostMedia([{ kind: 'image', url: own('a.webp') }], 'https://picsum.photos/400')).toEqual([
+      { kind: 'image', url: own('a.webp') },
+    ])
+  })
+})
+
+describe('isGif', () => {
+  test('spots GIFs by file extension, ignoring the query string', () => {
+    expect(isGif(own('a.GIF'))).toBe(true)
+    expect(isGif(`${own('a.gif')}?v=1`)).toBe(true)
+    expect(isGif(own('a.webp'))).toBe(false)
+    expect(isGif('not a url')).toBe(false)
+  })
+})

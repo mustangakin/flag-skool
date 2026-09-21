@@ -10,6 +10,7 @@ import { LikeButton } from '@/components/feed/like-button'
 import { PostActions } from '@/components/feed/post-actions'
 import { CommentForm } from '@/components/feed/comment-form'
 import { CommentThread } from '@/components/feed/comment-thread'
+import { PostMediaGrid } from '@/components/feed/post-media-grid'
 import { TimeAgo } from '@/components/ui/time-ago'
 
 export const metadata: Metadata = { title: 'Post — Flag Skool' }
@@ -54,7 +55,8 @@ export default async function PostDetailPage({ params }: PageProps) {
         </header>
 
         {post.title && <h1 className="mt-4 text-xl font-bold text-fg">{post.title}</h1>}
-        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-fg-muted">{post.body}</p>
+        {post.body && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-fg-muted">{post.body}</p>}
+        <PostMediaGrid media={post.media} />
 
         <div className="mt-5 flex items-center gap-4 border-t border-border pt-4">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />

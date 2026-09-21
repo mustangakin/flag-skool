@@ -1,13 +1,22 @@
 'use server'
 
+import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireMember } from '@/lib/guards'
 import { computeLevel } from '@/lib/gamification'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { optimizeImageUpload } from '@/lib/image-upload'
+import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
+import { parsePostMedia, postImagePrefix, toPostMedia } from '@/lib/post-media'
 import { createPostSchema, updatePostSchema } from '@/lib/validations/post'
 import type { FeedCursor, FeedPage, PostView } from '@/types/feed'
 
 const FEED_PAGE_SIZE = 20
+
+const MEDIA_BUCKET = 'community-assets'
+const MEDIA_CACHE_SECONDS = String(60 * 60 * 24 * 365)
 
 // Shared shape used by the mapper below.
 const postInclude = {
@@ -26,6 +35,7 @@ type PostWithIncludes = {
   body: string
   attachment_path: string | null
   attachment_kind: 'image' | 'video' | 'link' | null
+  media: Prisma.JsonValue
   is_pinned: boolean
   like_count: number
   comment_count: number
@@ -50,8 +60,7 @@ function toPostView(post: PostWithIncludes, likedPostIds: Set<string>): PostView
     id: post.id,
     title: post.title,
     body: post.body,
-    attachmentPath: post.attachment_path,
-    attachmentKind: post.attachment_kind,
+    media: parsePostMedia(post.media, post.attachment_kind === 'image' ? post.attachment_path : null),
     isPinned: post.is_pinned,
     likeCount: post.like_count,
     commentCount: post.comment_count,
@@ -157,10 +166,58 @@ export async function getPost(postId: string, communityId?: string): Promise<Pos
 
 type MutationResult = { success: true; postId: string } | { success: false; error: string }
 
+/**
+ * Upload one image or GIF for a post the member is writing, and return its
+ * public URL for the composer to send back with createPost. Photos are resized
+ * and stored as WebP; GIFs are kept as-is so they still animate.
+ */
+export async function uploadPostImage(
+  formData: FormData,
+): Promise<{ success: true; url: string } | { success: false; error: string }> {
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const file = formData.get('file')
+  if (!(file instanceof File) || file.size === 0) return { success: false, error: 'No file provided.' }
+  if (file.size > MAX_UPLOAD_BYTES) return { success: false, error: 'Images must be under 4 MB.' }
+  if (!file.type.startsWith('image/')) return { success: false, error: 'Only images and GIFs can be attached.' }
+
+  let image
+  try {
+    image = await optimizeImageUpload(Buffer.from(await file.arrayBuffer()), 'gallery')
+  } catch {
+    return { success: false, error: 'That image could not be read. Try a JPG, PNG, WebP or GIF.' }
+  }
+
+  const { community, userId } = ctx.value
+  const path = `${community.id}/posts/${userId}-${randomUUID()}.${image.ext}`
+  const admin = createAdminClient()
+  const { error } = await admin.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, image.buffer, { contentType: image.contentType, cacheControl: MEDIA_CACHE_SECONDS })
+  if (error) {
+    console.error('[uploadPostImage] storage upload failed', error)
+    return { success: false, error: 'Upload failed. Try again.' }
+  }
+
+  return { success: true, url: admin.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl }
+}
+
+/** Storage paths of a post's own uploads (never another community's files). */
+function uploadedPaths(media: Prisma.JsonValue, communityId: string): string[] {
+  const prefix = postImagePrefix(communityId)
+  const bucketRoot = prefix?.slice(0, prefix.length - `${communityId}/posts/`.length)
+  if (!prefix || !bucketRoot) return []
+  return parsePostMedia(media, null)
+    .filter((m) => m.url.startsWith(prefix))
+    .map((m) => m.url.slice(bucketRoot.length))
+}
+
 export async function createPost(input: {
   title?: string
   body: string
   categoryId?: string | null
+  media?: unknown[]
 }): Promise<MutationResult> {
   const parsed = createPostSchema.safeParse(input)
   if (!parsed.success) {
@@ -178,6 +235,9 @@ export async function createPost(input: {
       return { success: false, error: `Posting unlocks at level ${community.post_min_level}.` }
     }
   }
+
+  const media = toPostMedia(parsed.data.media, community.id)
+  if (!media.ok) return { success: false, error: media.error }
 
   const categoryId = parsed.data.categoryId ?? null
   if (categoryId) {
@@ -198,6 +258,7 @@ export async function createPost(input: {
       category_id: categoryId,
       title: parsed.data.title ?? null,
       body: parsed.data.body,
+      media: media.media,
       last_activity_at: new Date(),
     },
     select: { id: true },
@@ -252,7 +313,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
 
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    select: { author_id: true, community_id: true, like_count: true },
+    select: { author_id: true, community_id: true, like_count: true, media: true },
   })
   if (!post || post.community_id !== ctx.value.community.id) {
     return { success: false, error: 'Post not found.' }
@@ -277,6 +338,13 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
     }
     await tx.post.delete({ where: { id: postId } })
   })
+
+  // Best effort: a leftover file is harmless, so a storage error doesn't fail the delete.
+  const paths = uploadedPaths(post.media, post.community_id)
+  if (paths.length > 0) {
+    const { error } = await createAdminClient().storage.from(MEDIA_BUCKET).remove(paths)
+    if (error) console.error('[deletePost] could not remove attachments', error)
+  }
 
   revalidatePath('/[communitySlug]/community', 'page')
   return { success: true }

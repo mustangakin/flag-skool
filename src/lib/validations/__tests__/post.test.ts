@@ -36,3 +36,21 @@ describe('createCommentSchema', () => {
     expect(result.success).toBe(true)
   })
 })
+
+describe('createPostSchema with attachments', () => {
+  const image = { kind: 'image', url: 'https://abc.supabase.co/x.webp' }
+
+  test('accepts an attachment with no words', () => {
+    const result = createPostSchema.safeParse({ body: '', media: [image] })
+    expect(result.success).toBe(true)
+  })
+
+  test('still rejects a post with neither words nor attachments', () => {
+    expect(createPostSchema.safeParse({ body: '  ', media: [] }).success).toBe(false)
+  })
+
+  test('defaults to no attachments', () => {
+    const result = createPostSchema.safeParse({ body: 'hi' })
+    expect(result.success && result.data.media).toEqual([])
+  })
+})

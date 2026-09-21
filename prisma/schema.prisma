@@ -234,6 +234,8 @@ model Post {
   body             String
   attachment_path  String?
   attachment_kind  PostAttachmentKind?
+  /// Ordered attachments (src/lib/post-media.ts). attachment_path is the legacy single image.
+  media            Json                @default("[]")
   is_pinned        Boolean             @default(false)
   pinned_at        DateTime?           @db.Timestamptz
   like_count       Int                 @default(0)

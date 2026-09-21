@@ -4,21 +4,14 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ensureProfile } from '@/lib/profile'
+import { appUrl } from '@/lib/app-url'
+import { safeRedirectPath } from '@/lib/safe-redirect'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
 type AuthState = {
   error?: Record<string, string[]>
 } | null
 
-/**
- * Only allow redirecting back to a local path. Rejects absolute URLs and
- * protocol-relative (`//host`) values to avoid open-redirects. Defaults to the
- * platform home (Discover) where signed-in users see their communities.
- */
-function safeRedirect(value: FormDataEntryValue | null): string {
-  const v = typeof value === 'string' ? value : ''
-  return v.startsWith('/') && !v.startsWith('//') ? v : '/discover'
-}
 
 export async function login(
   _prevState: AuthState,
@@ -46,7 +39,7 @@ export async function login(
     await ensureProfile(data.user.id, data.user.user_metadata?.full_name as string | undefined)
   }
 
-  redirect(safeRedirect(formData.get('redirectTo')))
+  redirect(safeRedirectPath(formData.get('redirectTo')))
 }
 
 export async function signup(
@@ -107,7 +100,10 @@ export async function signup(
     const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
-      options: { data: { full_name: parsed.data.full_name } },
+      options: {
+        data: { full_name: parsed.data.full_name },
+        emailRedirectTo: `${appUrl()}/auth/confirm?next=/discover`,
+      },
     })
     if (error) {
       return { error: { form: [error.message] } }
@@ -132,7 +128,7 @@ export async function signup(
     }
   }
 
-  redirect(safeRedirect(formData.get('redirectTo')))
+  redirect(safeRedirectPath(formData.get('redirectTo')))
 }
 
 export async function logout(): Promise<void> {

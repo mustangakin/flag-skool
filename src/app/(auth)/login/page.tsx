@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { FormAlert } from '@/components/auth/form-alert'
 import { LoginForm } from '@/components/auth/login-form'
 
 export const metadata: Metadata = {
@@ -8,9 +9,9 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>
+  searchParams: Promise<{ redirectTo?: string; error?: string }>
 }) {
-  const { redirectTo } = await searchParams
+  const { redirectTo, error } = await searchParams
   return (
     <section>
       <header className="mb-8">
@@ -21,6 +22,11 @@ export default async function LoginPage({
           Sign in to continue learning
         </p>
       </header>
+      {error === 'link-expired' && (
+        <div className="mb-5">
+          <FormAlert>That link has expired or was already used. Sign in, or request a new one.</FormAlert>
+        </div>
+      )}
       <LoginForm redirectTo={redirectTo} />
     </section>
   )

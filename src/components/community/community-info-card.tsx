@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Community } from '@prisma/client'
@@ -15,6 +16,8 @@ type CommunityInfoCardProps = {
   isAdmin: boolean
   memberAvatars?: InfoCardMember[]
   showPoweredBy?: boolean
+  /** Replaces the admin SETTINGS button, e.g. the Join button on the public About page. */
+  action?: ReactNode
 }
 
 function StatCell({ value, label }: { value: number; label: string }) {
@@ -55,6 +58,7 @@ export function CommunityInfoCard({
   isAdmin,
   memberAvatars = [],
   showPoweredBy = false,
+  action,
 }: CommunityInfoCardProps) {
   const links = parseLinks(community.links)
   const cover = community.cover_image_path
@@ -114,7 +118,9 @@ export function CommunityInfoCard({
             </div>
           )}
 
-          {isAdmin && (
+          {action ? (
+            <div className="mt-4">{action}</div>
+          ) : isAdmin && (
             <Link
               href="?settings=general"
               scroll={false}

@@ -11,6 +11,8 @@ import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/vali
 type Result = { success: true } | { success: false; error: string }
 
 const ASSET_BUCKET = 'community-assets'
+// icon/cover: General settings. gallery: About page media.
+const ASSET_KINDS = new Set(['icon', 'cover', 'gallery'])
 
 /**
  * Partial update of the current community's settings. Admin-guarded, per-tenant.
@@ -73,6 +75,7 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   }
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/about', 'page')
   revalidatePath('/[communitySlug]', 'page')
   return { success: true }
 }
@@ -88,7 +91,9 @@ export async function uploadCommunityAsset(formData: FormData): Promise<UploadRe
   if (!ctx.ok) return { success: false, error: ctx.error }
 
   const file = formData.get('file')
-  const kind = String(formData.get('kind') ?? 'cover') // 'icon' | 'cover'
+  const kind = String(formData.get('kind') ?? 'cover')
+  // The kind becomes part of the storage path, so only known values are allowed.
+  if (!ASSET_KINDS.has(kind)) return { success: false, error: 'Unknown upload type.' }
   if (!(file instanceof File) || file.size === 0) {
     return { success: false, error: 'No file provided.' }
   }

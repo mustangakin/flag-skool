@@ -7,7 +7,8 @@ type Tab = { key: string; label: string; sub: string }
 
 // Community + About are always visible; the middle tabs are admin-toggleable
 // (keys match TOGGLEABLE_TABS in the settings Community tab). `sub` is the path
-// under the community root (skool.com/{slug}/{sub}); About is the root itself.
+// under the community root (skool.com/{slug}/{sub}). About has its own route for
+// members: the root is the public landing, which sends members to the feed.
 const TABS: Tab[] = [
   { key: 'community', label: 'Community', sub: 'community' },
   { key: 'classroom', label: 'Classroom', sub: 'classroom' },
@@ -15,20 +16,16 @@ const TABS: Tab[] = [
   { key: 'members', label: 'Members', sub: 'members' },
   { key: 'map', label: 'Map', sub: 'map' },
   { key: 'leaderboards', label: 'Leaderboards', sub: 'leaderboards' },
-  { key: 'about', label: 'About', sub: '' },
+  { key: 'about', label: 'About', sub: 'about' },
 ]
 
 // Hidden for beta: the Map page is still a placeholder (#6). The route stays so
 // old links don't 404; drop the key from this set once the map ships.
 const BETA_HIDDEN_KEYS = new Set(['map'])
 
-/**
- * A tab is active on its own path and its sub-paths. About is the community
- * root, so it must match exactly — otherwise every sub-page would light it up.
- */
-export function isTabActive(pathname: string, href: string, exact: boolean): boolean {
+/** A tab is active on its own path and its sub-paths (not on a sibling sharing a prefix). */
+export function isTabActive(pathname: string, href: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  if (exact) return path === href
   return path === href || path.startsWith(`${href}/`)
 }
 
@@ -45,8 +42,8 @@ export function CommunityTabs({ slug, hiddenKeys = [] }: { slug: string; hiddenK
     >
       <div className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4 sm:px-6">
         {visibleTabs.map((tab) => {
-          const href = tab.sub ? `/${slug}/${tab.sub}` : `/${slug}`
-          const active = isTabActive(pathname, href, tab.sub === '')
+          const href = `/${slug}/${tab.sub}`
+          const active = isTabActive(pathname, href)
           return (
             <Link
               key={tab.key}

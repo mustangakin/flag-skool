@@ -16,6 +16,13 @@ export type VideoProvider = (typeof VIDEO_PROVIDERS)[number]
 
 export type VideoRef = { provider: VideoProvider; videoId: string; hash?: string }
 
+export const VIDEO_PROVIDER_LABEL: Record<VideoProvider, string> = {
+  youtube: 'YouTube',
+  vimeo: 'Vimeo',
+  loom: 'Loom',
+  wistia: 'Wistia',
+}
+
 export type AboutMediaItem =
   | { kind: 'image'; url: string }
   | ({ kind: 'video' } & VideoRef)
@@ -103,17 +110,26 @@ function isHttpsUrl(value: unknown): value is string {
   }
 }
 
+/**
+ * Validate a stored or submitted video ({ provider, videoId, hash? }). Only those
+ * fields are kept, so no pasted URL survives into the iframe src.
+ */
+export function toVideoRef(item: Record<string, unknown>): VideoRef | null {
+  if (!VIDEO_PROVIDERS.includes(item.provider as VideoProvider)) return null
+  return ref(
+    item.provider as VideoProvider,
+    typeof item.videoId === 'string' ? item.videoId : undefined,
+    typeof item.hash === 'string' ? item.hash : null,
+  )
+}
+
 /** Validate one untrusted item (from the DB column or a save request). */
 export function toAboutMediaItem(raw: unknown): AboutMediaItem | null {
   if (typeof raw !== 'object' || raw === null) return null
   const item = raw as Record<string, unknown>
   if (item.kind === 'image') return isHttpsUrl(item.url) ? { kind: 'image', url: item.url } : null
-  if (item.kind === 'video' && VIDEO_PROVIDERS.includes(item.provider as VideoProvider)) {
-    const video = ref(
-      item.provider as VideoProvider,
-      typeof item.videoId === 'string' ? item.videoId : undefined,
-      typeof item.hash === 'string' ? item.hash : null,
-    )
+  if (item.kind === 'video') {
+    const video = toVideoRef(item)
     return video ? { kind: 'video', ...video } : null
   }
   return null

@@ -5,14 +5,16 @@ import { ToolbarPopover } from './toolbar-popover'
 import { EmojiPanel } from './emoji-panel'
 import { GifPanel } from './gif-panel'
 import { toSafeLink } from '@/lib/links'
+import { parseVideoUrl, type VideoRef } from '@/lib/about-media'
 
-type Panel = 'link' | 'emoji' | 'gif'
+type Panel = 'link' | 'video' | 'emoji' | 'gif'
 
 type ComposerToolbarProps = {
   /** Opens the photo picker (📎). */
   onAttach: () => void
   /** Inserts text at the cursor; `spaced` keeps a link apart from the words around it. */
   onInsert: (text: string, spaced?: boolean) => void
+  onAddVideo: (video: VideoRef) => void
   onPickGif: (giphyId: string) => void
   /** Fallback while GIPHY isn't configured. */
   onUploadGif: () => void
@@ -82,7 +84,15 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
   )
 }
 
-function LinkForm({ onAdd }: { onAdd: (url: string) => void }) {
+/** A small "paste a URL" form (Add link, Add video). `parse` returns null for input it can't use. */
+function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd }: {
+  id: string
+  label: string
+  placeholder: string
+  invalidMessage: string
+  parse: (input: string) => T | null
+  onAdd: (value: T) => void
+}) {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -91,23 +101,23 @@ function LinkForm({ onAdd }: { onAdd: (url: string) => void }) {
       className="w-72 p-3"
       onSubmit={(e) => {
         e.preventDefault()
-        const url = toSafeLink(value)
-        if (url) onAdd(url)
-        else setError('Enter a web address, like example.com/page.')
+        const parsed = parse(value)
+        if (parsed) onAdd(parsed)
+        else setError(invalidMessage)
       }}
     >
-      <label htmlFor="composer-link" className="text-sm font-semibold text-fg">
-        Add link
+      <label htmlFor={id} className="text-sm font-semibold text-fg">
+        {label}
       </label>
       <input
-        id="composer-link"
+        id={id}
         autoFocus
         value={value}
         onChange={(e) => {
           setValue(e.target.value)
           setError(null)
         }}
-        placeholder="Paste a link"
+        placeholder={placeholder}
         inputMode="url"
         className="mt-2 h-9 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
@@ -126,7 +136,7 @@ function LinkForm({ onAdd }: { onAdd: (url: string) => void }) {
 }
 
 /** Skool's composer toolbar: attach, link, video, poll, emoji, GIF — each its own button. */
-export function ComposerToolbar({ onAttach, onInsert, onPickGif, onUploadGif, isMediaFull }: ComposerToolbarProps) {
+export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onPickGif, onUploadGif, isMediaFull }: ComposerToolbarProps) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const close = useCallback(() => setPanel(null), [])
   const toggle = (next: Panel) => setPanel((current) => (current === next ? null : next))
@@ -139,7 +149,7 @@ export function ComposerToolbar({ onAttach, onInsert, onPickGif, onUploadGif, is
       <ToolbarButton label="Add link" onClick={() => toggle('link')} isActive={panel === 'link'}>
         <Icon name="link" />
       </ToolbarButton>
-      <ToolbarButton label="Add video (coming soon)" disabled>
+      <ToolbarButton label="Add video" onClick={() => toggle('video')} isActive={panel === 'video'} disabled={isMediaFull}>
         <Icon name="video" />
       </ToolbarButton>
       <ToolbarButton label="Add poll (coming soon)" disabled>
@@ -154,9 +164,29 @@ export function ComposerToolbar({ onAttach, onInsert, onPickGif, onUploadGif, is
 
       {panel === 'link' && (
         <ToolbarPopover label="Add link" onClose={close}>
-          <LinkForm
+          <UrlForm
+            id="composer-link"
+            label="Add link"
+            placeholder="Paste a link"
+            invalidMessage="Enter a web address, like example.com/page."
+            parse={toSafeLink}
             onAdd={(url) => {
               onInsert(url, true)
+              close()
+            }}
+          />
+        </ToolbarPopover>
+      )}
+      {panel === 'video' && (
+        <ToolbarPopover label="Add video" onClose={close}>
+          <UrlForm
+            id="composer-video"
+            label="Add video"
+            placeholder="YouTube, Loom, Vimeo or Wistia link"
+            invalidMessage="Paste a link to a YouTube, Loom, Vimeo or Wistia video."
+            parse={parseVideoUrl}
+            onAdd={(video) => {
+              onAddVideo(video)
               close()
             }}
           />

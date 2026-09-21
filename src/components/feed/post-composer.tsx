@@ -11,13 +11,15 @@ import { POST_BODY_MAX, POST_TITLE_MAX } from '@/lib/validations/post'
 import { giphyUrl, MAX_POST_MEDIA, type PostMediaItem } from '@/lib/post-media'
 import { shrinkForUpload } from '@/lib/shrink-image'
 import { ComposerToolbar } from '@/components/feed/composer/composer-toolbar'
+import { PlayBadge, VideoPoster } from '@/components/video/embedded-video'
+import type { VideoRef } from '@/lib/about-media'
 
 /** Photos 📎 accepts. GIFs come from the GIF button instead. */
 const PHOTO_TYPES = 'image/png,image/jpeg,image/webp,image/avif'
 
 /**
  * Something attached to the post. Uploads show a local preview and have no
- * item until the upload returns its URL; GIPHY picks are ready immediately.
+ * item until the upload returns its URL; GIFs and video links are ready immediately.
  */
 type Attachment = { key: string; preview: string; item: PostMediaItem | null }
 
@@ -90,6 +92,11 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     const added = picked.map((file) => ({ file, key: crypto.randomUUID(), preview: URL.createObjectURL(file) }))
     setAttachments((list) => [...list, ...added.map(({ key, preview }) => ({ key, preview, item: null }))])
     added.forEach(({ file, key }) => void uploadOne(file, key))
+  }
+
+  function addVideo(video: VideoRef) {
+    if (isMediaFull) return
+    setAttachments((list) => [...list, { key: crypto.randomUUID(), preview: '', item: { kind: 'video', ...video } }])
   }
 
   function addGif(id: string) {
@@ -175,8 +182,17 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Attachments">
               {attachments.map((a) => (
                 <li key={a.key} className="relative size-20 overflow-hidden rounded-lg border border-border bg-surface-2">
-                  {/* Local blob preview, so it shows before the upload finishes. */}
-                  <Image src={a.preview} alt="" fill unoptimized sizes="80px" className="object-cover" />
+                  {a.item?.kind === 'video' ? (
+                    <>
+                      <VideoPoster video={a.item} sizes="80px" />
+                      <span className="absolute inset-0 grid place-items-center">
+                        <PlayBadge size="sm" />
+                      </span>
+                    </>
+                  ) : (
+                    // Local blob preview, so it shows before the upload finishes.
+                    <Image src={a.preview} alt="" fill unoptimized sizes="80px" className="object-cover" />
+                  )}
                   {a.item === null && (
                     <span className="absolute inset-0 grid place-items-center bg-black/50" role="status" aria-label="Uploading">
                       <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -225,6 +241,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
               <ComposerToolbar
                 onAttach={() => photoInput.current?.click()}
                 onInsert={insertText}
+                onAddVideo={addVideo}
                 onPickGif={addGif}
                 onUploadGif={() => gifInput.current?.click()}
                 isMediaFull={isMediaFull}

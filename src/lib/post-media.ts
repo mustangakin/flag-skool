@@ -1,6 +1,9 @@
+import { toVideoRef, type VideoRef } from '@/lib/about-media'
+
 /**
  * Media attached to a feed post (Post.media), in order: photos the member
- * uploaded (📎) and GIFs picked from GIPHY (GIF button). Uploads live in the
+ * uploaded (📎), GIFs picked from GIPHY (GIF button) and linked videos (video
+ * button; stored as provider + id, like the About gallery). Uploads live in the
  * public community-assets bucket under {communityId}/posts/, the same way the
  * About gallery stores its images. GIFs are stored by GIPHY id only and the URL
  * is rebuilt at render time, so a post can never point an image at another site.
@@ -8,7 +11,9 @@
 
 export const MAX_POST_MEDIA = 10
 
-export type PostMediaItem = { kind: 'image'; url: string } | { kind: 'gif'; id: string }
+export type PostPicture = { kind: 'image'; url: string } | { kind: 'gif'; id: string }
+export type PostVideo = { kind: 'video' } & VideoRef
+export type PostMediaItem = PostPicture | PostVideo
 
 const GIPHY_ID = /^[A-Za-z0-9]{1,64}$/
 
@@ -16,9 +21,18 @@ export function giphyUrl(id: string): string {
   return `https://media.giphy.com/media/${id}/giphy.gif`
 }
 
-/** The URL to show for an item. */
-export function mediaSrc(item: PostMediaItem): string {
+/** The URL of a photo or GIF. */
+export function mediaSrc(item: PostPicture): string {
   return item.kind === 'gif' ? giphyUrl(item.id) : item.url
+}
+
+export function isVideo(item: PostMediaItem): item is PostVideo {
+  return item.kind === 'video'
+}
+
+/** A list key; the index keeps it unique when the same GIF or video is added twice. */
+export function mediaKey(item: PostMediaItem, index: number): string {
+  return `${index}:${item.kind === 'video' ? `${item.provider}/${item.videoId}` : mediaSrc(item)}`
 }
 
 /** Only a plain file name may follow the post folder: no subfolders, no `..`. */
@@ -55,6 +69,10 @@ function toItem(raw: unknown): PostMediaItem | null {
   if (item.kind === 'gif') {
     return typeof item.id === 'string' && GIPHY_ID.test(item.id) ? { kind: 'gif', id: item.id } : null
   }
+  if (item.kind === 'video') {
+    const video = toVideoRef(item)
+    return video ? { kind: 'video', ...video } : null
+  }
   if (item.kind !== 'image') return null
   const url = httpsUrl(item.url)
   return url ? { kind: 'image', url: url.href } : null
@@ -75,7 +93,8 @@ export function toPostMedia(
   const media: PostMediaItem[] = []
   for (const entry of raw) {
     const item = toItem(entry)
-    if (item?.kind === 'gif') {
+    // GIFs and videos are ids, rebuilt into URLs at render time.
+    if (item?.kind === 'gif' || item?.kind === 'video') {
       media.push(item)
       continue
     }

@@ -61,7 +61,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             <LinkedText text={post.body} />
           </p>
         )}
-        <PostMediaGrid media={post.media} />
+        <PostMediaGrid media={post.media} title={post.title ?? `${post.author.name}’s post`} />
 
         <div className="mt-5 flex items-center gap-4 border-t border-border pt-4">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />

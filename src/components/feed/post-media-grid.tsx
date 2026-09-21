@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { isGif, mediaSrc, type PostMediaItem } from '@/lib/post-media'
+import { isGif, isVideo, mediaKey, mediaSrc, type PostMediaItem, type PostPicture } from '@/lib/post-media'
+import { EmbeddedVideo } from '@/components/video/embedded-video'
 
-function fileName(item: PostMediaItem): string {
+function fileName(item: PostPicture): string {
   if (item.kind === 'gif') return 'GIF via GIPHY'
   return decodeURIComponent(new URL(item.url).pathname.split('/').pop() ?? 'image')
 }
@@ -14,7 +15,7 @@ const iconButton =
   'grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
 
 function Lightbox({ media, index, onIndex, onClose }: {
-  media: PostMediaItem[]
+  media: PostPicture[]
   index: number
   onIndex: (i: number) => void
   onClose: () => void
@@ -99,29 +100,41 @@ function Lightbox({ media, index, onIndex, onClose }: {
   )
 }
 
-/** A post's attachments as square tiles (Skool style); clicking one opens the viewer. */
-export function PostMediaGrid({ media }: { media: PostMediaItem[] }) {
+/**
+ * A post's attachments, Skool style: linked videos as full-width players, then
+ * photos and GIFs as square tiles that open the viewer.
+ */
+export function PostMediaGrid({ media, title }: { media: PostMediaItem[]; title: string }) {
   const [open, setOpen] = useState<number | null>(null)
   const close = useCallback(() => setOpen(null), [])
+  const videos = media.filter(isVideo)
+  const pictures = media.filter((m): m is PostPicture => !isVideo(m))
   if (media.length === 0) return null
 
   return (
     <>
-      <ul className="mt-4 flex flex-wrap gap-3">
-        {media.map((item, i) => (
-          <li key={mediaSrc(item)}>
-            <button
-              type="button"
-              onClick={() => setOpen(i)}
-              aria-label={`Open attachment ${i + 1} of ${media.length}`}
-              className="relative block size-36 overflow-hidden rounded-lg border border-border bg-surface-2 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:size-48"
-            >
-              <Image src={mediaSrc(item)} alt="" fill sizes="192px" unoptimized={isGif(mediaSrc(item))} className="object-cover" />
-            </button>
-          </li>
-        ))}
-      </ul>
-      {open !== null && <Lightbox media={media} index={open} onIndex={setOpen} onClose={close} />}
+      {videos.map((video, i) => (
+        <div key={mediaKey(video, i)} className="relative mt-4 aspect-video w-full overflow-hidden rounded-lg bg-surface-2">
+          <EmbeddedVideo video={video} title={title} sizes="(min-width: 768px) 720px, 100vw" priority={i === 0} />
+        </div>
+      ))}
+      {pictures.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {pictures.map((item, i) => (
+            <li key={mediaKey(item, i)}>
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                aria-label={`Open attachment ${i + 1} of ${pictures.length}`}
+                className="relative block size-36 overflow-hidden rounded-lg border border-border bg-surface-2 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:size-48"
+              >
+                <Image src={mediaSrc(item)} alt="" fill sizes="192px" unoptimized={isGif(mediaSrc(item))} className="object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open !== null && <Lightbox media={pictures} index={open} onIndex={setOpen} onClose={close} />}
     </>
   )
 }

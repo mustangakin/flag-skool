@@ -110,3 +110,31 @@ describe('GIPHY GIFs', () => {
     expect(parsePostMedia(media, null)).toEqual(media)
   })
 })
+
+describe('linked videos', () => {
+  const youtube = { kind: 'video', provider: 'youtube', videoId: 'dQw4w9WgXcQ' }
+  const loom = { kind: 'video', provider: 'loom', videoId: 'a'.repeat(32) }
+
+  test('are stored by provider and id, next to photos and GIFs', () => {
+    const media = [{ kind: 'image', url: own('a.webp') }, youtube, { kind: 'gif', id: 'abc123' }, loom]
+    expect(toPostMedia(media, COMMUNITY)).toEqual({ ok: true, media })
+    expect(parsePostMedia(media, null)).toEqual(media)
+  })
+
+  test('keep the private hash of an unlisted Vimeo video', () => {
+    const vimeo = { kind: 'video', provider: 'vimeo', videoId: '76979871', hash: 'abc123def' }
+    expect(toPostMedia([vimeo], COMMUNITY)).toEqual({ ok: true, media: [vimeo] })
+  })
+
+  test('reject unknown hosts and ids that do not match the host', () => {
+    expect(toPostMedia([{ kind: 'video', provider: 'evil', videoId: 'dQw4w9WgXcQ' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia([{ kind: 'video', provider: 'youtube', videoId: '../../x' }], COMMUNITY).ok).toBe(false)
+    expect(toPostMedia([{ kind: 'video', provider: 'youtube', url: 'https://youtu.be/dQw4w9WgXcQ' }], COMMUNITY).ok).toBe(false)
+  })
+
+  test('drop a stored pasted URL, keeping only what the embed is rebuilt from', () => {
+    const stored = [{ ...youtube, url: 'https://evil.example' }]
+    expect(parsePostMedia(stored, null)).toEqual([youtube])
+  })
+})
+

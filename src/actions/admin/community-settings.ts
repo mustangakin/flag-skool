@@ -13,8 +13,8 @@ import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/vali
 type Result = { success: true } | { success: false; error: string }
 
 const ASSET_BUCKET = 'community-assets'
-// icon/cover: General settings. gallery: About page media.
-const ASSET_KINDS = new Set<string>(['icon', 'cover', 'gallery'] satisfies UploadKind[])
+// icon/cover: General settings. gallery: About page media. event: calendar event covers.
+const ASSET_KINDS = new Set<string>(['icon', 'cover', 'gallery', 'event'] satisfies UploadKind[])
 // Every upload gets a fresh timestamped path, so browsers and the CDN may keep it for a year.
 const ASSET_CACHE_SECONDS = String(60 * 60 * 24 * 365)
 

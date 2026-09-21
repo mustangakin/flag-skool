@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 type ModalProps = {
@@ -9,11 +9,18 @@ type ModalProps = {
   children: ReactNode
   title?: string
   labelledBy?: string
+  /** Width of the panel; defaults to max-w-xl. */
+  className?: string
 }
 
+const noopSubscribe = () => () => {}
+
 /** Portal-based modal dialog. Closes on backdrop click and Escape. */
-export function Modal({ open, onClose, children, title, labelledBy }: ModalProps) {
+export function Modal({ open, onClose, children, title, labelledBy, className = 'max-w-xl' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  // The portal needs document.body, so render nothing on the server and during
+  // hydration; a modal that is open on first load (e.g. ?event=) then appears.
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false)
 
   useEffect(() => {
     if (!open) return
@@ -29,7 +36,7 @@ export function Modal({ open, onClose, children, title, labelledBy }: ModalProps
     }
   }, [open, onClose])
 
-  if (!open || typeof document === 'undefined') return null
+  if (!open || !isClient) return null
 
   return createPortal(
     <div
@@ -44,7 +51,7 @@ export function Modal({ open, onClose, children, title, labelledBy }: ModalProps
         aria-modal="true"
         aria-label={title}
         aria-labelledby={labelledBy}
-        className="mt-8 w-full max-w-xl rounded-card border border-border bg-surface shadow-2xl"
+        className={`mt-8 w-full ${className} rounded-card border border-border bg-surface shadow-2xl`}
       >
         {children}
       </div>

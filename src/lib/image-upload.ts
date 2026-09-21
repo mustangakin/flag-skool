@@ -1,12 +1,14 @@
 import sharp from 'sharp'
 
-export type UploadKind = 'icon' | 'cover' | 'gallery'
+export type UploadKind = 'icon' | 'cover' | 'gallery' | 'event'
 
 /** Largest width (icons: square side) we store per kind, in pixels. */
 export const UPLOAD_LIMITS: Record<UploadKind, number> = {
   icon: 256,
   cover: 1280,
   gallery: 1920,
+  // Skool's event cover size is 1460 × 752.
+  event: 1460,
 }
 
 const WEBP_QUALITY = 82

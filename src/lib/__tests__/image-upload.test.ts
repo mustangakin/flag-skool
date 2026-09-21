@@ -34,6 +34,12 @@ describe('optimizeImageUpload', () => {
     expect(meta.width).toBe(UPLOAD_LIMITS.gallery)
   })
 
+  test('keeps event covers at the Skool event cover width', async () => {
+    const out = await optimizeImageUpload(await solidImage(3000, 1545, 'jpeg'), 'event')
+    const meta = await sharp(out.buffer).metadata()
+    expect(meta.width).toBe(UPLOAD_LIMITS.event)
+  })
+
   test('never enlarges an image that is already small', async () => {
     const out = await optimizeImageUpload(await solidImage(600, 400), 'cover')
     const meta = await sharp(out.buffer).metadata()

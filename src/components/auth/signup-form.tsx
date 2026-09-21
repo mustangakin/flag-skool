@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { signup } from '@/actions/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 
 export function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const [state, action, isPending] = useActionState(signup, null)
@@ -41,10 +42,9 @@ export function SignupForm({ redirectTo }: { redirectTo?: string }) {
         required
       />
 
-      <Input
+      <PasswordInput
         label="Password"
         name="password"
-        type="password"
         autoComplete="new-password"
         placeholder="••••••••"
         hint="Min. 8 characters, one uppercase, one number"

@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Image uploads go through server actions (default limit 1 MB). Keep in step
+    // with MAX_UPLOAD_BYTES in src/lib/shrink-image.ts, under Vercel's 4.5 MB cap.
+    serverActions: { bodySizeLimit: '4.2mb' },
+  },
   images: {
     // Demo avatars from dicebear are SVG; allow them (sandboxed via CSP below).
     dangerouslyAllowSVG: true,
@@ -14,6 +19,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'fastly.picsum.photos' },
       // Supabase storage (community assets, course thumbnails, avatars).
       { protocol: 'https', hostname: '*.supabase.co' },
+      // YouTube posters for linked videos (About gallery).
+      { protocol: 'https', hostname: 'i.ytimg.com' },
     ],
   },
 }

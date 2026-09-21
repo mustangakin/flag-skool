@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
 import { dayKeyInTz } from '@/lib/dates'
+import { WEEKS } from '@/lib/activity-grid'
 import { accountSchema, updateProfileSchema } from '@/lib/validations/profile'
 
 export type ProfileView = {
@@ -72,9 +73,11 @@ export async function getProfileByHandle(handleOrId: string): Promise<ProfileVie
       instagram_url: true,
       youtube_url: true,
       linkedin_url: true,
+      archived_at: true,
     },
   })
-  if (!profile) return null
+  // Archived profiles (deleted accounts) are kept for investigations but never shown.
+  if (!profile || profile.archived_at) return null
 
   const [followerCount, followingCount, followEdge, earliestMembership] = await Promise.all([
     prisma.follow.count({ where: { followee_id: profile.id } }),
@@ -242,10 +245,11 @@ export async function updateAccount(input: unknown): Promise<SaveResult> {
   return { success: true }
 }
 
-/** Per-day contribution counts (posts + comments) over the last 365 days. */
+/** Per-day contribution counts (posts + comments) covering the 53-week activity calendar. */
 export async function getActivityHeatmap(userId: string, timeZone: string): Promise<HeatmapCell[]> {
+  // The calendar spans up to 371 days; a day of slack covers timezone offsets.
   const since = new Date()
-  since.setDate(since.getDate() - 365)
+  since.setDate(since.getDate() - (WEEKS * 7 + 1))
 
   const [posts, comments] = await Promise.all([
     prisma.post.findMany({ where: { author_id: userId, created_at: { gte: since } }, select: { created_at: true } }),

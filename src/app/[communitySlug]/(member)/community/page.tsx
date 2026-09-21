@@ -124,7 +124,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
 
         {nextEvent && (
           <Link
-            href={`/${communitySlug}/calendar`}
+            href={`/${communitySlug}/calendar?event=${nextEvent.id}`}
             className="flex items-center justify-center gap-1.5 py-1 text-center text-sm text-fg-muted transition-colors hover:text-fg"
           >
             <span aria-hidden>📅</span>

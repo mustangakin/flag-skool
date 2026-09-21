@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Community } from '@prisma/client'
 import { Card } from '@/components/ui/card'
 import { Avatar } from '@/components/ui/avatar'
 import type { CommunityStats } from '@/lib/community'
-import { BRAND_HOST } from '@/lib/app-url'
+import { displayHost } from '@/lib/app-url'
 
 export type InfoCardMember = { id: string; name: string; avatarUrl: string | null }
 type CommunityLink = { label: string; url: string; emoji?: string }
@@ -15,6 +16,8 @@ type CommunityInfoCardProps = {
   isAdmin: boolean
   memberAvatars?: InfoCardMember[]
   showPoweredBy?: boolean
+  /** Replaces the admin SETTINGS button, e.g. the Join button on the public About page. */
+  action?: ReactNode
 }
 
 function StatCell({ value, label }: { value: number; label: string }) {
@@ -24,20 +27,6 @@ function StatCell({ value, label }: { value: number; label: string }) {
       <p className="text-xs text-fg-subtle">{label}</p>
     </div>
   )
-}
-
-/**
- * Display host for community URLs ("flagskool.com/{slug}"), read from
- * NEXT_PUBLIC_APP_URL so it follows whichever domain prod is served on (#12).
- * Falls back to BRAND_HOST so the line never renders empty.
- */
-export function displayHost(appUrl: string | undefined = process.env.NEXT_PUBLIC_APP_URL): string {
-  if (!appUrl) return BRAND_HOST
-  try {
-    return new URL(appUrl).host.replace(/^www\./, '') || BRAND_HOST
-  } catch {
-    return BRAND_HOST
-  }
 }
 
 function parseLinks(raw: Community['links']): CommunityLink[] {
@@ -55,6 +44,7 @@ export function CommunityInfoCard({
   isAdmin,
   memberAvatars = [],
   showPoweredBy = false,
+  action,
 }: CommunityInfoCardProps) {
   const links = parseLinks(community.links)
   const cover = community.cover_image_path
@@ -64,7 +54,16 @@ export function CommunityInfoCard({
       <Card className="overflow-hidden">
         <div className="relative aspect-[16/9] w-full bg-surface-2">
           {cover ? (
-            <Image src={cover} alt={community.name} fill className="object-cover" sizes="320px" />
+            // The cover is the first thing people see on the About page, so fetch it up front.
+            <Image
+              src={cover}
+              alt={community.name}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+              sizes="340px"
+            />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-accent/30 to-surface-2" />
           )}
@@ -114,7 +113,9 @@ export function CommunityInfoCard({
             </div>
           )}
 
-          {isAdmin && (
+          {action ? (
+            <div className="mt-4">{action}</div>
+          ) : isAdmin && (
             <Link
               href="?settings=general"
               scroll={false}

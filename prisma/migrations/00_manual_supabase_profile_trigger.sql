@@ -9,11 +9,15 @@ language plpgsql
 security definer set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, full_name, role)
+  -- updated_at is set explicitly: profiles.updated_at is NOT NULL and Prisma's
+  -- @updatedAt only fills it client-side. Omitting it broke every signup with
+  -- "Database error creating new user".
+  insert into public.profiles (id, full_name, role, updated_at)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    'student'
+    'student',
+    now()
   )
   on conflict (id) do nothing;
   return new;

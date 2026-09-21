@@ -13,6 +13,7 @@ import { ProfileCommunities } from '@/components/profile/profile-communities'
 import { ProfileActivity } from '@/components/profile/profile-activity'
 import { levelName, levelProgress, pointsToNextLevel, MAX_LEVEL } from '@/lib/gamification'
 import { relativeTime } from '@/lib/time'
+import { dayKeyInTz } from '@/lib/dates'
 
 type Props = { params: Promise<{ handle: string }> }
 
@@ -44,8 +45,9 @@ export default async function ProfilePage({ params }: Props) {
   if (!profile) notFound()
 
   const viewer = await getViewerProfile()
+  const timeZone = viewer?.timezone ?? 'UTC'
   const [heatmap, detail] = await Promise.all([
-    getActivityHeatmap(profile.id, viewer?.timezone ?? 'UTC'),
+    getActivityHeatmap(profile.id, timeZone),
     getProfileDetail(profile.id, viewer?.id ?? profile.id),
   ])
 
@@ -56,8 +58,7 @@ export default async function ProfilePage({ params }: Props) {
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-6 lg:order-1">
         <Card className="p-5">
-          <h2 className="mb-4 text-sm font-semibold text-fg">Activity</h2>
-          <ActivityHeatmap data={heatmap} />
+          <ActivityHeatmap data={heatmap} todayKey={dayKeyInTz(new Date(), timeZone)} />
         </Card>
 
         <ProfileCommunities

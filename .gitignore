@@ -42,3 +42,9 @@ next-env.d.ts
 
 # design reference material (not shipped)
 /design-refs
+
+# Supabase CLI local link state
+supabase/.temp/
+
+# playwright-cli snapshots and logs
+.playwright-cli/

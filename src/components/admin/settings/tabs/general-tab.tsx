@@ -7,6 +7,7 @@ import { updateCommunitySettings, uploadCommunityAsset } from '@/actions/admin/c
 import { Button } from '@/components/ui/button'
 import { ProUpgradeNotice } from '../settings-ui'
 import { isProPlan } from '@/lib/plans'
+import { shrinkForUpload } from '@/lib/shrink-image'
 import type { CommunitySettings } from '../types'
 
 type UploadKind = 'icon' | 'cover'
@@ -33,13 +34,18 @@ function UploadBox({
   async function handleFile(file: File) {
     setError(null)
     setBusy(true)
-    const fd = new FormData()
-    fd.set('file', file)
-    fd.set('kind', kind)
-    const result = await uploadCommunityAsset(fd)
-    setBusy(false)
-    if (result.success) onUploaded(result.url)
-    else setError(result.error)
+    try {
+      const fd = new FormData()
+      fd.set('file', await shrinkForUpload(file))
+      fd.set('kind', kind)
+      const result = await uploadCommunityAsset(fd)
+      if (result.success) onUploaded(result.url)
+      else setError(result.error)
+    } catch {
+      setError('Upload failed. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (

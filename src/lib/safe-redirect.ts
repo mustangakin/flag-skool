@@ -1,17 +1,8 @@
 /**
- * Validates a redirectTo value from query params.
- * Only allows relative paths — strips anything that looks like an external URL.
+ * Only allow redirecting to a local path. Rejects absolute URLs and
+ * protocol-relative (`//host`, `/\host`) values to avoid open redirects.
  */
-export function safeRedirectTo(value: unknown, fallback = '/dashboard'): string {
-  if (typeof value !== 'string') return fallback
-
-  // Must be a relative path — reject anything with a protocol or protocol-relative URL
-  if (value.startsWith('//') || /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(value)) {
-    return fallback
-  }
-
-  // Must start with /
-  if (!value.startsWith('/')) return fallback
-
-  return value
+export function safeRedirectPath(value: unknown, fallback = '/discover'): string {
+  const v = typeof value === 'string' ? value : ''
+  return v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v : fallback
 }

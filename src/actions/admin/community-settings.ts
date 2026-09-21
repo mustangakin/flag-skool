@@ -6,11 +6,17 @@ import { prisma } from '@/lib/prisma'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireCommunityAdmin } from '@/lib/guards'
 import { isProPlan } from '@/lib/plans'
+import { optimizeImageUpload, type UploadKind } from '@/lib/image-upload'
+import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
 import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/validations/community'
 
 type Result = { success: true } | { success: false; error: string }
 
 const ASSET_BUCKET = 'community-assets'
+// icon/cover: General settings. gallery: About page media. event: calendar event covers.
+const ASSET_KINDS = new Set<string>(['icon', 'cover', 'gallery', 'event'] satisfies UploadKind[])
+// Every upload gets a fresh timestamped path, so browsers and the CDN may keep it for a year.
+const ASSET_CACHE_SECONDS = String(60 * 60 * 24 * 365)
 
 /**
  * Partial update of the current community's settings. Admin-guarded, per-tenant.
@@ -73,6 +79,7 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   }
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/about', 'page')
   revalidatePath('/[communitySlug]', 'page')
   return { success: true }
 }
@@ -80,33 +87,42 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
 type UploadResult = { success: true; url: string } | { success: false; error: string }
 
 /**
- * Upload a community asset (icon or cover) to Supabase storage and return its
- * public URL. Admin-guarded; the caller persists the URL via updateCommunitySettings.
+ * Upload a community asset (icon, cover or About gallery image) to Supabase
+ * storage and return its public URL. Images are resized to their display size
+ * and stored as WebP first. Admin-guarded; the caller persists the URL.
  */
 export async function uploadCommunityAsset(formData: FormData): Promise<UploadResult> {
   const ctx = await requireCommunityAdmin()
   if (!ctx.ok) return { success: false, error: ctx.error }
 
   const file = formData.get('file')
-  const kind = String(formData.get('kind') ?? 'cover') // 'icon' | 'cover'
+  const kind = String(formData.get('kind') ?? 'cover')
+  // The kind becomes part of the storage path, so only known values are allowed.
+  if (!ASSET_KINDS.has(kind)) return { success: false, error: 'Unknown upload type.' }
   if (!(file instanceof File) || file.size === 0) {
     return { success: false, error: 'No file provided.' }
   }
-  if (file.size > 5 * 1024 * 1024) {
-    return { success: false, error: 'Image must be under 5 MB.' }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { success: false, error: 'Image must be under 4 MB.' }
   }
   if (!file.type.startsWith('image/')) {
     return { success: false, error: 'File must be an image.' }
   }
 
+  let image
+  try {
+    image = await optimizeImageUpload(Buffer.from(await file.arrayBuffer()), kind as UploadKind)
+  } catch (err) {
+    console.error('[uploadCommunityAsset] could not process image', err)
+    return { success: false, error: 'That image could not be read. Try a JPG, PNG or WebP.' }
+  }
+
   const admin = createAdminClient()
-  const ext = file.name.split('.').pop() ?? 'png'
-  const path = `${ctx.value.community.id}/${kind}-${Date.now()}.${ext}`
-  const buffer = Buffer.from(await file.arrayBuffer())
+  const path = `${ctx.value.community.id}/${kind}-${Date.now()}.${image.ext}`
 
   const { error } = await admin.storage
     .from(ASSET_BUCKET)
-    .upload(path, buffer, { contentType: file.type, upsert: true })
+    .upload(path, image.buffer, { contentType: image.contentType, cacheControl: ASSET_CACHE_SECONDS, upsert: true })
   if (error) {
     return { success: false, error: `Upload failed: ${error.message}` }
   }

@@ -18,10 +18,37 @@ const DEV_ORIGIN = 'http://localhost:3000'
  * metadata routes), which pointed dev payments at a different port than the one
  * serving the app.
  *
- * NEXT_PUBLIC_* is inlined at build time, so a change in Vercel needs a redeploy.
+ * Order: NEXT_PUBLIC_APP_URL (inlined at build, so a change needs a redeploy),
+ * then Vercel's own system variables, then the local dev origin. The Vercel step
+ * matters: production once shipped without NEXT_PUBLIC_APP_URL and every
+ * absolute URL (robots.txt, metadata, Paystack callbacks) pointed at localhost.
  */
 export function appUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL
-  if (!configured) return DEV_ORIGIN
-  return configured.replace(/\/+$/, '') || DEV_ORIGIN
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '')
+  if (configured) return configured
+
+  const vercelHost =
+    process.env.VERCEL_ENV === 'production'
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.VERCEL_URL
+  if (vercelHost) return `https://${vercelHost}`
+
+  return DEV_ORIGIN
+}
+
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/**
+ * Host shown in a community's URL line ("flagskool.com/{slug}"). Members never
+ * see a localhost address: in dev, and for anything unparseable, it shows the
+ * brand domain the community will live on.
+ */
+export function displayHost(url: string = appUrl()): string {
+  try {
+    const { host, hostname } = new URL(url)
+    if (LOCAL_HOSTNAMES.has(hostname)) return BRAND_HOST
+    return host.replace(/^www\./, '') || BRAND_HOST
+  } catch {
+    return BRAND_HOST
+  }
 }

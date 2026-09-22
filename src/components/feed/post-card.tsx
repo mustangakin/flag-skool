@@ -4,6 +4,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { LikeButton } from '@/components/feed/like-button'
 import { TimeAgo } from '@/components/ui/time-ago'
 import { MediaThumb } from '@/components/feed/media-thumb'
+import { PollCard } from '@/components/feed/poll-card'
 
 function CommentIcon() {
   return (
@@ -75,6 +76,8 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
             )}
           </div>
         </Link>
+
+        {post.poll && <PollCard poll={post.poll} />}
 
         <footer className="mt-4 flex items-center gap-5">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />

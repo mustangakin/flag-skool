@@ -54,3 +54,39 @@ describe('createPostSchema with attachments', () => {
     expect(result.success && result.data.media).toEqual([])
   })
 })
+
+describe('createPostSchema with polls', () => {
+  test('accepts a post with a valid poll and no body', () => {
+    const result = createPostSchema.safeParse({
+      body: '',
+      title: 'What is your stack?',
+      poll: { options: ['Next.js', 'Remix'] },
+    })
+    expect(result.success).toBe(true)
+  })
+
+  test('rejects a poll with fewer than 2 options', () => {
+    const result = createPostSchema.safeParse({
+      body: 'Poll question',
+      poll: { options: ['Only one'] },
+    })
+    expect(result.success).toBe(false)
+  })
+
+  test('rejects a poll with more than 10 options', () => {
+    const options = Array.from({ length: 11 }, (_, i) => `Option ${i + 1}`)
+    const result = createPostSchema.safeParse({
+      body: 'Poll question',
+      poll: { options },
+    })
+    expect(result.success).toBe(false)
+  })
+
+  test('rejects a poll with an empty option', () => {
+    const result = createPostSchema.safeParse({
+      body: 'Poll question',
+      poll: { options: ['Option 1', '   '] },
+    })
+    expect(result.success).toBe(false)
+  })
+})

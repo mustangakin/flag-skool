@@ -18,8 +18,9 @@ import {
   toPostMedia,
 } from '@/lib/post-media'
 import { videoExtension } from '@/lib/video'
-import { createPostSchema, updatePostSchema } from '@/lib/validations/post'
-import type { FeedCursor, FeedPage, PostView } from '@/types/feed'
+import { toPollView } from '@/lib/poll'
+import { createPostSchema, updatePostSchema, votePollSchema } from '@/lib/validations/post'
+import type { FeedCursor, FeedPage, PollView, PostView } from '@/types/feed'
 
 const FEED_PAGE_SIZE = 20
 
@@ -34,6 +35,16 @@ const postInclude = {
     take: 4,
     orderBy: { created_at: 'desc' as const },
     select: { author: { select: { id: true, full_name: true, avatar_url: true } } },
+  },
+  poll: {
+    include: {
+      options: {
+        orderBy: { sort_order: 'asc' as const },
+        include: {
+          _count: { select: { votes: true } },
+        },
+      },
+    },
   },
 } as const
 
@@ -52,9 +63,21 @@ type PostWithIncludes = {
   author: { id: string; full_name: string | null; handle: string | null; avatar_url: string | null; points: number; role: string }
   category: { id: string; name: string; emoji: string | null } | null
   comments: { author: { id: string; full_name: string | null; avatar_url: string | null } }[]
+  poll: {
+    id: string
+    options: {
+      id: string
+      text: string
+      _count: { votes: number }
+    }[]
+  } | null
 }
 
-function toPostView(post: PostWithIncludes, likedPostIds: Set<string>): PostView {
+function toPostView(
+  post: PostWithIncludes,
+  likedPostIds: Set<string>,
+  pollVotes: Map<string, string>
+): PostView {
   const seen = new Set<string>()
   const recentCommenters = post.comments
     .filter((c) => {
@@ -64,11 +87,25 @@ function toPostView(post: PostWithIncludes, likedPostIds: Set<string>): PostView
     })
     .map((c) => ({ id: c.author.id, name: c.author.full_name ?? 'Member', avatarUrl: c.author.avatar_url }))
 
+  let pollView: PollView | null = null
+  if (post.poll) {
+    pollView = toPollView({
+      id: post.poll.id,
+      rawOptions: post.poll.options.map((o) => ({
+        id: o.id,
+        text: o.text,
+        voteCount: o._count.votes,
+      })),
+      myVoteOptionId: pollVotes.get(post.poll.id) ?? null,
+    })
+  }
+
   return {
     id: post.id,
     title: post.title,
     body: post.body,
     media: parsePostMedia(post.media, post.attachment_kind === 'image' ? post.attachment_path : null),
+    poll: pollView,
     isPinned: post.is_pinned,
     likeCount: post.like_count,
     commentCount: post.comment_count,
@@ -95,6 +132,15 @@ async function likedPostIdSet(userId: string, postIds: string[]): Promise<Set<st
     select: { post_id: true },
   })
   return new Set(likes.map((l) => l.post_id!).filter(Boolean))
+}
+
+async function userPollVotesMap(userId: string, pollIds: string[]): Promise<Map<string, string>> {
+  if (pollIds.length === 0) return new Map()
+  const votes = await prisma.pollVote.findMany({
+    where: { user_id: userId, poll_id: { in: pollIds } },
+    select: { poll_id: true, option_id: true },
+  })
+  return new Map(votes.map((v) => [v.poll_id, v.option_id]))
 }
 
 type GetFeedArgs = {
@@ -147,15 +193,19 @@ export async function getFeed(
   const pageRows = hasMore ? rows.slice(0, FEED_PAGE_SIZE) : rows
 
   const allRows = [...pinned, ...pageRows]
-  const liked = await likedPostIdSet(userId, allRows.map((p) => p.id))
+  const pollIds = allRows.flatMap((p) => (p.poll ? [p.poll.id] : []))
+  const [liked, pollVotes] = await Promise.all([
+    likedPostIdSet(userId, allRows.map((p) => p.id)),
+    userPollVotesMap(userId, pollIds),
+  ])
 
   const last = pageRows[pageRows.length - 1]
   const nextCursor: FeedCursor | null =
     hasMore && last ? { lastActivityAt: last.last_activity_at.toISOString(), id: last.id } : null
 
   return {
-    posts: pageRows.map((p) => toPostView(p, liked)),
-    pinned: pinned.map((p) => toPostView(p, liked)),
+    posts: pageRows.map((p) => toPostView(p, liked, pollVotes)),
+    pinned: pinned.map((p) => toPostView(p, liked, pollVotes)),
     nextCursor,
   }
 }
@@ -168,8 +218,12 @@ export async function getPost(postId: string, communityId?: string): Promise<Pos
   const post = await prisma.post.findUnique({ where: { id: postId }, include: postInclude })
   if (!post || post.community_id !== ctx.value.community.id) return null
 
-  const liked = await likedPostIdSet(ctx.value.userId, [post.id])
-  return toPostView(post, liked)
+  const pollIds = post.poll ? [post.poll.id] : []
+  const [liked, pollVotes] = await Promise.all([
+    likedPostIdSet(ctx.value.userId, [post.id]),
+    userPollVotesMap(ctx.value.userId, pollIds),
+  ])
+  return toPostView(post, liked, pollVotes)
 }
 
 type MutationResult = { success: true; postId: string } | { success: false; error: string }
@@ -272,6 +326,7 @@ export async function createPost(input: {
   body: string
   categoryId?: string | null
   media?: unknown[]
+  poll?: { options: string[] } | null
 }): Promise<MutationResult> {
   const parsed = createPostSchema.safeParse(input)
   if (!parsed.success) {
@@ -305,6 +360,19 @@ export async function createPost(input: {
     }
   }
 
+  const pollData = parsed.data.poll
+    ? {
+        create: {
+          options: {
+            create: parsed.data.poll.options.map((text, idx) => ({
+              text,
+              sort_order: idx,
+            })),
+          },
+        },
+      }
+    : undefined
+
   const post = await prisma.post.create({
     data: {
       community_id: community.id,
@@ -314,12 +382,66 @@ export async function createPost(input: {
       body: parsed.data.body,
       media: media.media,
       last_activity_at: new Date(),
+      ...(pollData ? { poll: pollData } : {}),
     },
     select: { id: true },
   })
 
   revalidatePath('/[communitySlug]/community', 'page')
   return { success: true, postId: post.id }
+}
+
+/** Record or change the member's vote on a poll option. */
+export async function votePoll(input: {
+  pollId: string
+  optionId: string
+}): Promise<{ success: true } | { success: false; error: string }> {
+  const parsed = votePollSchema.safeParse(input)
+  if (!parsed.success) {
+    return { success: false, error: 'Invalid vote.' }
+  }
+
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+  const { community, userId } = ctx.value
+
+  const poll = await prisma.poll.findUnique({
+    where: { id: parsed.data.pollId },
+    select: {
+      id: true,
+      post: { select: { community_id: true } },
+      options: { select: { id: true } },
+    },
+  })
+
+  if (!poll || poll.post.community_id !== community.id) {
+    return { success: false, error: 'Poll not found.' }
+  }
+
+  const optionExists = poll.options.some((o) => o.id === parsed.data.optionId)
+  if (!optionExists) {
+    return { success: false, error: 'Invalid poll option.' }
+  }
+
+  await prisma.pollVote.upsert({
+    where: {
+      poll_id_user_id: {
+        poll_id: poll.id,
+        user_id: userId,
+      },
+    },
+    create: {
+      poll_id: poll.id,
+      option_id: parsed.data.optionId,
+      user_id: userId,
+    },
+    update: {
+      option_id: parsed.data.optionId,
+    },
+  })
+
+  revalidatePath('/[communitySlug]/community', 'page')
+  return { success: true }
 }
 
 export async function updatePost(input: {

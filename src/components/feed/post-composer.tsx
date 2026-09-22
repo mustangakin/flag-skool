@@ -3,25 +3,34 @@
 import { useRef, useState, useTransition } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { createPost, uploadPostImage } from '@/actions/posts'
+import { createPost, getPostVideoUploadUrl, uploadPostImage } from '@/actions/posts'
 import { Avatar } from '@/components/ui/avatar'
 import { Modal } from '@/components/ui/modal'
 import { Button } from '@/components/ui/button'
 import { POST_BODY_MAX, POST_TITLE_MAX } from '@/lib/validations/post'
-import { giphyUrl, MAX_POST_MEDIA, type PostMediaItem } from '@/lib/post-media'
+import { giphyUrl, MAX_POST_MEDIA, MAX_POST_VIDEO_BYTES, type PostMediaItem } from '@/lib/post-media'
 import { shrinkForUpload } from '@/lib/shrink-image'
 import { ComposerToolbar } from '@/components/feed/composer/composer-toolbar'
-import { PlayBadge, VideoPoster } from '@/components/video/embedded-video'
+import { PlayBadge } from '@/components/video/embedded-video'
+import { MediaThumb } from '@/components/feed/media-thumb'
+import { capturePoster, uploadWithProgress } from '@/lib/video-upload'
 import type { VideoRef } from '@/lib/about-media'
 
 /** Photos 📎 accepts. GIFs come from the GIF button instead. */
 const PHOTO_TYPES = 'image/png,image/jpeg,image/webp,image/avif'
+/** Video files members can upload (the formats lessons accept too). */
+const VIDEO_TYPES = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm'
+
+function isVideoFile(file: File): boolean {
+  return file.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(file.name)
+}
 
 /**
  * Something attached to the post. Uploads show a local preview and have no
- * item until the upload returns its URL; GIFs and video links are ready immediately.
+ * item until the upload returns its URL; GIFs and video links are ready
+ * immediately. Video uploads also report `progress` (0–100).
  */
-type Attachment = { key: string; preview: string; item: PostMediaItem | null }
+type Attachment = { key: string; preview: string; item: PostMediaItem | null; progress?: number }
 
 function releasePreview(a: Attachment) {
   if (a.preview.startsWith('blob:')) URL.revokeObjectURL(a.preview)
@@ -45,6 +54,9 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
   const [isPending, startTransition] = useTransition()
   const photoInput = useRef<HTMLInputElement>(null)
   const gifInput = useRef<HTMLInputElement>(null)
+  const videoInput = useRef<HTMLInputElement>(null)
+  /** In-flight video uploads, so removing one (or closing the composer) cancels it. */
+  const videoUploads = useRef(new Map<string, AbortController>())
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const router = useRouter()
 
@@ -55,6 +67,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
   const isMediaFull = attachments.length >= MAX_POST_MEDIA
 
   function reset() {
+    videoUploads.current.forEach((c) => c.abort())
     attachments.forEach(releasePreview)
     setTitle('')
     setBody('')
@@ -63,7 +76,12 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     setError(null)
   }
 
+  function patchAttachment(key: string, patch: Partial<Attachment>) {
+    setAttachments((list) => list.map((a) => (a.key === key ? { ...a, ...patch } : a)))
+  }
+
   function removeAttachment(key: string) {
+    videoUploads.current.get(key)?.abort()
     setAttachments((list) => {
       const removed = list.find((a) => a.key === key)
       if (removed) releasePreview(removed)
@@ -76,22 +94,65 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     fd.set('file', await shrinkForUpload(file))
     const result = await uploadPostImage(fd).catch(() => ({ success: false as const, error: 'Upload failed. Try again.' }))
     if (result.success) {
-      setAttachments((list) => list.map((a) => (a.key === key ? { ...a, item: { kind: 'image', url: result.url } } : a)))
+      patchAttachment(key, { item: { kind: 'image', url: result.url } })
     } else {
       setError(result.error)
       removeAttachment(key)
     }
   }
 
+  /** The poster is best effort: without one the video shows a dark tile. */
+  async function uploadPoster(file: File, key: string): Promise<string | null> {
+    const poster = await capturePoster(file)
+    if (!poster) return null
+    patchAttachment(key, { preview: URL.createObjectURL(poster) })
+    const fd = new FormData()
+    fd.set('file', poster)
+    const result = await uploadPostImage(fd).catch(() => null)
+    return result?.success ? result.url : null
+  }
+
+  async function uploadVideo(file: File, key: string) {
+    const fail = (message: string) => {
+      setError(message)
+      removeAttachment(key)
+    }
+    const ticket = await getPostVideoUploadUrl({ name: file.name, size: file.size }).catch(() => null)
+    if (!ticket?.success) return fail(ticket?.error ?? 'Video upload failed. Try again.')
+
+    const controller = new AbortController()
+    videoUploads.current.set(key, controller)
+    const [poster, outcome] = await Promise.all([
+      uploadPoster(file, key),
+      uploadWithProgress(ticket.signedUrl, file, ticket.contentType, (progress) => patchAttachment(key, { progress }), controller.signal),
+    ])
+    videoUploads.current.delete(key)
+    if (!outcome.ok) {
+      if (!outcome.aborted) fail(outcome.error)
+      return
+    }
+    patchAttachment(key, { item: { kind: 'clip', url: ticket.url, poster } })
+  }
+
   function addFiles(files: FileList | null) {
     if (!files || files.length === 0) return
     setError(null)
     const room = MAX_POST_MEDIA - attachments.length
-    const picked = Array.from(files).slice(0, Math.max(0, room))
-    if (files.length > picked.length) setError(`A post can have up to ${MAX_POST_MEDIA} attachments.`)
-    const added = picked.map((file) => ({ file, key: crypto.randomUUID(), preview: URL.createObjectURL(file) }))
-    setAttachments((list) => [...list, ...added.map(({ key, preview }) => ({ key, preview, item: null }))])
-    added.forEach(({ file, key }) => void uploadOne(file, key))
+    const all = Array.from(files)
+    const tooBig = all.filter((f) => isVideoFile(f) && f.size > MAX_POST_VIDEO_BYTES)
+    const picked = all.filter((f) => !tooBig.includes(f)).slice(0, Math.max(0, room))
+    if (tooBig.length > 0) setError('Videos must be under 50 MB. Longer videos work well as a YouTube or Loom link.')
+    else if (all.length > picked.length) setError(`A post can have up to ${MAX_POST_MEDIA} attachments.`)
+
+    const added = picked.map((file) => {
+      const isVideo = isVideoFile(file)
+      return { file, isVideo, key: crypto.randomUUID(), preview: isVideo ? '' : URL.createObjectURL(file) }
+    })
+    setAttachments((list) => [
+      ...list,
+      ...added.map(({ key, preview, isVideo }) => ({ key, preview, item: null, progress: isVideo ? 0 : undefined })),
+    ])
+    added.forEach(({ file, key, isVideo }) => void (isVideo ? uploadVideo(file, key) : uploadOne(file, key)))
   }
 
   function addVideo(video: VideoRef) {
@@ -182,20 +243,23 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Attachments">
               {attachments.map((a) => (
                 <li key={a.key} className="relative size-20 overflow-hidden rounded-lg border border-border bg-surface-2">
-                  {a.item?.kind === 'video' ? (
-                    <>
-                      <VideoPoster video={a.item} sizes="80px" />
-                      <span className="absolute inset-0 grid place-items-center">
-                        <PlayBadge size="sm" />
-                      </span>
-                    </>
-                  ) : (
+                  {a.item && (a.item.kind === 'video' || a.item.kind === 'clip') ? (
+                    <MediaThumb item={a.item} sizes="80px" />
+                  ) : a.preview ? (
                     // Local blob preview, so it shows before the upload finishes.
                     <Image src={a.preview} alt="" fill unoptimized sizes="80px" className="object-cover" />
+                  ) : (
+                    <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-3 to-black/80">
+                      <PlayBadge size="sm" />
+                    </span>
                   )}
                   {a.item === null && (
                     <span className="absolute inset-0 grid place-items-center bg-black/50" role="status" aria-label="Uploading">
-                      <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                      {a.progress === undefined ? (
+                        <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                      ) : (
+                        <span className="text-xs font-bold tabular-nums text-white">{a.progress}%</span>
+                      )}
                     </span>
                   )}
                   <button
@@ -220,8 +284,18 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
               <input
                 ref={photoInput}
                 type="file"
-                accept={PHOTO_TYPES}
+                accept={`${PHOTO_TYPES},${VIDEO_TYPES}`}
                 multiple
+                hidden
+                onChange={(e) => {
+                  addFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+              <input
+                ref={videoInput}
+                type="file"
+                accept={VIDEO_TYPES}
                 hidden
                 onChange={(e) => {
                   addFiles(e.target.files)
@@ -242,6 +316,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 onAttach={() => photoInput.current?.click()}
                 onInsert={insertText}
                 onAddVideo={addVideo}
+                onUploadVideo={() => videoInput.current?.click()}
                 onPickGif={addGif}
                 onUploadGif={() => gifInput.current?.click()}
                 isMediaFull={isMediaFull}

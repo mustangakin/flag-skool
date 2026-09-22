@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { VIDEO_PROVIDER_LABEL, videoEmbedUrl, videoThumbnail, type VideoRef } from '@/lib/about-media'
+import type { PostClip } from '@/lib/post-media'
 
 export function PlayBadge({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
   const box = size === 'lg' ? 'h-14 w-20 rounded-2xl' : 'h-7 w-10 rounded-lg'
@@ -23,6 +24,34 @@ export function VideoPoster({ video, sizes, priority = false }: { video: VideoRe
     <Image src={thumb} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
   ) : (
     <span className="absolute inset-0 bg-gradient-to-br from-surface-3 to-black/80" />
+  )
+}
+
+/** Poster for a video file a member uploaded: its captured frame, else a dark tile. */
+export function ClipPoster({ clip, sizes }: { clip: PostClip; sizes: string }) {
+  return clip.poster ? (
+    <Image src={clip.poster} alt="" fill sizes={sizes} className="object-cover" />
+  ) : (
+    <span className="absolute inset-0 bg-gradient-to-br from-surface-3 to-black/80" />
+  )
+}
+
+/**
+ * A video file a member uploaded, in the browser's own player. Only the
+ * metadata loads until play is pressed. Fills its positioned parent.
+ */
+export function UploadedVideo({ clip, title }: { clip: PostClip; title: string }) {
+  return (
+    <video
+      // Without a poster, `#t=0.1` makes browsers show the first frame instead of black.
+      src={clip.poster ? clip.url : `${clip.url}#t=0.1`}
+      poster={clip.poster ?? undefined}
+      controls
+      playsInline
+      preload={clip.poster ? 'none' : 'metadata'}
+      aria-label={`${title} (video)`}
+      className="absolute inset-0 h-full w-full bg-black object-contain"
+    />
   )
 }
 

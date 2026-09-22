@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { isGif, isVideo, mediaKey, mediaSrc, type PostMediaItem, type PostPicture } from '@/lib/post-media'
-import { EmbeddedVideo } from '@/components/video/embedded-video'
+import { isGif, isPicture, mediaKey, mediaSrc, type PostMediaItem, type PostPicture } from '@/lib/post-media'
+import { EmbeddedVideo, UploadedVideo } from '@/components/video/embedded-video'
 
 function fileName(item: PostPicture): string {
   if (item.kind === 'gif') return 'GIF via GIPHY'
@@ -101,21 +101,25 @@ function Lightbox({ media, index, onIndex, onClose }: {
 }
 
 /**
- * A post's attachments, Skool style: linked videos as full-width players, then
+ * A post's attachments, Skool style: videos (linked or uploaded) as full-width players, then
  * photos and GIFs as square tiles that open the viewer.
  */
 export function PostMediaGrid({ media, title }: { media: PostMediaItem[]; title: string }) {
   const [open, setOpen] = useState<number | null>(null)
   const close = useCallback(() => setOpen(null), [])
-  const videos = media.filter(isVideo)
-  const pictures = media.filter((m): m is PostPicture => !isVideo(m))
+  const pictures = media.filter(isPicture)
+  const videos = media.filter((m) => !isPicture(m))
   if (media.length === 0) return null
 
   return (
     <>
       {videos.map((video, i) => (
         <div key={mediaKey(video, i)} className="relative mt-4 aspect-video w-full overflow-hidden rounded-lg bg-surface-2">
-          <EmbeddedVideo video={video} title={title} sizes="(min-width: 768px) 720px, 100vw" priority={i === 0} />
+          {video.kind === 'clip' ? (
+            <UploadedVideo clip={video} title={title} />
+          ) : (
+            <EmbeddedVideo video={video} title={title} sizes="(min-width: 768px) 720px, 100vw" priority={i === 0} />
+          )}
         </div>
       ))}
       {pictures.length > 0 && (

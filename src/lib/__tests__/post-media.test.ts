@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { giphyUrl, isGif, MAX_POST_MEDIA, mediaSrc, parsePostMedia, postImagePrefix, toPostMedia } from '../post-media'
+import { giphyUrl, isGif, MAX_POST_MEDIA, mediaSrc, parsePostMedia, postImagePrefix, postVideoPrefix, toPostMedia } from '../post-media'
 
 const COMMUNITY = '550e8400-e29b-41d4-a716-446655440000'
 const BASE = 'https://abc.supabase.co'
@@ -138,3 +138,46 @@ describe('linked videos', () => {
   })
 })
 
+
+describe('uploaded videos', () => {
+  const clip = (name: string, community = COMMUNITY) => `${BASE}/storage/v1/object/public/post-videos/${community}/${name}`
+
+  test('postVideoPrefix points at this community’s folder in the post-videos bucket', () => {
+    expect(postVideoPrefix(COMMUNITY)).toBe(clip(''))
+  })
+
+  test('accepts a video uploaded here, with its poster frame', () => {
+    const item = { kind: 'clip', url: clip('u-1.mp4'), poster: own('u-1.webp') }
+    expect(toPostMedia([item, { kind: 'image', url: own('a.webp') }], COMMUNITY)).toEqual({
+      ok: true,
+      media: [item, { kind: 'image', url: own('a.webp') }],
+    })
+  })
+
+  test('a missing poster is stored as null', () => {
+    expect(toPostMedia([{ kind: 'clip', url: clip('u-1.mov') }], COMMUNITY)).toEqual({
+      ok: true,
+      media: [{ kind: 'clip', url: clip('u-1.mov'), poster: null }],
+    })
+  })
+
+  test.each([
+    ['another community', clip('u-1.mp4', '00000000-0000-0000-0000-000000000000')],
+    ['the image bucket', own('u-1.mp4')],
+    ['a subfolder', clip('x/u-1.mp4')],
+    ['a format that won’t play', clip('u-1.avi')],
+    ['another site', 'https://evil.example/u-1.mp4'],
+  ])('rejects a video from %s', (_, url) => {
+    expect(toPostMedia([{ kind: 'clip', url, poster: null }], COMMUNITY).ok).toBe(false)
+  })
+
+  test('rejects a poster that was not uploaded here', () => {
+    const item = { kind: 'clip', url: clip('u-1.mp4'), poster: 'https://evil.example/p.png' }
+    expect(toPostMedia([item], COMMUNITY).ok).toBe(false)
+  })
+
+  test('reading stored media keeps the video and its poster', () => {
+    const item = { kind: 'clip', url: clip('u-1.webm'), poster: own('p.webp') }
+    expect(parsePostMedia([item], null)).toEqual([item])
+  })
+})

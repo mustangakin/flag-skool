@@ -70,6 +70,15 @@ const BUCKETS: BucketSpec[] = [
     usedBy: 'community icon + banner',
   },
   {
+    // Uploaded straight from the browser over a signed URL, so it can go past
+    // Vercel's body cap; this bucket limit is the real server-side guard.
+    id: 'post-videos',
+    public: true,
+    fileSizeLimit: 50 * MB, // MAX_POST_VIDEO_BYTES in src/lib/post-media.ts
+    allowedMimeTypes: ['video/mp4', 'video/x-m4v', 'video/webm', 'video/quicktime'],
+    usedBy: 'videos members attach to feed posts',
+  },
+  {
     id: 'avatars',
     public: true,
     fileSizeLimit: 2 * MB,

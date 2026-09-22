@@ -10,11 +10,13 @@ import { parseVideoUrl, type VideoRef } from '@/lib/about-media'
 type Panel = 'link' | 'video' | 'emoji' | 'gif'
 
 type ComposerToolbarProps = {
-  /** Opens the photo picker (📎). */
+  /** Opens the photo and video picker (📎). */
   onAttach: () => void
   /** Inserts text at the cursor; `spaced` keeps a link apart from the words around it. */
   onInsert: (text: string, spaced?: boolean) => void
   onAddVideo: (video: VideoRef) => void
+  /** Opens the video file picker. */
+  onUploadVideo: () => void
   onPickGif: (giphyId: string) => void
   /** Fallback while GIPHY isn't configured. */
   onUploadGif: () => void
@@ -84,14 +86,18 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
   )
 }
 
-/** A small "paste a URL" form (Add link, Add video). `parse` returns null for input it can't use. */
-function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd }: {
+/**
+ * A small "paste a URL" form (Add link, Add video). `parse` returns null for
+ * input it can't use; `footer` sits under the Add button.
+ */
+function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd, footer }: {
   id: string
   label: string
   placeholder: string
   invalidMessage: string
   parse: (input: string) => T | null
   onAdd: (value: T) => void
+  footer?: ReactNode
 }) {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -131,19 +137,20 @@ function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd }: {
           Add
         </button>
       </div>
+      {footer}
     </form>
   )
 }
 
 /** Skool's composer toolbar: attach, link, video, poll, emoji, GIF — each its own button. */
-export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onPickGif, onUploadGif, isMediaFull }: ComposerToolbarProps) {
+export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onUploadVideo, onPickGif, onUploadGif, isMediaFull }: ComposerToolbarProps) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const close = useCallback(() => setPanel(null), [])
   const toggle = (next: Panel) => setPanel((current) => (current === next ? null : next))
 
   return (
     <div className="relative flex items-center">
-      <ToolbarButton label="Attach a photo" onClick={onAttach} disabled={isMediaFull}>
+      <ToolbarButton label="Attach a photo or video" onClick={onAttach} disabled={isMediaFull}>
         <Icon name="attach" />
       </ToolbarButton>
       <ToolbarButton label="Add link" onClick={() => toggle('link')} isActive={panel === 'link'}>
@@ -189,6 +196,21 @@ export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onPickGif, onU
               onAddVideo(video)
               close()
             }}
+            footer={
+              <div className="mt-3 border-t border-border pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUploadVideo()
+                    close()
+                  }}
+                  className="h-8 w-full rounded-lg border border-border text-sm font-semibold text-fg transition-colors hover:bg-surface-2"
+                >
+                  Upload a video file
+                </button>
+                <p className="mt-1.5 text-center text-xs text-fg-subtle">MP4, MOV or WebM, up to 50 MB</p>
+              </div>
+            }
           />
         </ToolbarPopover>
       )}

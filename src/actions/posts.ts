@@ -9,7 +9,15 @@ import { computeLevel } from '@/lib/gamification'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { optimizeImageUpload } from '@/lib/image-upload'
 import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
-import { parsePostMedia, postImagePrefix, toPostMedia } from '@/lib/post-media'
+import {
+  MAX_POST_VIDEO_BYTES,
+  parsePostMedia,
+  POST_VIDEO_BUCKET,
+  postImagePrefix,
+  postVideoPrefix,
+  toPostMedia,
+} from '@/lib/post-media'
+import { videoExtension } from '@/lib/video'
 import { createPostSchema, updatePostSchema } from '@/lib/validations/post'
 import type { FeedCursor, FeedPage, PostView } from '@/types/feed'
 
@@ -203,13 +211,60 @@ export async function uploadPostImage(
   return { success: true, url: admin.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl }
 }
 
-/** Storage paths of a post's own uploads (never another community's files). */
-function uploadedPaths(media: Prisma.JsonValue, communityId: string): string[] {
-  const prefix = postImagePrefix(communityId)
-  const bucketRoot = prefix?.slice(0, prefix.length - `${communityId}/posts/`.length)
-  if (!prefix || !bucketRoot) return []
-  return parsePostMedia(media, null)
-    .flatMap((m) => (m.kind === 'image' && m.url.startsWith(prefix) ? [m.url.slice(bucketRoot.length)] : []))
+/** Content types the post-videos bucket accepts, by file extension. */
+const VIDEO_CONTENT_TYPES: Record<string, string> = {
+  mp4: 'video/mp4',
+  m4v: 'video/x-m4v',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+}
+
+type VideoUploadResult =
+  | { success: true; signedUrl: string; contentType: string; url: string }
+  | { success: false; error: string }
+
+/**
+ * A one-time URL for the browser to upload a post video straight to Storage;
+ * 50 MB is far over what our own server accepts. The post-videos bucket holds
+ * the same size limit, so a client that lies about `size` is still refused.
+ */
+export async function getPostVideoUploadUrl(file: { name: string; size: number }): Promise<VideoUploadResult> {
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  if (!(file.size > 0)) return { success: false, error: 'That video file is empty.' }
+  if (file.size > MAX_POST_VIDEO_BYTES) return { success: false, error: 'Videos must be under 50 MB. Longer videos work well as a YouTube or Loom link.' }
+  const ext = videoExtension(file.name)
+  const contentType = ext ? VIDEO_CONTENT_TYPES[ext] : undefined
+  if (!ext || !contentType) return { success: false, error: 'Upload an MP4, MOV or WebM video.' }
+
+  const { community, userId } = ctx.value
+  const path = `${community.id}/${userId}-${randomUUID()}.${ext}`
+  const bucket = createAdminClient().storage.from(POST_VIDEO_BUCKET)
+  const { data, error } = await bucket.createSignedUploadUrl(path)
+  if (error || !data) {
+    console.error('[getPostVideoUploadUrl] could not sign upload', error)
+    return { success: false, error: 'Video uploads are unavailable right now.' }
+  }
+  return { success: true, signedUrl: data.signedUrl, contentType, url: bucket.getPublicUrl(path).data.publicUrl }
+}
+
+/** Storage paths (bucket → paths) of a post's own uploads, never another community's files. */
+function uploadedPaths(media: Prisma.JsonValue, communityId: string): Record<string, string[]> {
+  const images = postImagePrefix(communityId)
+  const videos = postVideoPrefix(communityId)
+  const inside = (url: string | null, prefix: string | null, root: string) =>
+    url && prefix && url.startsWith(prefix) ? [`${root}${url.slice(prefix.length)}`] : []
+
+  const byBucket: Record<string, string[]> = { [MEDIA_BUCKET]: [], [POST_VIDEO_BUCKET]: [] }
+  for (const m of parsePostMedia(media, null)) {
+    if (m.kind === 'image') byBucket[MEDIA_BUCKET].push(...inside(m.url, images, `${communityId}/posts/`))
+    if (m.kind === 'clip') {
+      byBucket[POST_VIDEO_BUCKET].push(...inside(m.url, videos, `${communityId}/`))
+      byBucket[MEDIA_BUCKET].push(...inside(m.poster, images, `${communityId}/posts/`))
+    }
+  }
+  return byBucket
 }
 
 export async function createPost(input: {
@@ -339,10 +394,11 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
   })
 
   // Best effort: a leftover file is harmless, so a storage error doesn't fail the delete.
-  const paths = uploadedPaths(post.media, post.community_id)
-  if (paths.length > 0) {
-    const { error } = await createAdminClient().storage.from(MEDIA_BUCKET).remove(paths)
-    if (error) console.error('[deletePost] could not remove attachments', error)
+  const admin = createAdminClient()
+  for (const [bucket, paths] of Object.entries(uploadedPaths(post.media, post.community_id))) {
+    if (paths.length === 0) continue
+    const { error } = await admin.storage.from(bucket).remove(paths)
+    if (error) console.error('[deletePost] could not remove attachments', bucket, error)
   }
 
   revalidatePath('/[communitySlug]/community', 'page')

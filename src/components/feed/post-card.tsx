@@ -1,11 +1,9 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import type { PostView } from '@/types/feed'
 import { Avatar } from '@/components/ui/avatar'
 import { LikeButton } from '@/components/feed/like-button'
 import { TimeAgo } from '@/components/ui/time-ago'
-import { isGif, mediaSrc } from '@/lib/post-media'
-import { PlayBadge, VideoPoster } from '@/components/video/embedded-video'
+import { MediaThumb } from '@/components/feed/media-thumb'
 
 function CommentIcon() {
   return (
@@ -67,16 +65,7 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
             </div>
             {first && (
               <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-surface-2 sm:size-28">
-                {first.kind === 'video' ? (
-                  <>
-                    <VideoPoster video={first} sizes="112px" />
-                    <span className="absolute inset-0 grid place-items-center">
-                      <PlayBadge size="sm" />
-                    </span>
-                  </>
-                ) : (
-                  <Image src={mediaSrc(first)} alt="" fill className="object-cover" sizes="112px" unoptimized={isGif(mediaSrc(first))} />
-                )}
+                <MediaThumb item={first} sizes="112px" />
                 {moreMedia > 0 && (
                   <span className="absolute bottom-1 right-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-white">
                     +{moreMedia}

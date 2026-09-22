@@ -1,3 +1,5 @@
+import { safeRedirectPath } from './safe-redirect'
+
 /**
  * The production domain. Also the display fallback when NEXT_PUBLIC_APP_URL is
  * unset, so a community URL line never renders empty.
@@ -27,13 +29,20 @@ export function appUrl(): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '')
   if (configured) return configured
 
-  const vercelHost =
-    process.env.VERCEL_ENV === 'production'
-      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-      : process.env.VERCEL_URL
+  const productionHost = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined
+  const vercelHost = productionHost || process.env.VERCEL_URL
   if (vercelHost) return `https://${vercelHost}`
 
   return DEV_ORIGIN
+}
+
+/**
+ * Where a Supabase auth email (confirm signup, reset password) sends the user:
+ * /auth/confirm swaps the link's code for a session, then continues to `next`.
+ * Off-site destinations fall back to Discover.
+ */
+export function authConfirmUrl(next: unknown): string {
+  return `${appUrl()}/auth/confirm?next=${encodeURIComponent(safeRedirectPath(next))}`
 }
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])

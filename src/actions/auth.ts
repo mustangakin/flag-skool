@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ensureProfile } from '@/lib/profile'
-import { appUrl } from '@/lib/app-url'
+import { authConfirmUrl } from '@/lib/app-url'
 import { safeRedirectPath } from '@/lib/safe-redirect'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
@@ -102,7 +102,7 @@ export async function signup(
       password: parsed.data.password,
       options: {
         data: { full_name: parsed.data.full_name },
-        emailRedirectTo: `${appUrl()}/auth/confirm?next=/discover`,
+        emailRedirectTo: authConfirmUrl(formData.get('redirectTo')),
       },
     })
     if (error) {

@@ -1,5 +1,7 @@
 /** Serializable view models passed from server actions to feed UI components. */
 
+import type { PostMediaItem } from '@/lib/post-media'
+
 export type AuthorView = {
   id: string
   name: string
@@ -19,8 +21,7 @@ export type PostView = {
   id: string
   title: string | null
   body: string
-  attachmentPath: string | null
-  attachmentKind: 'image' | 'video' | 'link' | null
+  media: PostMediaItem[]
   isPinned: boolean
   likeCount: number
   commentCount: number

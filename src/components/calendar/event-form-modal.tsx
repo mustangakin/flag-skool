@@ -104,7 +104,8 @@ function locationError(kind: LocationKind, value: string): string | null {
 /** Skool-style "Add event" / "Edit event" form for admins. */
 export function EventFormModal({ onClose, timeZone, defaultDay, event, onSaved }: EventFormModalProps) {
   const init = useMemo(() => initialState(timeZone, defaultDay, event), [timeZone, defaultDay, event])
-  const [title, setTitle] = useState(event?.title.slice(0, EVENT_TITLE_MAX) ?? '')
+  const [title, setTitle] = useState(event?.title ?? '')
+  const titleTooLong = title.trim().length > EVENT_TITLE_MAX
   const [day, setDay] = useState(init.day)
   const [time, setTime] = useState(init.time)
   const [duration, setDuration] = useState(init.duration)
@@ -147,6 +148,8 @@ export function EventFormModal({ onClose, timeZone, defaultDay, event, onSaved }
   function submit() {
     setError(null)
     if (!title.trim()) return setError('Give the event a title.')
+    // Older events could have longer titles; ask for a shorter one rather than cut it.
+    if (titleTooLong) return setError(`Shorten the title to ${EVENT_TITLE_MAX} characters or fewer.`)
     if (!day || !time) return setError('Choose a date and time.')
     const locError = locationError(locationKind, location)
     if (locError) return setError(locError)
@@ -193,7 +196,7 @@ export function EventFormModal({ onClose, timeZone, defaultDay, event, onSaved }
             placeholder="Title"
             className={fieldClass}
           />
-          <p className="mt-1 text-right text-xs text-fg-subtle">
+          <p className={`mt-1 text-right text-xs ${titleTooLong ? 'text-danger' : 'text-fg-subtle'}`}>
             {title.length} / {EVENT_TITLE_MAX}
           </p>
         </div>

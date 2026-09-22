@@ -5,7 +5,9 @@ import { Avatar } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { LeaderboardBoard } from '@/components/community/leaderboard-board'
-import { levelName, levelProgress, pointsToNextLevel } from '@/lib/gamification'
+import { PointsGuide } from '@/components/community/points-guide'
+import { getLevelLockedCourses } from '@/lib/classroom'
+import { levelGuide, levelName, levelProgress, pointsToNextLevel } from '@/lib/gamification'
 
 export const metadata: Metadata = { title: 'Leaderboards — Flag Skool' }
 
@@ -22,11 +24,12 @@ export default async function LeaderboardsPage({
   if (!viewer || !community) return null
 
   const chatUnlockLevel = community.chat_unlock_level
-  const [weekly, monthly, allTime, distribution] = await Promise.all([
+  const [weekly, monthly, allTime, distribution, levelCourses] = await Promise.all([
     getLeaderboard('7d', community.id),
     getLeaderboard('30d', community.id),
     getLeaderboard('all', community.id),
     getLevelDistribution(community.id),
+    getLevelLockedCourses(community.id),
   ])
 
   const toNext = pointsToNextLevel(viewer.points)
@@ -78,6 +81,8 @@ export default async function LeaderboardsPage({
           </div>
         </div>
       </Card>
+
+      <PointsGuide rows={levelGuide({ chatUnlockLevel, levelCourses })} viewerLevel={viewer.level} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <LeaderboardBoard title="Leaderboard (7-day)" entries={weekly} />

@@ -60,3 +60,30 @@ export function levelProgress(points: number): number {
   const safe = Math.max(0, Math.floor(points))
   return (safe - start) / (end - start)
 }
+
+export type LevelGuideRow = { level: number; name: string; minPoints: number; unlocks: string[] }
+
+/**
+ * One row per level for the "How points work" explainer: the points needed to
+ * reach it and what it opens (chat, level-locked courses). Level 1 lists
+ * nothing, since every member starts with it.
+ */
+export function levelGuide({
+  chatUnlockLevel,
+  levelCourses,
+}: {
+  chatUnlockLevel: number
+  levelCourses: { title: string; unlockLevel: number }[]
+}): LevelGuideRow[] {
+  return LEVEL_THRESHOLDS.map((minPoints, i) => {
+    const level = i + 1
+    const unlocks =
+      level === 1
+        ? []
+        : [
+            ...(level === chatUnlockLevel ? ['Chat with members'] : []),
+            ...levelCourses.filter((c) => c.unlockLevel === level).map((c) => c.title),
+          ]
+    return { level, name: levelName(level), minPoints, unlocks }
+  })
+}

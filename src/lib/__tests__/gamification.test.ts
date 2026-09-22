@@ -4,6 +4,7 @@ import {
   MAX_LEVEL,
   canAccessCourse,
   computeLevel,
+  levelGuide,
   levelProgress,
   pointsToNextLevel,
 } from '../gamification'
@@ -72,5 +73,37 @@ describe('canAccessCourse', () => {
   test('denies access below the unlock level', () => {
     expect(canAccessCourse(1, 3)).toBe(false)
     expect(canAccessCourse(2, 9)).toBe(false)
+  })
+})
+
+describe('levelGuide', () => {
+  test('lists all nine levels with the points needed to reach each', () => {
+    const guide = levelGuide({ chatUnlockLevel: 2, levelCourses: [] })
+    expect(guide).toHaveLength(MAX_LEVEL)
+    expect(guide[0]).toMatchObject({ level: 1, name: 'Newcomer', minPoints: 0 })
+    expect(guide[8]).toMatchObject({ level: 9, name: 'Pioneer', minPoints: LEVEL_THRESHOLDS[8] })
+  })
+
+  test('shows chat on the level the community set for it', () => {
+    const guide = levelGuide({ chatUnlockLevel: 3, levelCourses: [] })
+    expect(guide[2].unlocks).toEqual(['Chat with members'])
+    expect(guide[1].unlocks).toEqual([])
+  })
+
+  test('lists each level-locked course under the level that opens it', () => {
+    const guide = levelGuide({
+      chatUnlockLevel: 2,
+      levelCourses: [
+        { title: 'Advanced Flags', unlockLevel: 4 },
+        { title: 'Starter Pack', unlockLevel: 2 },
+      ],
+    })
+    expect(guide[1].unlocks).toEqual(['Chat with members', 'Starter Pack'])
+    expect(guide[3].unlocks).toEqual(['Advanced Flags'])
+  })
+
+  test('ignores chat and courses on level 1, which every member already has', () => {
+    const guide = levelGuide({ chatUnlockLevel: 1, levelCourses: [{ title: 'Intro', unlockLevel: 1 }] })
+    expect(guide[0].unlocks).toEqual([])
   })
 })

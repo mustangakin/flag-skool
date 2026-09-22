@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation'
 import { createClient as createStatelessClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
-import { appUrl } from '@/lib/app-url'
+import { authConfirmUrl } from '@/lib/app-url'
+import { isRecentRecovery } from '@/lib/password-recovery'
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -79,7 +80,7 @@ export async function requestPasswordReset(
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${appUrl()}/auth/confirm?next=/reset-password`,
+    redirectTo: authConfirmUrl('/reset-password'),
   })
   if (error) {
     if (isRateLimited(error)) return { error: { form: [RATE_LIMITED] } }
@@ -104,8 +105,12 @@ export async function resetPassword(
   }
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: { form: ['This reset link has expired. Request a new one.'] } }
+  // Only a session opened from a reset email may skip the current-password check;
+  // everyone else changes it in Settings.
+  const { data } = await supabase.auth.getClaims()
+  if (!isRecentRecovery(data?.claims.amr)) {
+    return { error: { form: ['This reset link has expired. Request a new one.'] } }
+  }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) {

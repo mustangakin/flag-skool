@@ -185,3 +185,13 @@ export async function getEditableCourse(slug: string, communityId: string) {
     },
   })
 }
+
+/** Published courses that open at a member level, for the points explainer. */
+export async function getLevelLockedCourses(communityId: string) {
+  const courses = await prisma.course.findMany({
+    where: { community_id: communityId, status: 'published', access_type: 'level', unlock_level: { gt: 1 } },
+    orderBy: [{ unlock_level: 'asc' }, { sort_order: 'asc' }],
+    select: { title: true, unlock_level: true },
+  })
+  return courses.map((c) => ({ title: c.title, unlockLevel: c.unlock_level }))
+}

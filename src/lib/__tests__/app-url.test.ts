@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { appUrl, BRAND_HOST, displayHost } from '../app-url'
+import { appUrl, authConfirmUrl, BRAND_HOST, displayHost } from '../app-url'
 
 const ENV_KEYS = ['NEXT_PUBLIC_APP_URL', 'VERCEL_ENV', 'VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'] as const
 const original = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]))
@@ -37,6 +37,12 @@ describe('appUrl', () => {
     process.env.VERCEL_PROJECT_PRODUCTION_URL = 'www.flagskool.com'
     process.env.VERCEL_URL = 'flag-skool-abc123.vercel.app'
     expect(appUrl()).toBe('https://www.flagskool.com')
+  })
+
+  test('on a Vercel production deploy with no production domain, uses the deployment URL', () => {
+    process.env.VERCEL_ENV = 'production'
+    process.env.VERCEL_URL = 'flag-skool-abc123.vercel.app'
+    expect(appUrl()).toBe('https://flag-skool-abc123.vercel.app')
   })
 
   test('on a Vercel preview deploy, uses that deployment URL', () => {
@@ -82,5 +88,20 @@ describe('displayHost', () => {
 describe('BRAND_HOST', () => {
   test('is the domain we actually own', () => {
     expect(BRAND_HOST).toBe('flagskool.com')
+  })
+})
+
+describe('authConfirmUrl', () => {
+  test('sends the email link back to where the user started', () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://www.flagskool.com'
+    expect(authConfirmUrl('/flag-skool/about?x=1')).toBe(
+      'https://www.flagskool.com/auth/confirm?next=%2Fflag-skool%2Fabout%3Fx%3D1',
+    )
+  })
+
+  test('drops off-site destinations and falls back to Discover', () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://www.flagskool.com'
+    expect(authConfirmUrl('https://evil.example')).toBe('https://www.flagskool.com/auth/confirm?next=%2Fdiscover')
+    expect(authConfirmUrl(null)).toBe('https://www.flagskool.com/auth/confirm?next=%2Fdiscover')
   })
 })

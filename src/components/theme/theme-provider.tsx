@@ -7,11 +7,13 @@ import {
   useEffect,
   useSyncExternalStore,
 } from 'react'
+import { useServerInsertedHTML } from 'next/navigation'
 import { setThemePreference } from '@/actions/theme'
 import {
   THEME_STORAGE_KEY,
   isTheme,
   resolveTheme,
+  themeInitScript,
   type Theme,
 } from '@/lib/theme'
 
@@ -56,6 +58,13 @@ type ThemeProviderProps = {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
+  // No-flash theme init: injected straight into the SSR stream, outside the
+  // React tree, so it runs before hydration without React treating it as a
+  // component (which is what triggers the "script tag" warning).
+  useServerInsertedHTML(() => (
+    <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+  ))
+
   // Read the stored preference as an external store — no setState-in-effect,
   // no hydration mismatch (server snapshot is always 'system').
   const theme = useSyncExternalStore<Theme>(

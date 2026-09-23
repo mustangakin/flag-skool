@@ -262,6 +262,7 @@ async function seed() {
     const course = await prisma.course.upsert({
       where: { slug: courseData.slug },
       update: {
+        community_id: community.id,
         title: courseData.title,
         description: courseData.description,
         price_ngn: courseData.price_ngn,
@@ -270,6 +271,7 @@ async function seed() {
       },
       create: {
         creator_id: creatorId,
+        community_id: community.id,
         title: courseData.title,
         slug: courseData.slug,
         description: courseData.description,

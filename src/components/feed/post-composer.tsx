@@ -7,7 +7,7 @@ import { createPost, getPostVideoUploadUrl, uploadPostImage } from '@/actions/po
 import { Avatar } from '@/components/ui/avatar'
 import { Modal } from '@/components/ui/modal'
 import { Button } from '@/components/ui/button'
-import { POST_BODY_MAX, POST_TITLE_MAX } from '@/lib/validations/post'
+import { POST_BODY_MAX, POST_TITLE_MAX, POLL_OPTION_MAX, POLL_OPTIONS_MIN, POLL_OPTIONS_MAX } from '@/lib/validations/post'
 import { giphyUrl, MAX_POST_MEDIA, MAX_POST_VIDEO_BYTES, type PostMediaItem } from '@/lib/post-media'
 import { shrinkForUpload } from '@/lib/shrink-image'
 import { ComposerToolbar } from '@/components/feed/composer/composer-toolbar'
@@ -50,6 +50,8 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
   const [body, setBody] = useState('')
   const [categoryId, setCategoryId] = useState<string>('')
   const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [showPoll, setShowPoll] = useState(false)
+  const [pollOptions, setPollOptions] = useState<string[]>(['', ''])
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const photoInput = useRef<HTMLInputElement>(null)
@@ -73,6 +75,8 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     setBody('')
     setCategoryId('')
     setAttachments([])
+    setShowPoll(false)
+    setPollOptions(['', ''])
     setError(null)
   }
 
@@ -185,14 +189,50 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
     })
   }
 
+  function togglePoll() {
+    setShowPoll((active) => {
+      if (!active) {
+        setPollOptions(['', ''])
+      }
+      return !active
+    })
+  }
+
+  function updatePollOption(index: number, value: string) {
+    setPollOptions((opts) => opts.map((o, i) => (i === index ? value.slice(0, POLL_OPTION_MAX) : o)))
+  }
+
+  function addPollOption() {
+    if (pollOptions.length < POLL_OPTIONS_MAX) {
+      setPollOptions((opts) => [...opts, ''])
+    }
+  }
+
+  function removePollOption(index: number) {
+    if (pollOptions.length > POLL_OPTIONS_MIN) {
+      setPollOptions((opts) => opts.filter((_, i) => i !== index))
+    }
+  }
+
   function submit() {
     setError(null)
+    const cleanedPollOptions = showPoll ? pollOptions.map((o) => o.trim()).filter(Boolean) : []
+    if (showPoll && cleanedPollOptions.length < POLL_OPTIONS_MIN) {
+      setError(`Please provide at least ${POLL_OPTIONS_MIN} options for your poll.`)
+      return
+    }
+
+    const pollPayload = showPoll && cleanedPollOptions.length >= POLL_OPTIONS_MIN
+      ? { options: cleanedPollOptions }
+      : undefined
+
     startTransition(async () => {
       const result = await createPost({
         title: title.trim() || undefined,
         body,
         categoryId: categoryId || null,
         media: ready,
+        poll: pollPayload,
       })
       if (result.success) {
         reset()
@@ -277,6 +317,55 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
             </ul>
           )}
 
+          {showPoll && (
+            <div className="mt-4 rounded-xl border border-border bg-surface-2/50 p-4">
+              <div className="flex items-center justify-between pb-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Poll options</span>
+                <button
+                  type="button"
+                  onClick={() => setShowPoll(false)}
+                  className="text-xs font-medium text-fg-muted hover:text-danger"
+                >
+                  Remove poll
+                </button>
+              </div>
+              <div className="space-y-2">
+                {pollOptions.map((opt, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      value={opt}
+                      onChange={(e) => updatePollOption(idx, e.target.value)}
+                      placeholder={`Option ${idx + 1}`}
+                      maxLength={POLL_OPTION_MAX}
+                      className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+                    />
+                    {pollOptions.length > POLL_OPTIONS_MIN && (
+                      <button
+                        type="button"
+                        onClick={() => removePollOption(idx)}
+                        aria-label={`Remove option ${idx + 1}`}
+                        className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-surface hover:text-danger"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
+                          <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {pollOptions.length < POLL_OPTIONS_MAX && (
+                <button
+                  type="button"
+                  onClick={addPollOption}
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                >
+                  + Add option
+                </button>
+              )}
+            </div>
+          )}
+
           {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
@@ -319,6 +408,8 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 onUploadVideo={() => videoInput.current?.click()}
                 onPickGif={addGif}
                 onUploadGif={() => gifInput.current?.click()}
+                onTogglePoll={togglePoll}
+                isPollActive={showPoll}
                 isMediaFull={isMediaFull}
               />
               <select
@@ -343,7 +434,12 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 size="sm"
                 onClick={submit}
                 isLoading={isPending}
-                disabled={uploading || (body.trim().length === 0 && ready.length === 0)}
+                disabled={
+                  uploading ||
+                  (body.trim().length === 0 &&
+                    ready.length === 0 &&
+                    (!showPoll || pollOptions.map((o) => o.trim()).filter(Boolean).length < POLL_OPTIONS_MIN))
+                }
                 type="button"
               >
                 Post

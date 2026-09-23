@@ -11,6 +11,7 @@ import { PostActions } from '@/components/feed/post-actions'
 import { CommentForm } from '@/components/feed/comment-form'
 import { CommentThread } from '@/components/feed/comment-thread'
 import { PostMediaGrid } from '@/components/feed/post-media-grid'
+import { PollCard } from '@/components/feed/poll-card'
 import { LinkedText } from '@/components/feed/linked-text'
 import { TimeAgo } from '@/components/ui/time-ago'
 
@@ -62,6 +63,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           </p>
         )}
         <PostMediaGrid media={post.media} title={post.title ?? `${post.author.name}’s post`} />
+        {post.poll && <PollCard poll={post.poll} />}
 
         <div className="mt-5 flex items-center gap-4 border-t border-border pt-4">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />

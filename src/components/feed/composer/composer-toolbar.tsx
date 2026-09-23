@@ -20,6 +20,9 @@ type ComposerToolbarProps = {
   onPickGif: (giphyId: string) => void
   /** Fallback while GIPHY isn't configured. */
   onUploadGif: () => void
+  /** Toggle poll builder in composer. */
+  onTogglePoll: () => void
+  isPollActive?: boolean
   /** No room for more attachments. */
   isMediaFull: boolean
 }
@@ -143,7 +146,17 @@ function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd, foot
 }
 
 /** Skool's composer toolbar: attach, link, video, poll, emoji, GIF — each its own button. */
-export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onUploadVideo, onPickGif, onUploadGif, isMediaFull }: ComposerToolbarProps) {
+export function ComposerToolbar({
+  onAttach,
+  onInsert,
+  onAddVideo,
+  onUploadVideo,
+  onPickGif,
+  onUploadGif,
+  onTogglePoll,
+  isPollActive,
+  isMediaFull,
+}: ComposerToolbarProps) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const close = useCallback(() => setPanel(null), [])
   const toggle = (next: Panel) => setPanel((current) => (current === next ? null : next))
@@ -159,7 +172,11 @@ export function ComposerToolbar({ onAttach, onInsert, onAddVideo, onUploadVideo,
       <ToolbarButton label="Add video" onClick={() => toggle('video')} isActive={panel === 'video'} disabled={isMediaFull}>
         <Icon name="video" />
       </ToolbarButton>
-      <ToolbarButton label="Add poll (coming soon)" disabled>
+      <ToolbarButton
+        label={isPollActive ? 'Remove poll' : 'Add poll'}
+        onClick={onTogglePoll}
+        isActive={isPollActive}
+      >
         <Icon name="poll" />
       </ToolbarButton>
       <ToolbarButton label="Add emoji" onClick={() => toggle('emoji')} isActive={panel === 'emoji'}>

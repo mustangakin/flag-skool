@@ -17,11 +17,26 @@ export type CategoryView = {
   emoji: string | null
 }
 
+export type PollOptionView = {
+  id: string
+  text: string
+  voteCount: number
+  percentage: number
+}
+
+export type PollView = {
+  id: string
+  options: PollOptionView[]
+  totalVotes: number
+  myVoteOptionId: string | null
+}
+
 export type PostView = {
   id: string
   title: string | null
   body: string
   media: PostMediaItem[]
+  poll: PollView | null
   isPinned: boolean
   likeCount: number
   commentCount: number

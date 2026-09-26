@@ -1,10 +1,8 @@
 import 'server-only'
 
 import { prisma } from '@/lib/prisma'
-import { canAccessCourse } from '@/lib/gamification'
+import { resolveCourseLock, daysSinceJoined, type CourseLock } from '@/lib/course-access'
 import type { AccessType } from '@/lib/validations/admin-course'
-
-export { canAccessCourse }
 
 export type ClassroomCourseCard = {
   id: string
@@ -24,41 +22,47 @@ export type ClassroomCourseCard = {
   progressPct: number
 }
 
-type AccessArgs = {
-  accessType: AccessType
-  unlockLevel: number
-  unlockAfterDays: number | null
-  memberLevel: number
-  daysSinceJoined: number | null
-  isEnrolled: boolean
-  isAdmin: boolean
+type LockableCourse = {
+  id: string
+  access_type: string
+  unlock_level: number
+  unlock_after_days: number | null
 }
 
-/** Resolve whether a course is locked for this member, and why. Admins never lock. */
-function resolveLock(a: AccessArgs): { locked: boolean; reason: string | null } {
-  if (a.isAdmin || a.isEnrolled) return { locked: false, reason: null }
+/**
+ * Lock state for one course and one viewer — the same rules the classroom grid
+ * uses. Course routes and saveProgress call this so a locked card can't be
+ * opened by URL.
+ */
+export async function getCourseLockForViewer(
+  course: LockableCourse,
+  communityId: string,
+  userId: string,
+  memberLevel: number,
+  isAdmin: boolean,
+): Promise<CourseLock> {
+  if (isAdmin) return { locked: false, reason: null }
 
-  switch (a.accessType) {
-    case 'level':
-      return canAccessCourse(a.memberLevel, a.unlockLevel)
-        ? { locked: false, reason: null }
-        : { locked: true, reason: `Unlocks at level ${a.unlockLevel}` }
-    case 'buy':
-      return { locked: true, reason: 'Purchase to unlock' }
-    case 'time': {
-      const days = a.unlockAfterDays ?? 0
-      if (a.daysSinceJoined !== null && a.daysSinceJoined >= days) {
-        return { locked: false, reason: null }
-      }
-      const left = days - (a.daysSinceJoined ?? 0)
-      return { locked: true, reason: `Unlocks in ${left} day${left === 1 ? '' : 's'}` }
-    }
-    case 'private':
-      return { locked: true, reason: 'Invite only' }
-    case 'open':
-    default:
-      return { locked: false, reason: null }
-  }
+  const [membership, enrollment] = await Promise.all([
+    prisma.membership.findUnique({
+      where: { community_id_user_id: { community_id: communityId, user_id: userId } },
+      select: { joined_at: true },
+    }),
+    prisma.enrollment.findFirst({
+      where: { user_id: userId, course_id: course.id },
+      select: { id: true },
+    }),
+  ])
+
+  return resolveCourseLock({
+    accessType: course.access_type as AccessType,
+    unlockLevel: course.unlock_level,
+    unlockAfterDays: course.unlock_after_days,
+    memberLevel,
+    daysSinceJoined: daysSinceJoined(membership?.joined_at ?? null),
+    isEnrolled: enrollment !== null,
+    isAdmin,
+  })
 }
 
 /**
@@ -101,9 +105,7 @@ export async function getClassroomCourses(
   ])
 
   const enrolled = new Set(enrollments.map((e) => e.course_id))
-  const daysSinceJoined = membership
-    ? Math.floor((Date.now() - membership.joined_at.getTime()) / 86_400_000)
-    : null
+  const joinedDays = daysSinceJoined(membership?.joined_at ?? null)
 
   return Promise.all(
     courses.map(async (course) => {
@@ -120,12 +122,12 @@ export async function getClassroomCourses(
       const progressPct = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
       const accessType = course.access_type as AccessType
 
-      const { locked, reason } = resolveLock({
+      const { locked, reason } = resolveCourseLock({
         accessType,
         unlockLevel: course.unlock_level,
         unlockAfterDays: course.unlock_after_days,
         memberLevel,
-        daysSinceJoined,
+        daysSinceJoined: joinedDays,
         isEnrolled: enrolled.has(course.id),
         isAdmin,
       })

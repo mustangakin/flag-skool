@@ -1,73 +1,18 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { getCommunityAdminRole, getCommunityBySlug, getViewerProfile } from '@/lib/community'
-import { getClassroomCourse, canAccessCourse } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
-import { getSignedVideoUrl } from '@/lib/supabase/storage'
-import { parseVideoUrl } from '@/lib/about-media'
-import { CoursePlayer } from '@/components/classroom/course-player'
-import { Card } from '@/components/ui/card'
+import { CoursePlayerPage } from '@/components/classroom/course-player-page'
 
 type Props = { params: Promise<{ communitySlug: string; courseSlug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { courseSlug } = await params
-  return { title: `${courseSlug} — Classroom — Flag Skool` }
+  const course = await prisma.course
+    .findUnique({ where: { slug: courseSlug }, select: { title: true } })
+    .catch(() => null)
+  return { title: `${course?.title ?? 'Course'} — Classroom — Flag Skool`, robots: { index: false } }
 }
 
 export default async function CourseEntryPage({ params }: Props) {
   const { communitySlug, courseSlug } = await params
-  const community = await getCommunityBySlug(communitySlug)
-  const viewer = await getViewerProfile()
-  if (!community || !viewer) return null
-
-  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
-  const course = await getClassroomCourse(courseSlug, community.id, { includeDrafts: isAdmin })
-  if (!course) notFound()
-
-  if (!isAdmin && !canAccessCourse(viewer.level, course.unlock_level)) {
-    return (
-      <Card className="mx-auto max-w-md p-10 text-center">
-        <span className="text-3xl">🔒</span>
-        <h1 className="mt-3 text-lg font-semibold text-fg">{course.title}</h1>
-        <p className="mt-2 text-sm text-fg-muted">
-          This course unlocks at Level {course.unlock_level}. Keep contributing to
-          level up — you&apos;re at Level {viewer.level}.
-        </p>
-      </Card>
-    )
-  }
-
-  const allLessons = course.modules.flatMap((m) => m.lessons)
-
-  const completed = await prisma.lessonProgress.findMany({
-    where: {
-      user_id: viewer.id,
-      completed: true,
-      lesson: { module: { course_id: course.id } },
-    },
-    select: { lesson_id: true },
-  })
-  const completedLessonIds = completed.map((c) => c.lesson_id)
-
-  const signedVideoUrls: Record<string, string> = {}
-  for (const lesson of allLessons) {
-    if (lesson.video_storage_path && !parseVideoUrl(lesson.video_storage_path)) {
-      const url = await getSignedVideoUrl(lesson.video_storage_path).catch(() => null)
-      if (url) signedVideoUrls[lesson.id] = url
-    }
-  }
-
-  return (
-    <CoursePlayer
-      courseId={course.id}
-      courseSlug={course.slug}
-      courseTitle={course.title}
-      communitySlug={community.slug}
-      modules={course.modules}
-      initialCompletedIds={completedLessonIds}
-      isAdmin={isAdmin}
-      signedVideoUrls={signedVideoUrls}
-    />
-  )
+  return <CoursePlayerPage communitySlug={communitySlug} courseSlug={courseSlug} />
 }

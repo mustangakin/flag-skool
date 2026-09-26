@@ -40,6 +40,7 @@ export function CourseCard({
 }: CourseCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const courseHref = course.locked ? null : `/${communitySlug}/classroom/${course.slug}`
 
   function handleShare(e: React.MouseEvent) {
     e.preventDefault()
@@ -65,8 +66,8 @@ export function CourseCard({
       } ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
       {/* Thumbnail Banner */}
-      <Link
-        href={`/${communitySlug}/classroom/${course.slug}`}
+      <CardLink
+        href={courseHref}
         className="relative aspect-video w-full overflow-hidden rounded-t-card bg-surface-2 block"
       >
         {course.thumbnailUrl ? (
@@ -97,7 +98,7 @@ export function CourseCard({
             Draft
           </span>
         )}
-      </Link>
+      </CardLink>
 
       {/* Admin 3-dot Dropdown (Top Right) */}
       {isAdmin && (
@@ -226,10 +227,7 @@ export function CourseCard({
       )}
 
       {/* Card Body */}
-      <Link
-        href={`/${communitySlug}/classroom/${course.slug}`}
-        className="flex flex-1 flex-col p-4"
-      >
+      <CardLink href={courseHref} className="flex flex-1 flex-col p-4">
         <h3 className="font-bold leading-snug text-fg group-hover:text-accent transition-colors">
           {course.title}
         </h3>
@@ -250,7 +248,25 @@ export function CourseCard({
             </span>
           </div>
         )}
-      </Link>
+      </CardLink>
     </div>
+  )
+}
+
+/** A locked course has nowhere to go, so its card renders as plain content, not a link. */
+function CardLink({
+  href,
+  className,
+  children,
+}: {
+  href: string | null
+  className: string
+  children: React.ReactNode
+}) {
+  if (!href) return <div className={className}>{children}</div>
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   )
 }

@@ -282,6 +282,8 @@ export async function duplicateCommunityCourse(id: string): Promise<Result<{ slu
               duration_seconds: lesson.duration_seconds,
               sort_order: lesson.sort_order,
               is_preview: lesson.is_preview,
+              published: lesson.published,
+              transcript: lesson.transcript,
             },
           })
 

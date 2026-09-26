@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { CourseSidebar, type SidebarModule } from './course-sidebar'
 import { PageViewer } from './page-viewer'
-import { PageEditor } from './page-editor'
+import { PageEditor, type SavedLessonPage } from './page-editor'
 
 export interface LessonResourceItem {
   id?: string
@@ -18,10 +18,10 @@ export interface FullLessonData {
   id: string
   title: string
   sort_order: number
-  description?: string | null
+  published: boolean
   content_html?: string | null
   video_storage_path?: string | null
-  is_preview?: boolean
+  transcript?: string | null
   duration_seconds?: number | null
   resources?: LessonResourceItem[]
 }
@@ -37,7 +37,16 @@ interface CoursePlayerProps {
   initialLessonId?: string
   initialCompletedIds: string[]
   isAdmin: boolean
+  initialViewAsMember?: boolean
   signedVideoUrls?: Record<string, string>
+  signedResourceUrls?: Record<string, string>
+}
+
+/** The lesson id in a `/…/classroom/<course>/<lesson>` path, if there is one. */
+function lessonIdFromPath(pathname: string, courseSlug: string): string | null {
+  const parts = pathname.split('/').filter(Boolean)
+  const courseIndex = parts.indexOf(courseSlug)
+  return courseIndex >= 0 ? (parts[courseIndex + 1] ?? null) : null
 }
 
 export function CoursePlayer({
@@ -45,84 +54,106 @@ export function CoursePlayer({
   courseSlug,
   courseTitle,
   communitySlug,
-  modules: initialModules,
+  modules: serverModules,
   initialLessonId,
   initialCompletedIds,
   isAdmin,
+  initialViewAsMember = false,
   signedVideoUrls = {},
+  signedResourceUrls = {},
 }: CoursePlayerProps) {
   const router = useRouter()
-  const [modules, setModules] = useState(initialModules)
 
-  const allLessons = modules.flatMap((m) => m.lessons)
+  // Lessons always come from the server props, so router.refresh() shows new
+  // pages and folders. Saved edits overlay them until the refresh lands.
+  const [savedEdits, setSavedEdits] = useState<Record<string, SavedLessonPage>>({})
+  const [viewAsMember, setViewAsMember] = useState(initialViewAsMember)
   const [activeLessonId, setActiveLessonId] = useState<string>(
-    initialLessonId || allLessons[0]?.id || '',
+    initialLessonId || serverModules.flatMap((m) => m.lessons)[0]?.id || '',
   )
-
+  // A page created from the sidebar exists on the server before it reaches our props.
+  const [pendingLessonId, setPendingLessonId] = useState<string | null>(null)
   const [completedIds, setCompletedIds] = useState<string[]>(initialCompletedIds)
   const [isEditing, setIsEditing] = useState(false)
-  const [viewAsMember, setViewAsMember] = useState(false)
 
-  const activeLesson = allLessons.find((l) => l.id === activeLessonId) || allLessons[0]
+  const effectiveIsAdmin = isAdmin && !viewAsMember
 
-  const totalLessons = allLessons.length
-  const completedCount = completedIds.filter((id) => allLessons.some((l) => l.id === id)).length
-  const progressPct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
+  const modules: CoursePlayerModule[] = serverModules.map((mod) => ({
+    ...mod,
+    lessons: mod.lessons
+      .map((l) => (savedEdits[l.id] ? { ...l, ...savedEdits[l.id] } : l))
+      .filter((l) => effectiveIsAdmin || l.published),
+  }))
+  const allLessons = modules.flatMap((m) => m.lessons)
+  const isPending = pendingLessonId !== null && pendingLessonId === activeLessonId
+  const activeLesson =
+    allLessons.find((l) => l.id === activeLessonId) ?? (isPending ? undefined : allLessons[0])
+
+  const publishedLessons = allLessons.filter((l) => l.published)
+  const completedCount = completedIds.filter((id) => publishedLessons.some((l) => l.id === id)).length
+  const progressPct =
+    publishedLessons.length > 0 ? Math.round((completedCount / publishedLessons.length) * 100) : 0
+
+  const activeIndex = activeLesson ? allLessons.findIndex((l) => l.id === activeLesson.id) : -1
+  const nextLesson = activeIndex >= 0 ? allLessons[activeIndex + 1] : undefined
+
+  // Back/Forward change the URL we pushed; follow it.
+  useEffect(() => {
+    function handlePopState() {
+      const id = lessonIdFromPath(window.location.pathname, courseSlug)
+      if (id) setActiveLessonId(id)
+      setIsEditing(false)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [courseSlug])
+
+  function lessonPath(id: string) {
+    return `/${communitySlug}/classroom/${courseSlug}/${id}`
+  }
 
   function handleSelectLesson(id: string) {
     setActiveLessonId(id)
     setIsEditing(false)
-    window.history.pushState(null, '', `/${communitySlug}/classroom/${courseSlug}/${id}`)
+    window.history.pushState(null, '', lessonPath(id))
   }
 
   function handleLessonCreated(newLessonId: string) {
+    setPendingLessonId(newLessonId)
     setActiveLessonId(newLessonId)
     setIsEditing(true)
+    window.history.pushState(null, '', lessonPath(newLessonId))
     router.refresh()
   }
 
-  function handleSaved(updated: {
-    title: string
-    content_html: string
-    video_url: string
-    is_preview: boolean
-    transcript?: string
-    resources?: LessonResourceItem[]
-  }) {
-    setModules((prev) =>
-      prev.map((mod) => ({
-        ...mod,
-        lessons: mod.lessons.map((l) =>
-          l.id === activeLessonId
-            ? {
-                ...l,
-                title: updated.title,
-                content_html: updated.content_html,
-                video_storage_path: updated.video_url,
-                is_preview: updated.is_preview,
-                description: updated.transcript ?? l.description,
-                resources: updated.resources ?? l.resources,
-              }
-            : l,
-        ),
-      })),
-    )
+  function handleLessonRemoved(removedId: string) {
+    if (removedId === activeLessonId) {
+      const fallback = allLessons.find((l) => l.id !== removedId)
+      setActiveLessonId(fallback?.id ?? '')
+      setIsEditing(false)
+      window.history.replaceState(
+        null,
+        '',
+        fallback ? lessonPath(fallback.id) : `/${communitySlug}/classroom/${courseSlug}`,
+      )
+    }
+    router.refresh()
+  }
+
+  function handleSaved(lessonId: string, updated: SavedLessonPage) {
+    setSavedEdits((prev) => ({ ...prev, [lessonId]: updated }))
     setIsEditing(false)
     router.refresh()
   }
 
-  function handleToggleCompleted(next: boolean) {
-    if (!activeLesson) return
+  function handleToggleCompleted(lessonId: string, next: boolean) {
     setCompletedIds((prev) =>
-      next ? [...prev, activeLesson.id] : prev.filter((id) => id !== activeLesson.id),
+      next ? [...new Set([...prev, lessonId])] : prev.filter((id) => id !== lessonId),
     )
   }
 
-  const effectiveIsAdmin = isAdmin && !viewAsMember
-
   return (
     <div className="space-y-4">
-      {/* Top Breadcrumb */}
       <div className="flex items-center justify-between">
         <Link
           href={`/${communitySlug}/classroom`}
@@ -132,33 +163,43 @@ export function CoursePlayer({
         </Link>
 
         {viewAsMember && (
-          <span className="rounded-pill bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
-            Viewing as member
-          </span>
+          <button
+            type="button"
+            onClick={() => setViewAsMember(false)}
+            className="rounded-pill bg-accent/15 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/25"
+          >
+            Viewing as member · Exit
+          </button>
         )}
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        {/* Left Sidebar */}
         <CourseSidebar
           courseId={courseId}
-          courseSlug={courseSlug}
           courseTitle={courseTitle}
-          communitySlug={communitySlug}
           modules={modules}
-          currentLessonId={activeLessonId}
+          currentLessonId={activeLesson?.id ?? ''}
           completedLessonIds={completedIds}
           progressPct={progressPct}
-          isAdmin={isAdmin}
+          isAdmin={effectiveIsAdmin}
+          canPreviewAsMember={isAdmin}
           viewAsMember={viewAsMember}
           onToggleViewAsMember={() => setViewAsMember((prev) => !prev)}
           onSelectLesson={handleSelectLesson}
           onLessonCreated={handleLessonCreated}
+          onLessonRemoved={handleLessonRemoved}
+          onEditLesson={(id) => {
+            handleSelectLesson(id)
+            setIsEditing(true)
+          }}
         />
 
-        {/* Right Content Area */}
         <main className="min-w-0 flex-1">
-          {activeLesson ? (
+          {isPending && !activeLesson ? (
+            <div className="rounded-card border border-border bg-surface p-12 text-center text-sm text-fg-muted shadow-card">
+              Creating page…
+            </div>
+          ) : activeLesson ? (
             isEditing && effectiveIsAdmin ? (
               <PageEditor
                 key={`edit-${activeLesson.id}`}
@@ -166,11 +207,12 @@ export function CoursePlayer({
                 initialTitle={activeLesson.title}
                 initialContent={activeLesson.content_html || ''}
                 initialVideoUrl={activeLesson.video_storage_path}
-                initialPublished={activeLesson.is_preview ?? true}
-                initialTranscript={activeLesson.description}
+                initialPublished={activeLesson.published}
+                initialTranscript={activeLesson.transcript}
                 initialResources={activeLesson.resources}
                 initialDurationSeconds={activeLesson.duration_seconds}
-                onSave={handleSaved}
+                signedVideoUrl={signedVideoUrls[activeLesson.id]}
+                onSave={(updated) => handleSaved(activeLesson.id, updated)}
                 onCancel={() => setIsEditing(false)}
               />
             ) : (
@@ -178,16 +220,19 @@ export function CoursePlayer({
                 key={`view-${activeLesson.id}`}
                 lessonId={activeLesson.id}
                 title={activeLesson.title}
+                published={activeLesson.published}
                 contentHtml={activeLesson.content_html}
                 videoUrl={activeLesson.video_storage_path}
                 signedVideoUrl={signedVideoUrls[activeLesson.id]}
-                transcript={activeLesson.description}
+                transcript={activeLesson.transcript}
                 resources={activeLesson.resources}
-                durationSeconds={activeLesson.duration_seconds}
+                signedResourceUrls={signedResourceUrls}
                 canEdit={effectiveIsAdmin}
                 initialCompleted={completedIds.includes(activeLesson.id)}
+                nextLesson={nextLesson ? { id: nextLesson.id, title: nextLesson.title } : null}
                 onStartEditing={() => setIsEditing(true)}
-                onToggleCompleted={handleToggleCompleted}
+                onToggleCompleted={(next) => handleToggleCompleted(activeLesson.id, next)}
+                onGoToLesson={handleSelectLesson}
               />
             )
           ) : (
@@ -195,7 +240,7 @@ export function CoursePlayer({
               <h3 className="text-base font-bold text-fg">No pages in this course yet</h3>
               <p className="mt-1.5 text-xs text-fg-muted">
                 {effectiveIsAdmin
-                  ? 'Use the sidebar menu to add your first page.'
+                  ? 'Use the … menu next to the course title to add your first page.'
                   : 'Check back soon for upcoming lessons.'}
               </p>
             </div>

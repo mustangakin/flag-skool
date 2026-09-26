@@ -30,6 +30,15 @@ export function formatDuration(seconds: number): string {
   return `${m}m`
 }
 
+/** Seconds → a video clock badge: "m:ss", or "h:mm:ss" past an hour. */
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = String(s % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
+}
+
 /** Slugify a title for course URLs */
 /** One-line preview of a longer body, cut on a word boundary where possible. */
 export function excerpt(body: string, max = 140): string {

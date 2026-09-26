@@ -83,7 +83,6 @@ export function markdownToHtml(md: string): string {
   const htmlParts: string[] = []
 
   let inCodeBlock = false
-  let codeBlockLang = ''
   let codeBlockLines: string[] = []
 
   let inList: 'ul' | 'ol' | null = null
@@ -110,11 +109,9 @@ export function markdownToHtml(md: string): string {
         )
         inCodeBlock = false
         codeBlockLines = []
-        codeBlockLang = ''
       } else {
         closeList()
         inCodeBlock = true
-        codeBlockLang = trimmed.slice(3).trim()
         codeBlockLines = []
       }
       continue

@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation'
 import { getCommunityAdminRole, getCommunityBySlug, getViewerProfile } from '@/lib/community'
 import { getClassroomCourse, getCourseLockForViewer } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
-import { getSignedVideoUrl } from '@/lib/supabase/storage'
+import { getSignedResourceUrls, getSignedVideoUrl } from '@/lib/supabase/storage'
+import { lessonBodyHtml } from '@/lib/lesson-html'
 import { parseVideoUrl } from '@/lib/about-media'
 import { CoursePlayer } from '@/components/classroom/course-player'
 import { Card } from '@/components/ui/card'
@@ -11,10 +12,12 @@ type Props = {
   communitySlug: string
   courseSlug: string
   lessonId?: string
+  /** Admins opened "View as member" from the course card. */
+  viewAsMember?: boolean
 }
 
 /** Server shell shared by the course and lesson routes: access gate, progress, signed media. */
-export async function CoursePlayerPage({ communitySlug, courseSlug, lessonId }: Props) {
+export async function CoursePlayerPage({ communitySlug, courseSlug, lessonId, viewAsMember = false }: Props) {
   const community = await getCommunityBySlug(communitySlug)
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
@@ -58,17 +61,29 @@ export async function CoursePlayerPage({ communitySlug, courseSlug, lessonId }: 
     string
   >
 
+  const signedResourceUrls = await getSignedResourceUrls(
+    allLessons.flatMap((l) => l.resources.filter((r) => r.file_type === 'file').map((r) => r.file_storage_path)),
+  )
+
+  // Page bodies are sanitized on save too; this also covers older rows.
+  const modules = course.modules.map((mod) => ({
+    ...mod,
+    lessons: mod.lessons.map((l) => ({ ...l, content_html: lessonBodyHtml(l.content_html) })),
+  }))
+
   return (
     <CoursePlayer
       courseId={course.id}
       courseSlug={course.slug}
       courseTitle={course.title}
       communitySlug={community.slug}
-      modules={course.modules}
+      modules={modules}
       initialLessonId={lessonId}
       initialCompletedIds={completed.map((c) => c.lesson_id)}
       isAdmin={isAdmin}
+      initialViewAsMember={isAdmin && viewAsMember}
       signedVideoUrls={signedVideoUrls}
+      signedResourceUrls={signedResourceUrls}
     />
   )
 }

@@ -46,7 +46,7 @@ export function CourseCard({
     e.preventDefault()
     e.stopPropagation()
     const url = `${window.location.origin}/${communitySlug}/classroom/${course.slug}`
-    navigator.clipboard.writeText(url)
+    void navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => {
       setCopied(false)
@@ -148,31 +148,29 @@ export function CourseCard({
                     </button>
                   )}
 
-                  {onMoveLeft && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onMoveLeft()
-                      }}
-                      className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
-                    >
-                      Move ←
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={!onMoveLeft}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      onMoveLeft?.()
+                    }}
+                    className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
+                  >
+                    Move ←
+                  </button>
 
-                  {onMoveRight && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onMoveRight()
-                      }}
-                      className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
-                    >
-                      Move →
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={!onMoveRight}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      onMoveRight?.()
+                    }}
+                    className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
+                  >
+                    Move →
+                  </button>
 
                   {onDuplicate && (
                     <button
@@ -190,7 +188,7 @@ export function CourseCard({
 
                 <div className="py-0.5">
                   <Link
-                    href={`/${communitySlug}/classroom/${course.slug}`}
+                    href={`/${communitySlug}/classroom/${course.slug}?view=member`}
                     onClick={() => setMenuOpen(false)}
                     className="block w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
                   >
@@ -202,7 +200,7 @@ export function CourseCard({
                     onClick={handleShare}
                     className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
                   >
-                    {copied ? 'Copied key!' : 'Share course key'}
+                    {copied ? 'Link copied' : 'Copy course link'}
                   </button>
                 </div>
 

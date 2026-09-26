@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useOptimistic, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ClassroomCourseCard } from '@/lib/classroom'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
@@ -30,16 +30,14 @@ function toFormValues(course: ClassroomCourseCard): CourseFormValues {
 
 /** Classroom grid for admins with drag-and-drop reordering matching Skool. */
 export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[] }) {
-  const [courseList, setCourseList] = useState(courses)
+  // Drag reorders show instantly and settle when the refreshed props arrive.
+  const [courseList, setOptimisticList] = useOptimistic(courses)
+  const [, startTransition] = useTransition()
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [editing, setEditing] = useState<CourseFormValues | null>(null)
   const [creating, setCreating] = useState(false)
   const router = useRouter()
   const slug = useCommunitySlug()
-
-  useEffect(() => {
-    setCourseList(courses)
-  }, [courses])
 
   function close() {
     setEditing(null)
@@ -58,7 +56,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
     e.dataTransfer.dropEffect = 'move'
   }
 
-  async function handleDrop(e: React.DragEvent, targetId: string) {
+  function handleDrop(e: React.DragEvent, targetId: string) {
     e.preventDefault()
     const sourceId = e.dataTransfer.getData('text/plain') || draggedId
     setDraggedId(null)
@@ -73,16 +71,15 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
     const [moved] = reordered.splice(sourceIndex, 1)
     reordered.splice(targetIndex, 0, moved)
 
-    // Optimistic UI update
-    setCourseList(reordered)
-
-    const res = await reorderCommunityCourses(reordered.map((c) => c.id))
-    if (!res.success) {
-      alert(res.error || 'Failed to reorder courses')
-      setCourseList(courses)
-    } else {
+    startTransition(async () => {
+      setOptimisticList(reordered)
+      const res = await reorderCommunityCourses(reordered.map((c) => c.id))
+      if (!res.success) {
+        alert(res.error || 'Failed to reorder courses')
+        return
+      }
       router.refresh()
-    }
+    })
   }
 
   function handleDragEnd() {
@@ -117,7 +114,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
   return (
     <div className="space-y-6">
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {courseList.map((course) => (
+        {courseList.map((course, index) => (
           <CourseCard
             key={course.id}
             course={course}
@@ -130,8 +127,8 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
             onDrop={(e) => handleDrop(e, course.id)}
             onDragEnd={handleDragEnd}
             onEdit={() => setEditing(toFormValues(course))}
-            onMoveLeft={() => handleMoveLeft(course.id)}
-            onMoveRight={() => handleMoveRight(course.id)}
+            onMoveLeft={index > 0 ? () => handleMoveLeft(course.id) : undefined}
+            onMoveRight={index < courseList.length - 1 ? () => handleMoveRight(course.id) : undefined}
             onDuplicate={() => handleDuplicate(course.id)}
             onDelete={() => handleDelete(course)}
           />
@@ -141,24 +138,12 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="group flex min-h-[16rem] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong bg-surface/40 text-fg-muted transition-colors hover:border-accent hover:bg-surface-2 hover:text-fg"
+          className="group flex min-h-[16rem] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong text-fg-muted transition-colors hover:border-accent hover:bg-surface-2 hover:text-fg"
         >
-          <span className="text-sm font-semibold">+ New course</span>
-        </button>
-      </div>
-
-      {/* Pagination Footer (Matching Screenshot 4) */}
-      <div className="flex items-center justify-between text-xs text-fg-muted pt-4 border-t border-border">
-        <div className="flex items-center gap-2">
-          <span className="cursor-not-allowed opacity-50">&lt; Previous</span>
-          <span className="grid size-6 place-items-center rounded-full bg-[#FDE047] font-bold text-neutral-950">
-            1
+          <span className="text-sm font-semibold">
+            <span aria-hidden>+ </span>New course
           </span>
-          <span className="cursor-not-allowed opacity-50">Next &gt;</span>
-        </div>
-        <span>
-          1-{courseList.length} of {courseList.length}
-        </span>
+        </button>
       </div>
 
       {(creating || editing) && (

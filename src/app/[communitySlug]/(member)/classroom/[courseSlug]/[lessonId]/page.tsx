@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { CoursePlayerPage } from '@/components/classroom/course-player-page'
 
-type Props = { params: Promise<{ communitySlug: string; courseSlug: string; lessonId: string }> }
+type Props = {
+  searchParams: Promise<{ view?: string }>
+  params: Promise<{ communitySlug: string; courseSlug: string; lessonId: string }>
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params
@@ -12,7 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: lesson ? `${lesson.title} — Classroom` : 'Lesson', robots: { index: false } }
 }
 
-export default async function ClassroomLessonPage({ params }: Props) {
+export default async function ClassroomLessonPage({ params, searchParams }: Props) {
+  const { view } = await searchParams
   const { communitySlug, courseSlug, lessonId } = await params
-  return <CoursePlayerPage communitySlug={communitySlug} courseSlug={courseSlug} lessonId={lessonId} />
+  return <CoursePlayerPage communitySlug={communitySlug} courseSlug={courseSlug} lessonId={lessonId} viewAsMember={view === 'member'} />
 }

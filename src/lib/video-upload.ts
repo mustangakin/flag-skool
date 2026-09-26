@@ -81,3 +81,22 @@ export function uploadWithProgress(
     xhr.send(file)
   })
 }
+
+/** A local video file's length in whole seconds, read from its metadata; null if unreadable. */
+export function readVideoDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const video = document.createElement('video')
+    const finish = (seconds: number | null) => {
+      URL.revokeObjectURL(url)
+      resolve(seconds)
+    }
+    video.preload = 'metadata'
+    video.muted = true
+    video.onloadedmetadata = () =>
+      finish(Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : null)
+    video.onerror = () => finish(null)
+    video.src = url
+  })
+}
+

@@ -110,12 +110,12 @@ export async function getClassroomCourses(
   return Promise.all(
     courses.map(async (course) => {
       const [totalLessons, completedLessons] = await Promise.all([
-        prisma.lesson.count({ where: { module: { course_id: course.id } } }),
+        prisma.lesson.count({ where: { published: true, module: { course_id: course.id } } }),
         prisma.lessonProgress.count({
           where: {
             user_id: userId,
             completed: true,
-            lesson: { module: { course_id: course.id } },
+            lesson: { published: true, module: { course_id: course.id } },
           },
         }),
       ])
@@ -153,26 +153,31 @@ export async function getClassroomCourses(
   )
 }
 
-/** Full course (modules + lessons) for the classroom lesson view. */
+/**
+ * Full course (modules + lessons) for the classroom lesson view. Admins
+ * (`includeDrafts`) also get draft courses and unpublished pages; members only
+ * ever receive published ones.
+ */
 export async function getClassroomCourse(
   slug: string,
   communityId: string,
   options: { includeDrafts?: boolean } = {},
 ) {
+  const includeDrafts = options.includeDrafts ?? false
   return prisma.course.findFirst({
     where: {
       slug,
       community_id: communityId,
-      // Admins see drafts in the classroom grid, so they must be able to open them.
-      ...(options.includeDrafts ? {} : { status: 'published' as const }),
+      ...(includeDrafts ? {} : { status: 'published' as const }),
     },
     include: {
       modules: {
         orderBy: { sort_order: 'asc' },
         include: {
           lessons: {
+            where: includeDrafts ? {} : { published: true },
             orderBy: { sort_order: 'asc' },
-            include: { resources: true },
+            include: { resources: { orderBy: { created_at: 'asc' } } },
           },
         },
       },

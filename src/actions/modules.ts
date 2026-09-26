@@ -114,9 +114,10 @@ export async function reorderModules(
   const allowed = await canManageCourse(courseId, user.id)
   if (!allowed) return
 
+  // Scope every update to this course so foreign module ids are ignored.
   await prisma.$transaction(
     orderedIds.map((id, index) =>
-      prisma.module.update({ where: { id }, data: { sort_order: index } }),
+      prisma.module.updateMany({ where: { id, course_id: courseId }, data: { sort_order: index } }),
     ),
   )
 

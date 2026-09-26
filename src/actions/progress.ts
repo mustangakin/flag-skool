@@ -28,6 +28,7 @@ export async function saveProgress(
     const lesson = await prisma.lesson.findUnique({
       where: { id: lessonId },
       select: {
+        published: true,
         module: {
           select: {
             course: {
@@ -69,6 +70,7 @@ export async function saveProgress(
       isAdmin,
     )
     if (lock.locked) return { error: lock.reason ?? 'This course is locked.' }
+    if (!lesson.published && !isAdmin) return { error: 'Lesson not found.' }
 
     await prisma.lessonProgress.upsert({
       where: { user_id_lesson_id: { user_id: user.id, lesson_id: lessonId } },

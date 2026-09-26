@@ -167,7 +167,12 @@ export async function getClassroomCourse(
     include: {
       modules: {
         orderBy: { sort_order: 'asc' },
-        include: { lessons: { orderBy: { sort_order: 'asc' } } },
+        include: {
+          lessons: {
+            orderBy: { sort_order: 'asc' },
+            include: { resources: true },
+          },
+        },
       },
     },
   })
@@ -180,7 +185,12 @@ export async function getEditableCourse(slug: string, communityId: string) {
     include: {
       modules: {
         orderBy: { sort_order: 'asc' },
-        include: { lessons: { orderBy: { sort_order: 'asc' } } },
+        include: {
+          lessons: {
+            orderBy: { sort_order: 'asc' },
+            include: { resources: true },
+          },
+        },
       },
     },
   })

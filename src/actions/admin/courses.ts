@@ -148,6 +148,165 @@ export async function deleteCommunityCourse(id: string): Promise<Result> {
   return { success: true }
 }
 
+export async function reorderCommunityCourse(id: string, direction: 'left' | 'right'): Promise<Result> {
+  const ctx = await requireCommunityAdmin()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const courses = await prisma.course.findMany({
+    where: { community_id: ctx.value.community.id },
+    orderBy: { sort_order: 'asc' },
+    select: { id: true, sort_order: true },
+  })
+
+  const index = courses.findIndex((c) => c.id === id)
+  if (index === -1) return { success: false, error: 'Course not found.' }
+
+  const targetIndex = direction === 'left' ? index - 1 : index + 1
+  if (targetIndex < 0 || targetIndex >= courses.length) {
+    return { success: true } // Already at the edge, no-op
+  }
+
+  const current = courses[index]
+  const target = courses[targetIndex]
+
+  await prisma.$transaction([
+    prisma.course.update({ where: { id: current.id }, data: { sort_order: target.sort_order } }),
+    prisma.course.update({ where: { id: target.id }, data: { sort_order: current.sort_order } }),
+  ])
+
+  revalidatePath('/[communitySlug]/classroom', 'page')
+  return { success: true }
+}
+
+export async function reorderCommunityCourses(orderedIds: string[]): Promise<Result> {
+  const ctx = await requireCommunityAdmin()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const courses = await prisma.course.findMany({
+    where: {
+      community_id: ctx.value.community.id,
+      id: { in: orderedIds },
+    },
+    select: { id: true },
+  })
+
+  const validIds = new Set(courses.map((c) => c.id))
+  const filtered = orderedIds.filter((id) => validIds.has(id))
+
+  if (filtered.length === 0) return { success: true }
+
+  await prisma.$transaction(
+    filtered.map((id, index) =>
+      prisma.course.update({
+        where: { id },
+        data: { sort_order: index * 10 },
+      }),
+    ),
+  )
+
+  revalidatePath('/[communitySlug]/classroom', 'page')
+  return { success: true }
+}
+
+export async function duplicateCommunityCourse(id: string): Promise<Result<{ slug: string }>> {
+  const ctx = await requireCommunityAdmin()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const original = await prisma.course.findFirst({
+    where: { id, community_id: ctx.value.community.id },
+    include: {
+      modules: {
+        include: {
+          lessons: {
+            include: { resources: true },
+          },
+        },
+      },
+    },
+  })
+  if (!original) return { success: false, error: 'Course not found.' }
+
+  const newTitle = `${original.title} (Copy)`
+  const base = slugify(newTitle)
+  const existing = await prisma.course.findMany({
+    where: { slug: { startsWith: base } },
+    select: { slug: true },
+  })
+  const taken = new Set(existing.map((c) => c.slug))
+  let slug = base
+  let n = 2
+  while (taken.has(slug)) slug = `${base}-${n++}`
+
+  const max = await prisma.course.aggregate({
+    where: { community_id: ctx.value.community.id },
+    _max: { sort_order: true },
+  })
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const clonedCourse = await tx.course.create({
+        data: {
+          creator_id: ctx.value.userId,
+          community_id: ctx.value.community.id,
+          title: newTitle,
+          slug,
+          description: original.description,
+          thumbnail_url: original.thumbnail_url,
+          price_ngn: original.price_ngn,
+          unlock_level: original.unlock_level,
+          access_type: original.access_type,
+          unlock_after_days: original.unlock_after_days,
+          sort_order: (max._max.sort_order ?? -1) + 1,
+          status: 'draft', // Clones start as draft
+          category: original.category,
+        },
+      })
+
+      for (const mod of original.modules) {
+        const clonedMod = await tx.module.create({
+          data: {
+            course_id: clonedCourse.id,
+            title: mod.title,
+            sort_order: mod.sort_order,
+          },
+        })
+
+        for (const lesson of mod.lessons) {
+          const clonedLesson = await tx.lesson.create({
+            data: {
+              module_id: clonedMod.id,
+              title: lesson.title,
+              description: lesson.description,
+              content_html: lesson.content_html,
+              video_storage_path: lesson.video_storage_path,
+              duration_seconds: lesson.duration_seconds,
+              sort_order: lesson.sort_order,
+              is_preview: lesson.is_preview,
+            },
+          })
+
+          for (const res of lesson.resources) {
+            await tx.resource.create({
+              data: {
+                lesson_id: clonedLesson.id,
+                title: res.title,
+                file_storage_path: res.file_storage_path,
+                file_type: res.file_type,
+              },
+            })
+          }
+        }
+      }
+    })
+  } catch (err) {
+    console.error('[duplicateCommunityCourse]', err)
+    return { success: false, error: 'Could not duplicate course.' }
+  }
+
+  revalidatePath('/[communitySlug]/classroom', 'page')
+  return { success: true, value: { slug } }
+}
+
 type UploadResult = { success: true; url: string } | { success: false; error: string }
 
 /** Upload a course cover image to the thumbnails bucket. */

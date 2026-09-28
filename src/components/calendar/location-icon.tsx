@@ -1,3 +1,4 @@
+import { Link2, MapPin } from 'lucide-react'
 import type { LocationKind } from '@/lib/event-details'
 
 /** Small brand-ish glyph for an event's location type (Zoom, Meet, link, address). */
@@ -22,17 +23,7 @@ export function LocationIcon({ kind, className = 'size-5' }: { kind: LocationKin
       </svg>
     )
   }
-  if (kind === 'address') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className={`${className} text-fg-muted`} aria-hidden>
-        <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" strokeLinejoin="round" />
-        <circle cx="12" cy="9.5" r="2.5" />
-      </svg>
-    )
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className={`${className} text-fg-muted`} aria-hidden>
-      <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  // Zoom and Meet keep their own marks; generic kinds use the app's line icons.
+  if (kind === 'address') return <MapPin aria-hidden className={`${className} text-fg-muted`} />
+  return <Link2 aria-hidden className={`${className} text-fg-muted`} />
 }

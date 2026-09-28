@@ -1,12 +1,13 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { Pill } from '@/components/ui/pill'
 import type { MemberCounts, MemberFilter } from '@/lib/members'
 
-const OPTIONS: { key: MemberFilter; label: (c: MemberCounts) => string }[] = [
-  { key: 'all', label: (c) => `Members ${c.members.toLocaleString()}` },
-  { key: 'admins', label: (c) => `Admins ${c.admins.toLocaleString()}` },
-  { key: 'online', label: (c) => `Online ${c.online.toLocaleString()}` },
+const OPTIONS: { key: MemberFilter; label: string; count: (c: MemberCounts) => number }[] = [
+  { key: 'all', label: 'Members', count: (c) => c.members },
+  { key: 'admins', label: 'Admins', count: (c) => c.admins },
+  { key: 'online', label: 'Online', count: (c) => c.online },
 ]
 
 export function MemberFilters({ counts }: { counts: MemberCounts }) {
@@ -25,22 +26,13 @@ export function MemberFilters({ counts }: { counts: MemberCounts }) {
   }
 
   return (
-    <div className="flex gap-2">
-      {OPTIONS.map((opt) => {
-        const isActive = active === opt.key
-        return (
-          <button
-            key={opt.key}
-            type="button"
-            onClick={() => select(opt.key)}
-            className={`rounded-pill px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:text-fg'
-            }`}
-          >
-            {opt.label(counts)}
-          </button>
-        )
-      })}
+    <div className="flex gap-2 overflow-x-auto scrollbar-none">
+      {OPTIONS.map((opt) => (
+        <Pill key={opt.key} active={active === opt.key} onClick={() => select(opt.key)}>
+          {opt.label}{' '}
+          <span className="tabular-nums opacity-70">{opt.count(counts).toLocaleString()}</span>
+        </Pill>
+      ))}
     </div>
   )
 }

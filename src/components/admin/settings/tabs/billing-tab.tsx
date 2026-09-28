@@ -62,7 +62,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">Billing</h2>
+        <h2 className="text-title-md text-fg">Billing</h2>
         <p className="mt-1 text-sm text-fg-muted">Manage your Flag Skool plan and payment method.</p>
       </div>
 

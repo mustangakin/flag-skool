@@ -14,6 +14,7 @@ import {
   videoThumbnail,
   type AboutMediaItem,
 } from '@/lib/about-media'
+import { fieldControlClasses } from '@/components/ui/field'
 
 type AboutEditorProps = {
   media: AboutMediaItem[]
@@ -190,7 +191,7 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
                 }
               }}
               placeholder="Paste a YouTube, Vimeo, Loom or Wistia link"
-              className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className={`${fieldControlClasses} h-10 min-w-0 flex-1 px-3 md:text-sm`}
             />
             <Button type="button" variant="secondary" size="md" onClick={addVideo} disabled={!videoLink.trim()}>
               Add video
@@ -210,7 +211,7 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
           maxLength={ABOUT_DESCRIPTION_MAX}
           rows={10}
           placeholder="What is this group about, and what will members get out of it?"
-          className="w-full resize-y rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm leading-relaxed text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          className={`${fieldControlClasses} w-full resize-y px-4 py-3 leading-relaxed md:text-sm`}
         />
         <p className="text-right text-xs text-fg-subtle">
           {description.length.toLocaleString()}/{ABOUT_DESCRIPTION_MAX.toLocaleString()}

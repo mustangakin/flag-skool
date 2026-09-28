@@ -9,6 +9,9 @@ import { ProUpgradeNotice } from '../settings-ui'
 import { isProPlan } from '@/lib/plans'
 import { shrinkForUpload } from '@/lib/shrink-image'
 import type { CommunitySettings } from '../types'
+import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
+import { Globe, Lock } from 'lucide-react'
+import { ChoiceCard } from '@/components/ui/choice-card'
 
 type UploadKind = 'icon' | 'cover'
 
@@ -130,43 +133,44 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
       </div>
 
       <label className="block">
-        <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-          Group name <span className="text-fg-subtle">{name.length} / 50</span>
+        <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+          Group name <span className="text-caption font-normal tabular-nums text-fg-subtle">{name.length} / 50</span>
         </span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value.slice(0, 50))}
-          className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
         />
       </label>
 
       <label className="block">
-        <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-          Group description <span className="text-fg-subtle">{description.length} / 500</span>
+        <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+          Group description <span className="text-caption font-normal tabular-nums text-fg-subtle">{description.length} / 500</span>
         </span>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value.slice(0, 500))}
           rows={3}
-          className="w-full resize-y rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} w-full resize-y px-4 py-3 md:text-sm`}
         />
       </label>
 
       {isPro ? (
-        <div className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-2 p-4">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 font-semibold text-fg">✨ Stand out with a custom URL</p>
+        <div className="flex items-center justify-between gap-4 rounded-card border border-border p-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-fg">Custom URL</p>
             {editingUrl ? (
               <input
+                aria-label="Community URL"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                className="mt-1 h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-link focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} mt-1 h-9 w-full px-3 md:text-sm`}
               />
             ) : (
-              <p className="mt-0.5 truncate text-sm text-link">flagskool.com/{slug}</p>
+              <p className="mt-0.5 truncate text-sm text-fg-muted">flagskool.com/{slug}</p>
             )}
           </div>
-          <Button size="sm" onClick={() => setEditingUrl((v) => !v)}>
+          <Button size="sm" variant="secondary" onClick={() => setEditingUrl((v) => !v)}>
             {editingUrl ? 'Done' : 'Change URL'}
           </Button>
         </div>
@@ -174,27 +178,21 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
         <ProUpgradeNotice feature="Custom URL" slug={community.slug} />
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(
-          [
-            { val: true, icon: '🔒', title: 'Private', desc: "Only members can see what's inside." },
-            { val: false, icon: '🌐', title: 'Public', desc: "Anyone can see what's inside. Only members can post." },
-          ] as const
-        ).map((opt) => (
-          <button
-            key={opt.title}
-            type="button"
-            onClick={() => setIsPrivate(opt.val)}
-            className={`rounded-card border p-4 text-left transition-colors ${
-              isPrivate === opt.val ? 'border-link ring-1 ring-link' : 'border-border hover:bg-surface-2'
-            }`}
-          >
-            <p className="font-semibold text-fg">
-              {opt.icon} {opt.title}
-            </p>
-            <p className="mt-1 text-xs text-fg-muted">{opt.desc}</p>
-          </button>
-        ))}
+      <div role="radiogroup" aria-label="Privacy" className="grid gap-2 sm:grid-cols-2">
+        <ChoiceCard
+          icon={Lock}
+          title="Private"
+          description="Only members can see what's inside."
+          selected={isPrivate}
+          onSelect={() => setIsPrivate(true)}
+        />
+        <ChoiceCard
+          icon={Globe}
+          title="Public"
+          description="Anyone can see what's inside. Only members can post."
+          selected={!isPrivate}
+          onSelect={() => setIsPrivate(false)}
+        />
       </div>
 
       {community.ownerEmail && (
@@ -203,8 +201,8 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
         </p>
       )}
 
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {saved && <p className="text-sm text-success">Saved.</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="text-sm text-success">Saved.</p>}
 
       <div className="flex justify-end border-t border-border pt-4">
         <Button onClick={save} isLoading={isPending}>Save changes</Button>

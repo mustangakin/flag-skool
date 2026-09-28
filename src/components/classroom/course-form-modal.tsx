@@ -10,8 +10,12 @@ import {
 } from '@/actions/admin/courses'
 import { ACCESS_TYPES, ACCESS_TYPE_META, type AccessType } from '@/lib/validations/admin-course'
 import { levelName } from '@/lib/gamification'
+import { CreditCard, Globe, Hourglass, ImagePlus, Lock, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ChoiceCard } from '@/components/ui/choice-card'
+import { fieldAffixClasses, fieldAffixInputClasses, fieldLabelClasses } from '@/components/ui/field'
 import { Toggle } from '@/components/admin/settings/settings-ui'
+import { fieldControlClasses } from '@/components/ui/field'
 
 export type CourseFormValues = {
   id?: string
@@ -23,6 +27,14 @@ export type CourseFormValues = {
   unlockAfterDays: number
   coverUrl: string | null
   published: boolean
+}
+
+const ACCESS_ICONS: Record<AccessType, LucideIcon> = {
+  open: Globe,
+  level: Trophy,
+  buy: CreditCard,
+  time: Hourglass,
+  private: Lock,
 }
 
 const BLANK: CourseFormValues = {
@@ -94,7 +106,7 @@ export function CourseFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -103,19 +115,17 @@ export function CourseFormModal({
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? 'Edit course' : 'Add course'}
-        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-card border border-border bg-surface shadow-pop"
+        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-border bg-surface shadow-modal sm:max-h-[88vh] sm:rounded-2xl"
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <h2 className="font-bold text-fg">{isEdit ? 'Edit course' : 'Add course'}</h2>
+          <h2 className="text-title-sm font-semibold text-fg">{isEdit ? 'Edit course' : 'Add course'}</h2>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
+            className="grid size-9 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5">
-              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-            </svg>
+            <X size={20} aria-hidden />
           </button>
         </header>
 
@@ -124,19 +134,20 @@ export function CourseFormModal({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-dashed border-border-strong bg-surface-2 text-xs font-medium text-link hover:bg-surface-3"
+              className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-dashed border-input bg-surface-2 text-caption font-medium text-fg-muted transition-colors hover:border-fg-subtle hover:text-fg"
             >
               {values.coverUrl ? (
                 <Image src={values.coverUrl} alt="" fill className="object-cover" sizes="128px" />
               ) : (
-                <span className="grid h-full w-full place-items-center">
+                <span className="flex h-full w-full flex-col items-center justify-center gap-1">
+                  <ImagePlus size={18} aria-hidden />
                   {uploading ? 'Uploading…' : 'Add cover'}
                 </span>
               )}
             </button>
             <div>
               <p className="text-sm font-semibold text-fg">Cover image</p>
-              <p className="text-xs text-fg-subtle">Recommended 16:9, under 5 MB.</p>
+              <p className="text-caption text-fg-subtle">Recommended 16:9, under 5 MB.</p>
             </div>
             <input
               ref={fileRef}
@@ -151,51 +162,45 @@ export function CourseFormModal({
           </div>
 
           <label className="block">
-            <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-              Course name <span className="text-fg-subtle">{values.title.length} / 120</span>
+            <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+              Course name <span className="text-caption font-normal tabular-nums text-fg-subtle">{values.title.length} / 120</span>
             </span>
             <input
               autoFocus
               value={values.title}
               onChange={(e) => set('title', e.target.value.slice(0, 120))}
               placeholder="e.g. Land your first freelance client"
-              className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+              className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
             />
           </label>
 
           <label className="block">
-            <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-              Description <span className="text-fg-subtle">{values.description.length} / 2000</span>
+            <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+              Description <span className="text-caption font-normal tabular-nums text-fg-subtle">{values.description.length} / 2000</span>
             </span>
             <textarea
               value={values.description}
               onChange={(e) => set('description', e.target.value.slice(0, 2000))}
               rows={3}
               placeholder="What will members learn?"
-              className="w-full resize-y rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-fg focus:border-accent focus:outline-none"
+              className={`${fieldControlClasses} w-full resize-y px-4 py-3 md:text-sm`}
             />
           </label>
 
           <div>
-            <p className="mb-2 text-xs font-medium text-fg-muted">Who can access this course?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <p id="course-access-label" className={`${fieldLabelClasses} mb-2`}>Who can access this course?</p>
+            <div role="radiogroup" aria-labelledby="course-access-label" className="grid gap-2 sm:grid-cols-2">
               {ACCESS_TYPES.map((type) => {
                 const meta = ACCESS_TYPE_META[type]
-                const active = values.accessType === type
                 return (
-                  <button
+                  <ChoiceCard
                     key={type}
-                    type="button"
-                    onClick={() => set('accessType', type)}
-                    className={`rounded-lg border p-3 text-left transition-colors ${
-                      active ? 'border-link ring-1 ring-link' : 'border-border hover:bg-surface-2'
-                    }`}
-                  >
-                    <p className="text-sm font-semibold text-fg">
-                      {meta.icon} {meta.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-fg-subtle">{meta.description}</p>
-                  </button>
+                    icon={ACCESS_ICONS[type]}
+                    title={meta.title}
+                    description={meta.description}
+                    selected={values.accessType === type}
+                    onSelect={() => set('accessType', type)}
+                  />
                 )
               })}
             </div>
@@ -203,11 +208,11 @@ export function CourseFormModal({
 
           {values.accessType === 'level' && (
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-fg-muted">Unlocks at level</span>
+              <span className={`${fieldLabelClasses} mb-1.5 block`}>Unlocks at level</span>
               <select
                 value={values.unlockLevel}
                 onChange={(e) => set('unlockLevel', Number(e.target.value))}
-                className="h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-sm text-fg focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} h-11 w-full px-3 md:text-sm`}
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((l) => (
                   <option key={l} value={l}>
@@ -220,15 +225,15 @@ export function CourseFormModal({
 
           {values.accessType === 'buy' && (
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-fg-muted">Price</span>
-              <div className="flex items-center rounded-xl border border-border bg-surface-2 focus-within:border-accent">
-                <span className="pl-4 pr-2 text-sm font-semibold text-fg-subtle">₦</span>
+              <span className={`${fieldLabelClasses} mb-1.5 block`}>Price</span>
+              <div className={fieldAffixClasses}>
+                <span className="pl-3 pr-1.5 text-fg-muted">₦</span>
                 <input
                   inputMode="numeric"
                   value={values.priceNgn || ''}
                   onChange={(e) => set('priceNgn', Number(e.target.value.replace(/[^0-9]/g, '') || 0))}
                   placeholder="0"
-                  className="h-11 w-full bg-transparent pr-4 text-sm text-fg focus:outline-none"
+                  className={`${fieldAffixInputClasses} pr-3`}
                 />
               </div>
             </label>
@@ -236,40 +241,36 @@ export function CourseFormModal({
 
           {values.accessType === 'time' && (
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-fg-muted">Unlocks after joining</span>
-              <div className="flex items-center rounded-xl border border-border bg-surface-2 focus-within:border-accent">
+              <span className={`${fieldLabelClasses} mb-1.5 block`}>Unlocks after joining</span>
+              <div className={fieldAffixClasses}>
                 <input
                   inputMode="numeric"
                   value={values.unlockAfterDays || ''}
                   onChange={(e) => set('unlockAfterDays', Number(e.target.value.replace(/[^0-9]/g, '') || 0))}
-                  className="h-11 w-full bg-transparent px-4 text-sm text-fg focus:outline-none"
+                  className={`${fieldAffixInputClasses} px-3`}
                 />
-                <span className="pr-4 text-sm text-fg-subtle">days</span>
+                <span className="pr-3 text-sm text-fg-muted">days</span>
               </div>
             </label>
           )}
 
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-surface-2 px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-card border border-border px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-fg">Published</p>
-              <p className="text-xs text-fg-subtle">
+              <p className="text-sm text-fg-muted">
                 {values.published ? 'Visible to members.' : 'Only admins can see this course.'}
               </p>
             </div>
             <Toggle checked={values.published} onChange={(v) => set('published', v)} label="Published" />
           </div>
 
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-border px-5 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-fg-muted hover:bg-surface-2"
-          >
+          <Button variant="ghost" onClick={onClose}>
             Cancel
-          </button>
+          </Button>
           <Button onClick={submit} isLoading={isPending}>
             {isEdit ? 'Save changes' : 'Create course'}
           </Button>

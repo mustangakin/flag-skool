@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { getCommunityDashboard, type DashboardStats } from '@/actions/admin/dashboard'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { CommunitySettings } from '../types'
 
 function greeting(): string {
@@ -18,11 +19,18 @@ function naira(kobo: number): string {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-card border border-border bg-surface-2 p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{label}</p>
-      <p className="mt-1.5 text-2xl font-bold text-fg">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-fg-subtle">{hint}</p>}
+    <div className="bg-surface p-4">
+      <dt className="text-caption text-fg-muted">{label}</dt>
+      <dd className="stat mt-1 text-title-lg text-fg">{value}</dd>
+      {hint && <dd className="mt-0.5 text-caption text-fg-subtle">{hint}</dd>}
     </div>
+  )
+}
+
+/** Stats on one hairline grid (gap-px over bg-border), not a wall of cards. */
+function TileGrid({ children }: { children: React.ReactNode }) {
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border">{children}</dl>
   )
 }
 
@@ -56,31 +64,39 @@ export function DashboardTab({ community }: { community: CommunitySettings }) {
     }
   }
 
-  if (error) return <p className="text-sm text-danger">{error}</p>
-  if (!stats) return <p className="text-sm text-fg-subtle">Loading dashboard…</p>
+  if (error) return <p role="alert" className="text-sm text-danger">{error}</p>
+  if (!stats) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-72 w-full" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">
+        <h2 className="text-title-md text-fg">
           {greeting()}, {stats.adminName}
         </h2>
         <p className="mt-1 text-sm text-fg-muted">Here&apos;s how {community.name} is doing.</p>
       </div>
 
       <section>
-        <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Overview</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <h3 className="mb-2.5 text-sm font-semibold text-fg-muted">Overview</h3>
+        <TileGrid>
           <Tile label="Members" value={stats.memberCount.toLocaleString()} />
           <Tile label="Online now" value={stats.onlineCount.toLocaleString()} hint="Active in the last 5 minutes" />
           <Tile label="Admins" value={stats.adminCount.toLocaleString()} />
           <Tile label="Total revenue" value={naira(stats.totalRevenueKobo)} hint="All successful payments" />
-        </div>
+        </TileGrid>
       </section>
 
       <section>
-        <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Growth</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <h3 className="mb-2.5 text-sm font-semibold text-fg-muted">Growth</h3>
+        <TileGrid>
           <Tile label="New members today" value={stats.newMembersToday.toLocaleString()} />
           <Tile label="New members (7 days)" value={stats.newMembers7d.toLocaleString()} />
           <Tile label="New members (30 days)" value={stats.newMembers30d.toLocaleString()} />
@@ -89,15 +105,15 @@ export function DashboardTab({ community }: { community: CommunitySettings }) {
           <Tile label="Comments (30 days)" value={stats.comments30d.toLocaleString()} />
           <Tile label="Cancelled / expired" value={stats.cancelledCount.toLocaleString()} hint="Memberships no longer active" />
           <Tile label="Engagement" value={stats.memberCount > 0 ? `${Math.round(((stats.posts30d + stats.comments30d) / stats.memberCount) * 100) / 100}` : '—'} hint="Posts + comments per member (30d)" />
-        </div>
+        </TileGrid>
       </section>
 
-      <section className="rounded-card border border-border bg-surface-2 p-4">
+      <section className="rounded-card border border-border p-4">
         <p className="text-sm font-semibold text-fg">Grow your community</p>
-        <p className="mt-0.5 text-xs text-fg-muted">Share your invite link to bring in new members.</p>
+        <p className="mt-0.5 text-sm text-fg-muted">Share your invite link to bring in new members.</p>
         <div className="mt-3 flex items-center gap-2">
-          <div className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border border-border bg-surface px-3">
-            <span className="truncate text-sm text-link">{shareUrl}</span>
+          <div className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-lg border border-border bg-surface-2 px-3">
+            <span className="truncate text-sm text-fg">{shareUrl}</span>
           </div>
           <Button size="sm" onClick={copy}>
             {copied ? 'Copied!' : 'Copy'}

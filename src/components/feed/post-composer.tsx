@@ -16,6 +16,7 @@ import { PlayBadge } from '@/components/video/embedded-video'
 import { MediaThumb } from '@/components/feed/media-thumb'
 import { capturePoster, uploadWithProgress } from '@/lib/video-upload'
 import type { VideoRef } from '@/lib/about-media'
+import { fieldControlClasses } from '@/components/ui/field'
 
 /** Photos 📎 accepts. GIFs come from the GIF button instead. */
 const PHOTO_TYPES = 'image/png,image/jpeg,image/webp,image/avif'
@@ -336,7 +337,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                       onChange={(e) => updatePollOption(idx, e.target.value)}
                       placeholder={`Option ${idx + 1}`}
                       maxLength={POLL_OPTION_MAX}
-                      className="h-10 w-full rounded-lg border border-input bg-surface px-3 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none md:text-sm"
+                      className={`${fieldControlClasses} h-10 w-full px-3 md:text-sm`}
                     />
                     {pollOptions.length > POLL_OPTIONS_MIN && (
                       <button
@@ -414,7 +415,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 aria-label="Category"
-                className="h-9 rounded-lg border border-input bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} h-9 px-3 md:text-sm`}
               >
                 <option value="">No category</option>
                 {postable.map((c) => (

@@ -6,6 +6,7 @@ import { EmojiPanel } from './emoji-panel'
 import { GifPanel } from './gif-panel'
 import { toSafeLink } from '@/lib/links'
 import { parseVideoUrl, type VideoRef } from '@/lib/about-media'
+import { fieldControlClasses } from '@/components/ui/field'
 
 type Panel = 'link' | 'video' | 'emoji' | 'gif'
 
@@ -128,7 +129,7 @@ function UrlForm<T>({ id, label, placeholder, invalidMessage, parse, onAdd, foot
         }}
         placeholder={placeholder}
         inputMode="url"
-        className="mt-2 h-9 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className={`${fieldControlClasses} mt-2 h-9 w-full px-3 md:text-sm`}
       />
       {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
       <div className="mt-3 flex justify-end">

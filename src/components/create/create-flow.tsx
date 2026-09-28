@@ -15,6 +15,7 @@ import {
 import { formatNaira, slugify } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
 
 const CheckIcon = () => (
   <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0 text-success" aria-hidden>
@@ -187,8 +188,8 @@ function CreateModal({
         </div>
 
         <label className="mt-6 block">
-          <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-            Community name <span className="text-fg-subtle">{name.length} / 50</span>
+          <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+            Community name <span className="text-caption font-normal tabular-nums text-fg-subtle">{name.length} / 50</span>
           </span>
           <input
             autoFocus
@@ -198,7 +199,7 @@ function CreateModal({
               if (e.key === 'Enter') submit()
             }}
             placeholder="e.g. Naija Founders"
-            className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+            className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
           />
         </label>
 

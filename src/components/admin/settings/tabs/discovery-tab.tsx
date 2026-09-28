@@ -4,8 +4,10 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateCommunitySettings } from '@/actions/admin/community-settings'
 import { Button } from '@/components/ui/button'
-import { Toggle } from '../settings-ui'
+import { Tag, Toggle } from '../settings-ui'
 import type { CommunitySettings } from '../types'
+import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
+import { Circle, CircleCheck } from 'lucide-react'
 
 const DISCOVERY_CATEGORIES = [
   'Business',
@@ -62,9 +64,9 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold text-fg">Discovery</h2>
+          <h2 className="text-title-md text-fg">Discovery</h2>
           {!listed && (
-            <span className="rounded bg-danger px-1.5 py-0.5 text-[0.6rem] font-bold text-white">UNLISTED</span>
+            <Tag>Unlisted</Tag>
           )}
         </div>
         <p className="mt-1 text-sm text-fg-muted">
@@ -72,9 +74,9 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-4 rounded-card border border-border bg-surface-2 p-4">
+      <div className="flex items-center justify-between gap-4 rounded-card border border-border p-4">
         <div className="min-w-0">
-          <p className="font-semibold text-fg">List in Discover</p>
+          <p className="text-sm font-semibold text-fg">List in Discover</p>
           <p className="mt-0.5 text-sm text-fg-muted">
             Show this community in the public Discover directory.
           </p>
@@ -83,11 +85,11 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
       </div>
 
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-fg-muted">Category</span>
+        <span className={`${fieldLabelClasses} mb-1.5 block`}>Category</span>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-11 w-full px-3 md:text-sm`}
         >
           <option value="">Select a category…</option>
           {DISCOVERY_CATEGORIES.map((c) => (
@@ -99,26 +101,28 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
       </label>
 
       <label className="block">
-        <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-          Search keywords <span className="text-fg-subtle">{keywords.length} / 120</span>
+        <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+          Search keywords <span className="text-caption font-normal tabular-nums text-fg-subtle">{keywords.length} / 120</span>
         </span>
         <input
           value={keywords}
           onChange={(e) => setKeywords(e.target.value.slice(0, 120))}
           placeholder="e.g. freelancing, remote work, Nigeria"
-          className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
         />
-        <span className="mt-1 block text-xs text-fg-subtle">Comma-separated words members might search for.</span>
+        <span className="mt-1.5 block text-sm text-fg-subtle">Comma-separated words members might search for.</span>
       </label>
 
       <div className="rounded-card border border-border p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-          {qualified ? '✅ Ready to be discovered' : '📋 Before you list'}
-        </p>
+        <p className="text-sm font-semibold text-fg">{qualified ? 'Ready to be discovered' : 'Before you list'}</p>
         <ul className="mt-3 space-y-2">
           {checklist.map((item) => (
             <li key={item.label} className="flex items-center gap-2 text-sm">
-              <span className={item.done ? 'text-success' : 'text-fg-subtle'}>{item.done ? '✓' : '○'}</span>
+              {item.done ? (
+                <CircleCheck size={18} className="shrink-0 text-success" aria-label="Done" />
+              ) : (
+                <Circle size={18} className="shrink-0 text-fg-subtle" aria-label="To do" />
+              )}
               <span className={item.done ? 'text-fg-muted line-through' : 'text-fg'}>{item.label}</span>
             </li>
           ))}
@@ -126,8 +130,8 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
       </div>
 
       <div className="flex items-center justify-end gap-4 border-t border-border pt-4">
-        {error && <p className="text-sm text-danger">{error}</p>}
-        {saved && <p className="text-sm text-success">Saved.</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {saved && <p role="status" className="text-sm text-success">Saved.</p>}
         <Button onClick={save} isLoading={isPending}>
           Save changes
         </Button>

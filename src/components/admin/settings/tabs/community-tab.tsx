@@ -6,6 +6,8 @@ import { updateCommunitySettings } from '@/actions/admin/community-settings'
 import { Button } from '@/components/ui/button'
 import { CategoriesEditor } from './categories-editor'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '../types'
+import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
+import { Toggle } from '../settings-ui'
 
 type Section = 'categories' | 'rules' | 'tabs'
 
@@ -21,7 +23,7 @@ export function CommunityTab({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-fg">Community</h2>
+        <h2 className="text-title-md text-fg">Community</h2>
         <p className="mt-1 text-sm text-fg-muted">Categories, rules, and which tabs members see.</p>
       </div>
 
@@ -71,19 +73,19 @@ function RulesEditor({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-3">
       <label className="block">
-        <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-fg-muted">
-          Community rules <span className="text-fg-subtle">{rules.length} / 5000</span>
+        <span className={`${fieldLabelClasses} mb-1.5 flex items-center justify-between`}>
+          Community rules <span className="text-caption font-normal tabular-nums text-fg-subtle">{rules.length} / 5000</span>
         </span>
         <textarea
           value={rules}
           onChange={(e) => setRules(e.target.value.slice(0, 5000))}
           rows={10}
           placeholder="1. Be respectful.&#10;2. No spam or self-promotion.&#10;3. Keep posts on-topic."
-          className="w-full resize-y rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm leading-relaxed text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} w-full resize-y px-4 py-3 leading-relaxed md:text-sm`}
         />
       </label>
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {saved && <p className="text-sm text-success">Saved.</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="text-sm text-success">Saved.</p>}
       <div className="flex justify-end">
         <Button onClick={save} isLoading={isPending}>
           Save rules
@@ -132,37 +134,16 @@ function TabsEditor({ community }: { community: CommunitySettings }) {
         <span className="font-semibold text-fg">Community</span> and{' '}
         <span className="font-semibold text-fg">About</span> are always visible. Toggle the rest.
       </p>
-      <ul className="space-y-2">
-        {TOGGLEABLE_TABS.map((tab) => {
-          const on = visible.has(tab.key)
-          return (
-            <li
-              key={tab.key}
-              className="flex items-center justify-between rounded-lg border border-border bg-surface-2 px-4 py-3"
-            >
-              <span className="text-sm font-semibold text-fg">{tab.label}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={`Show ${tab.label} tab`}
-                onClick={() => toggle(tab.key)}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                  on ? 'bg-accent' : 'bg-border-strong'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 size-5 rounded-full bg-white transition-transform ${
-                    on ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </li>
-          )
-        })}
+      <ul className="divide-y divide-border rounded-card border border-border">
+        {TOGGLEABLE_TABS.map((tab) => (
+          <li key={tab.key} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5">
+            <span className="text-sm font-medium text-fg">{tab.label}</span>
+            <Toggle checked={visible.has(tab.key)} onChange={() => toggle(tab.key)} label={`Show ${tab.label} tab`} />
+          </li>
+        ))}
       </ul>
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {saved && <p className="text-sm text-success">Saved.</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="text-sm text-success">Saved.</p>}
       <div className="flex justify-end">
         <Button onClick={save} isLoading={isPending}>
           Save tabs

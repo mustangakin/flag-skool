@@ -1,6 +1,8 @@
 'use client'
 
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { buttonClasses } from '@/components/ui/button-classes'
 
 /** Skool-style pill switch used across settings tabs. */
 export function Toggle({
@@ -24,11 +26,65 @@ export function Toggle({
       }`}
     >
       <span
-        className={`absolute top-0.5 size-5 rounded-full bg-white transition-transform ${
+        className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-180 ${
           checked ? 'translate-x-5' : 'translate-x-0.5'
         }`}
       />
     </button>
+  )
+}
+
+/** Small neutral tag for "Pro" / "Soon" labels. Sentence case, no tracking. */
+export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'accent' }) {
+  return (
+    <span
+      className={`inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-caption font-semibold ${
+        tone === 'accent' ? 'bg-accent-soft text-link' : 'bg-surface-2 text-fg-muted'
+      }`}
+    >
+      {children}
+    </span>
+  )
+}
+
+/** One setting: icon tile, title and one-line description, with its control on the right. */
+export function SettingRow({
+  icon: Icon,
+  title,
+  description,
+  children,
+  muted = false,
+}: {
+  icon: LucideIcon
+  title: string
+  description: string
+  children?: ReactNode
+  muted?: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-fg-muted">
+          <Icon size={16} aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`text-sm font-semibold ${muted ? 'text-fg-muted' : 'text-fg'}`}>{title}</p>
+          <p className="text-sm text-fg-subtle">{description}</p>
+        </div>
+      </div>
+      {/* Below the text on phones (aligned with it), to the right from sm up. */}
+      {children && <div className="shrink-0 pl-11 sm:pl-0">{children}</div>}
+    </div>
+  )
+}
+
+/** A bordered group of SettingRows separated by hairlines. */
+export function SettingGroup({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      {label && <h3 className="text-sm font-semibold text-fg-muted">{label}</h3>}
+      <div className="divide-y divide-border rounded-card border border-border">{children}</div>
+    </section>
   )
 }
 
@@ -38,20 +94,15 @@ export function Toggle({
  */
 export function ProUpgradeNotice({ feature, slug }: { feature: string; slug: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent/40 bg-accent/5 px-4 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface-2 px-4 py-3.5">
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <span className="rounded-pill bg-accent px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-accent-fg">
-            Pro
-          </span>
+          <Tag tone="accent">Pro</Tag>
           {feature} is a Pro feature
         </p>
-        <p className="mt-0.5 text-xs text-fg-muted">Upgrade to Pro to unlock it and lower your transaction fee to 2.9%.</p>
+        <p className="mt-0.5 text-sm text-fg-muted">Upgrade to Pro to unlock it and lower your transaction fee to 2.9%.</p>
       </div>
-      <a
-        href={`/${slug}/community?settings=billing`}
-        className="shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
-      >
+      <a href={`/${slug}/community?settings=billing`} className={buttonClasses({ size: 'sm' })}>
         Upgrade
       </a>
     </div>
@@ -59,8 +110,8 @@ export function ProUpgradeNotice({ feature, slug }: { feature: string; slug: str
 }
 
 /**
- * A feature row that isn't available yet — shown Skool-faithful but locked with
- * a badge (Pro features and delivery-dependent features land with the paid layer).
+ * A feature row that isn't available yet: shown so admins know it's coming,
+ * with a "Pro" or "Soon" tag instead of a control.
  */
 export function LockedRow({
   icon,
@@ -68,21 +119,14 @@ export function LockedRow({
   description,
   badge = 'Pro',
 }: {
-  icon: ReactNode
+  icon: LucideIcon
   title: string
   description: string
   badge?: string
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-surface-2/60 px-4 py-3 opacity-80">
-      <span className="text-lg">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-fg">{title}</p>
-        <p className="text-xs text-fg-subtle">{description}</p>
-      </div>
-      <span className="rounded-pill bg-surface-3 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-fg-subtle">
-        {badge}
-      </span>
-    </div>
+    <SettingRow icon={icon} title={title} description={description} muted>
+      <Tag>{badge}</Tag>
+    </SettingRow>
   )
 }

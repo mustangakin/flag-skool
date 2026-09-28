@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { searchGifs, type GifSearchResult } from '@/actions/gifs'
+import { fieldControlClasses } from '@/components/ui/field'
 
 const SEARCH_DELAY_MS = 350
 
@@ -63,7 +64,7 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search"
-          className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-10 w-full pl-9 pr-3 md:text-sm`}
         />
       </label>
 

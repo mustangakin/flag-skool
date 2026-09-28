@@ -5,6 +5,7 @@ import { getMessages, sendMessage, type ChatMessageView, type ThreadSummary } fr
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { relativeTime } from '@/lib/time'
+import { fieldControlClasses } from '@/components/ui/field'
 
 const POLL_MS = 5000
 
@@ -121,7 +122,7 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
                 }}
                 rows={1}
                 placeholder="Type a message…"
-                className="max-h-32 flex-1 resize-none rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} max-h-32 flex-1 resize-none px-3 py-2 md:text-sm`}
               />
               <Button size="sm" onClick={submit} isLoading={isPending} disabled={body.trim().length === 0}>
                 Send

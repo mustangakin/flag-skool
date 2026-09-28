@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import Image from 'next/image'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { SETTINGS_TABS, type CommunitySettings, type SettingsTabKey } from './types'
 import { GeneralTab } from './tabs/general-tab'
@@ -16,6 +15,9 @@ import { AffiliatesTab } from './tabs/affiliates-tab'
 import { DashboardTab } from './tabs/dashboard-tab'
 import { PayoutsTab } from './tabs/payouts-tab'
 import { BillingTab } from './tabs/billing-tab'
+import { X } from 'lucide-react'
+import { CommunityIcon } from '@/components/community/community-icon'
+import { Tag } from './settings-ui'
 
 type SettingsModalProps = {
   community: CommunitySettings
@@ -46,6 +48,9 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
     router.replace(`${pathname}?${next.toString()}`, { scroll: false })
   }
 
+  // False during SSR and hydration, true after: the portal must not render in either of the first two.
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false)
+
   useEffect(() => {
     if (!open) return
     function onKey(e: KeyboardEvent) {
@@ -61,11 +66,11 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  if (!open || typeof document === 'undefined') return null
+  if (!open || !isClient) return null
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close()
       }}
@@ -74,29 +79,30 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Community settings"
-        className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-card border border-border bg-surface shadow-pop"
+        className="flex h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-border bg-surface shadow-modal sm:h-[88vh] sm:rounded-2xl"
       >
         {/* header */}
-        <header className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <CommunityIcon community={community} />
-            <span className="font-bold text-fg">{community.name}</span>
+        <header className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CommunityIcon name={community.name} iconPath={community.iconPath} size={32} />
+            <span className="truncate font-semibold text-fg">{community.name}</span>
           </div>
           <button
             type="button"
             aria-label="Close settings"
             onClick={close}
-            className="grid size-8 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5">
-              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-            </svg>
+            <X size={20} aria-hidden />
           </button>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[180px_1fr] sm:grid-cols-[210px_1fr]">
+        <div className="flex min-h-0 flex-1 flex-col sm:grid sm:grid-cols-[210px_1fr]">
           {/* left nav */}
-          <nav className="overflow-y-auto border-r border-border p-3" aria-label="Settings sections">
+          <nav
+            className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-2 scrollbar-none sm:block sm:overflow-y-auto sm:border-b-0 sm:border-r sm:p-3"
+            aria-label="Settings sections"
+          >
             {SETTINGS_TABS.map((tab) => {
               const active = tab.key === activeTab
               return (
@@ -105,15 +111,13 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
                   type="button"
                   onClick={() => goTab(tab.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`mb-0.5 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${
-                    active ? 'bg-accent text-accent-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+                  className={`flex h-9 shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 text-left text-sm transition-colors sm:mb-0.5 sm:w-full ${
+                    active ? 'bg-surface-2 font-semibold text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
                   }`}
                 >
                   {tab.label}
                   {tab.badge && (
-                    <span className="rounded bg-danger px-1.5 py-0.5 text-[0.6rem] font-bold text-white">
-                      {tab.badge}
-                    </span>
+                    <Tag>{tab.badge}</Tag>
                   )}
                 </button>
               )
@@ -121,7 +125,7 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
           </nav>
 
           {/* content */}
-          <div className="overflow-y-auto p-6">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
             <TabContent tab={activeTab} community={community} />
           </div>
         </div>
@@ -131,19 +135,8 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
   )
 }
 
-function CommunityIcon({ community }: { community: CommunitySettings }) {
-  if (community.iconPath) {
-    return (
-      <span className="relative block size-8 overflow-hidden rounded-lg">
-        <Image src={community.iconPath} alt="" fill className="object-cover" sizes="32px" />
-      </span>
-    )
-  }
-  return (
-    <span className="grid size-8 place-items-center rounded-lg bg-link text-sm font-bold text-white">
-      {community.name.slice(0, 2).toUpperCase()}
-    </span>
-  )
+function subscribeNoop() {
+  return () => {}
 }
 
 // Every tab is implemented. Payouts/Billing are deliberate coming-soon stubs:

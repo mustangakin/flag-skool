@@ -51,7 +51,7 @@ export function NotificationsTab({ community }: { community: CommunitySettings }
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">Notifications</h2>
+        <h2 className="text-title-md text-fg">Notifications</h2>
         <p className="mt-1 text-sm text-fg-muted">Choose what you get notified about as an admin.</p>
       </div>
 

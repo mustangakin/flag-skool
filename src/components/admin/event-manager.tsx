@@ -6,6 +6,7 @@ import { createEvent, deleteEvent } from '@/actions/events'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldControlClasses } from '@/components/ui/field'
 
 export type AdminEventRow = {
   id: string
@@ -72,7 +73,7 @@ export function EventManager({ events }: { events: AdminEventRow[] }) {
                 type="datetime-local"
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
-                className="h-11 rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} h-11 px-4 md:text-sm`}
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -82,7 +83,7 @@ export function EventManager({ events }: { events: AdminEventRow[] }) {
                 type="datetime-local"
                 value={endsAt}
                 onChange={(e) => setEndsAt(e.target.value)}
-                className="h-11 rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+                className={`${fieldControlClasses} h-11 px-4 md:text-sm`}
               />
             </div>
           </div>

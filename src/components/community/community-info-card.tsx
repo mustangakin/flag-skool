@@ -2,7 +2,10 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Community } from '@prisma/client'
+import { Link2, Settings } from 'lucide-react'
 import { Card } from '@/components/ui/card'
+import { PlaceholderCover } from '@/components/ui/placeholder-cover'
+import { buttonClasses } from '@/components/ui/button-classes'
 import { Avatar } from '@/components/ui/avatar'
 import type { CommunityStats } from '@/lib/community'
 import { displayHost } from '@/lib/app-url'
@@ -23,8 +26,8 @@ type CommunityInfoCardProps = {
 function StatCell({ value, label }: { value: number; label: string }) {
   return (
     <div className="text-center">
-      <p className="text-base font-bold text-fg">{value.toLocaleString()}</p>
-      <p className="text-xs text-fg-subtle">{label}</p>
+      <p className="stat text-title-md text-fg">{value.toLocaleString()}</p>
+      <p className="mt-1 text-caption text-fg-subtle">{label}</p>
     </div>
   )
 }
@@ -52,7 +55,7 @@ export function CommunityInfoCard({
   return (
     <div className="space-y-2">
       <Card className="overflow-hidden">
-        <div className="relative aspect-[16/9] w-full bg-surface-2">
+        <div className="relative aspect-[16/9] w-full border-b border-border bg-surface-2">
           {cover ? (
             // The cover is the first thing people see on the About page, so fetch it up front.
             <Image
@@ -62,18 +65,18 @@ export function CommunityInfoCard({
               loading="eager"
               fetchPriority="high"
               className="object-cover"
-              sizes="340px"
+              sizes="(min-width:1024px) 320px, 100vw"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-accent/30 to-surface-2" />
+            <PlaceholderCover title={community.name} />
           )}
         </div>
 
         <div className="p-4">
-          <h2 className="text-base font-bold text-fg">{community.name}</h2>
-          <p className="text-xs text-fg-subtle">{displayHost()}/{community.slug}</p>
+          <h2 className="text-title-sm font-semibold text-fg">{community.name}</h2>
+          <p className="mt-0.5 text-caption text-fg-subtle">{displayHost()}/{community.slug}</p>
           {community.description && (
-            <p className="mt-2.5 line-clamp-4 text-sm leading-relaxed text-fg-muted">
+            <p className="mt-3 line-clamp-4 text-sm text-fg-muted">
               {community.description}
             </p>
           )}
@@ -86,18 +89,16 @@ export function CommunityInfoCard({
                   href={l.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-link hover:underline"
+                  className="flex items-center gap-2 text-sm text-fg hover:text-link"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-4 shrink-0 text-fg-subtle">
-                    <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Link2 size={16} aria-hidden className="shrink-0 text-fg-subtle" />
                   <span>{l.emoji ? `${l.emoji} ` : ''}{l.label}</span>
                 </a>
               ))}
             </div>
           )}
 
-          <div className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border py-3">
+          <div className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border py-3.5">
             <StatCell value={stats.memberCount} label="Members" />
             <StatCell value={stats.onlineCount} label="Online" />
             <StatCell value={stats.adminCount} label="Admins" />
@@ -119,17 +120,21 @@ export function CommunityInfoCard({
             <Link
               href="?settings=general"
               scroll={false}
-              className="mt-4 flex h-10 items-center justify-center rounded-lg border border-border-strong text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              className={`mt-4 w-full ${buttonClasses({ variant: 'secondary' })}`}
             >
-              SETTINGS
+              <Settings size={16} aria-hidden />
+              Settings
             </Link>
           )}
         </div>
       </Card>
 
       {showPoweredBy && (
-        <p className="text-center text-xs text-fg-subtle">
-          Powered by <span className="font-semibold text-fg-muted">Flag Skool</span>
+        <p className="text-center text-caption text-fg-subtle">
+          Powered by{' '}
+          <Link href="/" className="font-semibold text-fg-muted hover:text-fg">
+            Flag Skool
+          </Link>
         </p>
       )}
     </div>

@@ -23,7 +23,7 @@ export default async function ResetPasswordPage() {
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-fg">Choose a new password</h1>
+        <h1 className="text-title-lg text-fg">Choose a new password</h1>
         <p className="mt-1.5 text-sm text-fg-muted">{subtitle}</p>
       </header>
       {canReset ? (

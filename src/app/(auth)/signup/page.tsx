@@ -14,7 +14,7 @@ export default async function SignupPage({
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-fg">
+        <h1 className="text-title-lg text-fg">
           Start learning today
         </h1>
         <p className="mt-1.5 text-sm text-fg-muted">

@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage({
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-fg">Forgot your password?</h1>
+        <h1 className="text-title-lg text-fg">Forgot your password?</h1>
         <p className="mt-1.5 text-sm text-fg-muted">
           Enter your email and we&apos;ll send you a link to choose a new one.
         </p>

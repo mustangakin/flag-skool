@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { ImagePlus, Pencil } from 'lucide-react'
 import { Card } from '@/components/ui/card'
+import { buttonClasses } from '@/components/ui/button-classes'
 import type { AboutMediaItem } from '@/lib/about-media'
 import { AboutGallery } from './about-gallery'
 import { AboutEditor } from './about-editor'
@@ -29,16 +31,17 @@ export function AboutPanel({ name, media: savedMedia, description: savedDescript
   return (
     <Card as="section" aria-labelledby="about-title" className="p-5 sm:p-8">
       <div className="mb-5 flex items-start justify-between gap-4">
-        <h1 id="about-title" className="text-xl font-bold text-fg">
+        <h1 id="about-title" className="text-title-lg text-fg">
           {name}
         </h1>
         {canEdit && !editing && (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="shrink-0 rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className={`shrink-0 ${buttonClasses({ variant: 'secondary', size: 'sm' })}`}
           >
-            EDIT
+            <Pencil size={16} aria-hidden />
+            Edit
           </button>
         )}
       </div>
@@ -63,8 +66,9 @@ export function AboutPanel({ name, media: savedMedia, description: savedDescript
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="grid aspect-video w-full place-items-center rounded-xl border border-dashed border-border-strong bg-surface-2 text-sm font-semibold text-link transition-colors hover:bg-surface-3"
+                className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong text-sm font-semibold text-fg-muted transition-colors hover:border-fg-subtle hover:text-fg"
               >
+                <ImagePlus size={24} aria-hidden />
                 Upload images or add video links
               </button>
             )
@@ -73,12 +77,12 @@ export function AboutPanel({ name, media: savedMedia, description: savedDescript
           <div className="mt-6">{meta}</div>
 
           {text ? (
-            <div className="mt-6 whitespace-pre-line break-words text-[0.95rem] leading-relaxed text-fg">
+            <div className="mt-6 max-w-[68ch] whitespace-pre-line break-words leading-relaxed text-fg">
               {text}
             </div>
           ) : (
             canEdit && (
-              <p className="mt-6 text-sm text-fg-subtle">
+              <p className="mt-6 text-sm text-fg-muted">
                 No description yet. Tell people what this group is and what they get by joining.
               </p>
             )

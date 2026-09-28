@@ -15,7 +15,7 @@ export default async function LoginPage({
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-fg">
+        <h1 className="text-title-lg text-fg">
           Welcome back
         </h1>
         <p className="mt-1.5 text-sm text-fg-muted">

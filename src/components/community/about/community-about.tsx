@@ -15,7 +15,7 @@ type CommunityAboutProps = {
   cardAction?: ReactNode
   /** Rendered above the About card, e.g. a payment-pending notice. */
   notice?: ReactNode
-  /** The public landing has no sticky top bar, so its side card sticks higher. */
+  /** Public landing (visitor view). Both views have a sticky 56px header. */
   isPublic?: boolean
 }
 
@@ -28,7 +28,7 @@ export function priceLabel(community: Pick<Community, 'price_kobo'>): string {
  * landing at the community root: the gallery + description card on the left,
  * the community info card on the right (Skool's layout).
  */
-export async function CommunityAbout({ community, isAdmin, cardAction, notice, isPublic = false }: CommunityAboutProps) {
+export async function CommunityAbout({ community, isAdmin, cardAction, notice }: CommunityAboutProps) {
   const [stats, memberAvatars, owner] = await Promise.all([
     getCommunityStats(community.id),
     getMemberAvatars(community.id),
@@ -39,7 +39,7 @@ export async function CommunityAbout({ community, isAdmin, cardAction, notice, i
   ])
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:gap-8">
       <div className="min-w-0 space-y-4">
         {notice}
         <AboutPanel
@@ -60,7 +60,7 @@ export async function CommunityAbout({ community, isAdmin, cardAction, notice, i
       </div>
 
       <aside>
-        <div className={`space-y-4 lg:sticky ${isPublic ? 'lg:top-8' : 'lg:top-20'}`}>
+        <div className="space-y-4 lg:sticky lg:top-20">
           <CommunityInfoCard
             community={community}
             stats={stats}

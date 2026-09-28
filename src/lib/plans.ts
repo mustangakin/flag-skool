@@ -94,3 +94,34 @@ export function isProPlan(planId: string | null | undefined): boolean {
 export function transactionFeePct(planId: string | null | undefined): number {
   return PLATFORM_PLANS[toPlanId(planId)].transactionFeePct
 }
+
+export type PayoutEstimate = {
+  grossKobo: number
+  /** Flag Skool's transaction fee at the plan's rate. */
+  feeKobo: number
+  /** The plan's own monthly price. */
+  planKobo: number
+  /** What the creator keeps, before Paystack's processing fees. */
+  keepKobo: number
+}
+
+/**
+ * Illustrative monthly payout for a paid community: members × price, minus the
+ * plan's transaction fee and the plan's monthly price. Excludes Paystack's own
+ * processing fees, which depend on the payment channel.
+ */
+export function estimateMonthlyPayout({
+  members,
+  priceKobo,
+  planId,
+}: {
+  members: number
+  priceKobo: number
+  planId: PlanId
+}): PayoutEstimate {
+  const plan = PLATFORM_PLANS[planId]
+  const grossKobo = Math.max(0, Math.floor(members)) * Math.max(0, Math.round(priceKobo))
+  const feeKobo = Math.round((grossKobo * plan.transactionFeePct) / 100)
+  const planKobo = plan.monthlyKobo
+  return { grossKobo, feeKobo, planKobo, keepKobo: grossKobo - feeKobo - planKobo }
+}

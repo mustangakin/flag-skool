@@ -1,21 +1,7 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { ChevronRight } from 'lucide-react'
+import { CommunityIcon } from '@/components/community/community-icon'
 import type { SwitcherCommunity } from '@/lib/community'
-
-function CommunityIcon({ name, iconPath }: { name: string; iconPath: string | null }) {
-  if (iconPath) {
-    return (
-      <span className="relative block size-11 shrink-0 overflow-hidden rounded-xl">
-        <Image src={iconPath} alt="" fill className="object-cover" sizes="44px" />
-      </span>
-    )
-  }
-  return (
-    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-sm font-bold text-accent-fg">
-      {name.slice(0, 2).toUpperCase()}
-    </span>
-  )
-}
 
 /**
  * "Your communities" strip shown to signed-in users on Discover — every
@@ -26,22 +12,20 @@ export function YourCommunities({ communities }: { communities: SwitcherCommunit
   if (communities.length === 0) return null
 
   return (
-    <section aria-labelledby="your-communities-heading" className="mb-10">
-      <h2 id="your-communities-heading" className="mb-3 text-sm font-bold uppercase tracking-wide text-fg-subtle">
+    <section aria-labelledby="your-communities-heading" className="mb-10 border-b border-border pb-10">
+      <h2 id="your-communities-heading" className="mb-3 text-title-sm font-semibold text-fg">
         Your communities
       </h2>
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {communities.map((c) => (
           <Link
             key={c.id}
             href={`/${c.slug}/community`}
-            className="flex w-56 shrink-0 snap-start items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-pop"
+            className="group flex w-60 shrink-0 snap-start items-center gap-3 rounded-card border border-border bg-surface p-3 transition-colors hover:border-border-strong"
           >
-            <CommunityIcon name={c.name} iconPath={c.iconPath} />
-            <span className="min-w-0">
-              <span className="block truncate font-semibold text-fg">{c.name}</span>
-              <span className="block text-xs text-fg-subtle">Open community →</span>
-            </span>
+            <CommunityIcon name={c.name} iconPath={c.iconPath} size={40} />
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{c.name}</span>
+            <ChevronRight size={16} aria-hidden className="shrink-0 text-fg-subtle transition-colors group-hover:text-fg" />
           </Link>
         ))}
       </div>

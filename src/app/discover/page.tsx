@@ -9,6 +9,10 @@ import { getNavUser } from '@/lib/nav-user'
 import { DiscoverFilters } from '@/components/discover/discover-filters'
 import { DiscoverCard } from '@/components/discover/discover-card'
 import { YourCommunities } from '@/components/community/your-communities'
+import { PageHeader } from '@/components/ui/page-header'
+import { EmptyState } from '@/components/ui/empty-state'
+import { buttonClasses } from '@/components/ui/button-classes'
+import { Compass } from 'lucide-react'
 
 type PageProps = { searchParams: Promise<{ category?: string; q?: string }> }
 
@@ -51,37 +55,46 @@ export default async function DiscoverPage({ searchParams }: PageProps) {
     <div className="min-h-screen bg-bg">
       <SiteHeader user={navUser} />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        {/* Signed-in users see their own communities first (default view only),
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <PageHeader
+          className="mb-6"
+          title="Discover communities"
+          description="Courses, live sessions and people who are learning the same thing as you."
+          actions={
+            <Link href="/create" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+              Create your own
+            </Link>
+          }
+        />
+
+        {/* Signed-in users see their own communities above the directory (default view only),
             including unlisted ones they created that aren't in the directory. */}
         {isDefaultView && <YourCommunities communities={yourCommunities} />}
-
-        <header className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">Discover communities</h1>
-          <p className="mt-2 text-fg-muted">
-            or{' '}
-            <Link href="/create" className="font-semibold text-link hover:underline">
-              create your own
-            </Link>
-          </p>
-        </header>
 
         <DiscoverFilters activeCategory={category} initialQuery={query} />
 
         <div className="mt-8">
           {communities.length === 0 ? (
-            <div className="rounded-card border border-dashed border-border py-20 text-center">
-              <p className="text-lg font-semibold text-fg">No communities found</p>
-              <p className="mt-1 text-sm text-fg-subtle">
-                {query || category !== 'Trending'
-                  ? 'Try a different search or category.'
-                  : 'Be the first to create one.'}
-              </p>
+            <div className="rounded-card border border-dashed border-border-strong">
+              <EmptyState
+                icon={Compass}
+                title={query || category !== 'Trending' ? 'No communities match that' : 'No public communities yet'}
+                description={
+                  query || category !== 'Trending'
+                    ? 'Try a broader word, or pick a different category.'
+                    : 'Be the first: set yours up in an afternoon and share the link.'
+                }
+                action={
+                  <Link href="/create" className={buttonClasses({ size: 'sm' })}>
+                    Create a community
+                  </Link>
+                }
+              />
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {communities.map((community) => (
-                <DiscoverCard key={community.id} community={community} />
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              {communities.map((community, i) => (
+                <DiscoverCard key={community.id} community={community} isPriority={i === 0} />
               ))}
             </div>
           )}

@@ -251,10 +251,9 @@ h1 {
 }
 
 /* Numbers: stats in the display face; every count, price and time is tabular. */
+/* Pair with a size: `stat text-stat` (default) or `stat text-title-md` (dense). */
 @utility stat {
   font-family: var(--font-display);
-  font-size: var(--text-stat);
-  line-height: 1;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;

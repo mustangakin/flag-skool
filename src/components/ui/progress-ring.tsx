@@ -14,13 +14,13 @@ export function ProgressRing({ progress, size = 96, strokeWidth = 5, children }:
 
   return (
     <div className="relative inline-flex" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--app-border)"
+          stroke="var(--app-surface-3)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -28,11 +28,12 @@ export function ProgressRing({ progress, size = 96, strokeWidth = 5, children }:
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--app-link)"
+          stroke="var(--app-accent)"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">{children}</div>

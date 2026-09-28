@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
+import { LucideProvider } from 'lucide-react'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { appUrl } from '@/lib/app-url'
 import { BASE_OPEN_GRAPH, BRAND_NAME, DEFAULT_DESCRIPTION, PARENT_COMPANY, SEO_KEYWORDS } from '@/lib/seo'
@@ -60,7 +61,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        {/* One icon set, one stroke: 1.5px at 20px unless a call site sizes it. */}
+        <LucideProvider strokeWidth={1.5} size={20}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </LucideProvider>
       </body>
     </html>
   )

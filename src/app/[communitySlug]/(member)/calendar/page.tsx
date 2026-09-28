@@ -12,7 +12,7 @@ import { appUrl } from '@/lib/app-url'
 import { MONTH_NAMES, WEEKDAY_LABELS, dayKeyInTz, monthGrid } from '@/lib/dates'
 import { classifyLocation, locationDisplayName } from '@/lib/event-details'
 
-export const metadata: Metadata = { title: 'Calendar — Flag Skool' }
+export const metadata: Metadata = { title: 'Calendar' }
 
 type View = 'grid' | 'list'
 

@@ -6,7 +6,7 @@ import { getEditableCourse } from '@/lib/classroom'
 import { LessonManager } from '@/components/admin/lesson-manager'
 import { Card } from '@/components/ui/card'
 
-export const metadata: Metadata = { title: 'Edit course — Flag Skool' }
+export const metadata: Metadata = { title: 'Edit course' }
 
 type PageProps = { params: Promise<{ communitySlug: string; courseSlug: string }> }
 

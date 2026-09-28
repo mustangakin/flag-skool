@@ -20,7 +20,7 @@ import { SetupChecklist, type SetupStep } from '@/components/community/setup-che
 import { TimeAgo } from '@/components/ui/time-ago'
 
 export const metadata: Metadata = {
-  title: 'Community — Flag Skool',
+  title: 'Community',
 }
 
 type PageProps = {

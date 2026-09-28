@@ -9,7 +9,7 @@ import { PointsGuide } from '@/components/community/points-guide'
 import { getLevelLockedCourses } from '@/lib/classroom'
 import { levelGuide, levelName, levelProgress, pointsToNextLevel } from '@/lib/gamification'
 
-export const metadata: Metadata = { title: 'Leaderboards — Flag Skool' }
+export const metadata: Metadata = { title: 'Leaderboards' }
 
 export default async function LeaderboardsPage({
   params,

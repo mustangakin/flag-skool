@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { appUrl } from '@/lib/app-url'
+import { BASE_OPEN_GRAPH, BRAND_NAME, DEFAULT_DESCRIPTION, PARENT_COMPANY, SEO_KEYWORDS } from '@/lib/seo'
 import './globals.css'
 
 const geistSans = Geist({
@@ -19,19 +20,21 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: 'Flag School',
-    template: '%s — Flag School',
+    default: `${BRAND_NAME} — Online school & paid community platform for Africa`,
+    template: `%s | ${BRAND_NAME}`,
   },
-  description:
-    'Courses built by African creators. Pay with Paystack, learn at your pace.',
-  openGraph: {
-    siteName: 'Flag School',
-    type: 'website',
-    locale: 'en_NG',
+  description: DEFAULT_DESCRIPTION,
+  applicationName: BRAND_NAME,
+  keywords: [...SEO_KEYWORDS],
+  publisher: PARENT_COMPANY,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
+  openGraph: { ...BASE_OPEN_GRAPH },
   twitter: {
     card: 'summary_large_image',
-    site: '@flagschool',
   },
 }
 

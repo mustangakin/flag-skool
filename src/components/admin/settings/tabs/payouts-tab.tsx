@@ -158,7 +158,7 @@ export function PayoutsTab({ community }: { community: CommunitySettings }) {
         <h2 className="text-lg font-bold text-fg">Payouts</h2>
         <p className="mt-1 text-sm text-fg-muted">
           Connect a bank account to get paid when members join. You keep{' '}
-          <span className="font-semibold text-fg">{keepPct}%</span> of every payment — Flag School&apos;s
+          <span className="font-semibold text-fg">{keepPct}%</span> of every payment — Flag Skool&apos;s
           fee is {feePct}% on your {community.plan === 'pro' ? 'Pro' : 'Basic'} plan.
         </p>
       </div>

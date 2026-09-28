@@ -3,7 +3,7 @@ import { FormAlert } from '@/components/auth/form-alert'
 import { LoginForm } from '@/components/auth/login-form'
 
 export const metadata: Metadata = {
-  title: 'Sign in — Flag School',
+  title: 'Sign in',
 }
 
 export default async function LoginPage({

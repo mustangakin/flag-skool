@@ -1,4 +1,8 @@
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+
+// Login-gated pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 /**
  * The old standalone admin area is retired — every route beneath it now

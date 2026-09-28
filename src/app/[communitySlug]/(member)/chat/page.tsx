@@ -4,7 +4,7 @@ import { getThreads } from '@/actions/chat'
 import { ChatView } from '@/components/chat/chat-view'
 import { Card } from '@/components/ui/card'
 
-export const metadata: Metadata = { title: 'Chat — Flag Skool' }
+export const metadata: Metadata = { title: 'Chat' }
 
 type PageProps = {
   params: Promise<{ communitySlug: string }>

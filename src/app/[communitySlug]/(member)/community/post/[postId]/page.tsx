@@ -15,7 +15,7 @@ import { PollCard } from '@/components/feed/poll-card'
 import { LinkedText } from '@/components/feed/linked-text'
 import { TimeAgo } from '@/components/ui/time-ago'
 
-export const metadata: Metadata = { title: 'Post — Flag Skool' }
+export const metadata: Metadata = { title: 'Post' }
 
 type PageProps = { params: Promise<{ communitySlug: string; postId: string }> }
 

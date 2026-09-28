@@ -1,10 +1,40 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { JsonLd } from '@/components/seo/json-ld'
+import { appUrl } from '@/lib/app-url'
+import { PLATFORM_PLANS, TRIAL_DAYS } from '@/lib/plans'
+import { BASE_OPEN_GRAPH, BRAND_NAME, PARENT_COMPANY } from '@/lib/seo'
+
+const ABOUT_TITLE = `About ${BRAND_NAME} — the Skool alternative built for Africa`
+const ABOUT_DESCRIPTION =
+  'Flag Skool is the online school and paid community platform for African creators: run an AI community, sell courses online in Nigeria, and get paid in naira with Paystack.'
 
 export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'Flag School is the community platform for African creators: run a paid community, teach courses, and get paid in naira with Paystack.',
+  title: { absolute: ABOUT_TITLE },
+  description: ABOUT_DESCRIPTION,
+  alternates: { canonical: '/about' },
+  openGraph: { ...BASE_OPEN_GRAPH, url: '/about', title: ABOUT_TITLE, description: ABOUT_DESCRIPTION },
+}
+
+function aboutJsonLd() {
+  const base = appUrl()
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: BRAND_NAME,
+    url: base,
+    description: ABOUT_DESCRIPTION,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web',
+    audience: { '@type': 'Audience', audienceType: 'Creators, coaches and educators in Africa' },
+    offers: Object.values(PLATFORM_PLANS).map((plan) => ({
+      '@type': 'Offer',
+      name: `${plan.name} plan (${TRIAL_DAYS}-day free trial)`,
+      price: (plan.monthlyKobo / 100).toFixed(2),
+      priceCurrency: 'NGN',
+    })),
+    publisher: { '@type': 'Organization', name: PARENT_COMPANY },
+  }
 }
 
 const PILLARS = [
@@ -14,13 +44,14 @@ const PILLARS = [
       'A feed, members directory, and live events keep your people talking — not scattered across group chats.',
   },
   {
-    title: 'Courses built in',
-    description: 'Every community gets a classroom. Organise lessons into courses and track member progress.',
+    title: 'An online school built in',
+    description:
+      'Every community gets a classroom. Teach anything from AI tools to your craft, organise lessons into courses, and track member progress.',
   },
   {
     title: 'Paid in naira',
     description:
-      'Charge for access with Paystack — cards, bank transfer, and USSD. No dollar card needed on either side.',
+      'Charge for access and sell courses online with Paystack — cards, bank transfer, and USSD. No dollar card needed on either side.',
   },
 ] as const
 
@@ -33,10 +64,11 @@ const STEPS = [
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-bg">
+      <JsonLd data={aboutJsonLd()} />
       <header className="border-b border-border">
         <nav aria-label="Main navigation" className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="text-lg font-extrabold tracking-tight text-fg">
-            Flag School
+            {BRAND_NAME}
           </Link>
           <div className="flex items-center gap-4 text-sm font-semibold">
             <Link href="/discover" className="text-fg-muted transition-colors hover:text-fg">
@@ -60,12 +92,14 @@ export default function AboutPage() {
               Helping African creators turn what they know into a living.
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-fg-muted">
-              Flag School is a community and course platform built for creators in Africa. We bring your
-              discussions, lessons, and payments into one place, so you can spend your time teaching instead of
-              stitching tools together.
+              Flag Skool is an online school and paid community platform built for creators in Africa — think of
+              it as the Skool alternative made for how we pay and learn here. We bring your discussions, lessons,
+              and payments into one place, so you can spend your time teaching instead of stitching tools together.
             </p>
             <p className="mt-4 text-pretty leading-relaxed text-fg-muted">
-              Flag School is a product of Flagwares. We are in early beta — thank you for helping us shape it.
+              Whether you run an AI community, teach a trade, or coach a business, members join in naira and learn
+              at their own pace. Flag Skool is a product of Flagwares. We are in early beta — thank you for helping
+              us shape it.
             </p>
           </div>
         </section>

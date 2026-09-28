@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -18,6 +19,9 @@ import { TrialBanner } from '@/components/community/trial-banner'
 import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
+
+// Login-gated pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 /** Whole days remaining until a date (impurity kept out of the render body). */
 function daysUntil(when: Date | null): number | null {

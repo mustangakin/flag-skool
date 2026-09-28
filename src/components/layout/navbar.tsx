@@ -15,7 +15,7 @@ export async function Navbar() {
       >
         <Link href="/" className="flex items-center gap-2">
           <span className="size-6 rounded-md bg-accent" />
-          <span className="text-base font-bold tracking-tight text-fg">Flag School</span>
+          <span className="text-base font-bold tracking-tight text-fg">Flag Skool</span>
         </Link>
 
         <div className="flex items-center gap-2">

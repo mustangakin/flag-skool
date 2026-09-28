@@ -19,7 +19,7 @@ type Props = { params: Promise<{ handle: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params
-  return { title: `@${handle} — Flag Skool` }
+  return { title: `@${handle}` }
 }
 
 function StatCell({ value, label }: { value: number; label: string }) {

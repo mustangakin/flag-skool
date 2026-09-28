@@ -7,8 +7,11 @@ import { DiscoverTopNav, type DiscoverNavUser } from '@/components/discover/disc
 import { CreateFlow } from '@/components/create/create-flow'
 
 export const metadata: Metadata = {
-  title: 'Create a community — Flag School',
-  description: 'Start your own paid community on Flag School. 14-day free trial.',
+  title: 'Create a paid community',
+  description:
+    'Start your own paid community and online school on Flag Skool. Sell courses online, get paid in naira with Paystack. 14-day free trial.',
+  // Logged-out visitors are redirected to /signup, so there is nothing to index.
+  robots: { index: false, follow: true },
 }
 
 async function getNavUser(): Promise<DiscoverNavUser> {

@@ -5,7 +5,7 @@ import { CourseCard } from '@/components/classroom/course-card'
 import { ClassroomAdminGrid } from '@/components/classroom/classroom-admin-grid'
 import { Card } from '@/components/ui/card'
 
-export const metadata: Metadata = { title: 'Classroom — Flag Skool' }
+export const metadata: Metadata = { title: 'Classroom' }
 
 export default async function ClassroomPage({
   params,

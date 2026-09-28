@@ -1,0 +1,25 @@
+# Flag Skool
+
+> Flag Skool (flagskool.com) is an online school and paid community platform built for African creators — a Skool alternative for Africa. Creators run a community with a discussion feed, a classroom for courses, live events and a members directory, and charge for access in naira through Paystack (cards, bank transfer, USSD). Flag Skool is a product of Flagwares, based in Nigeria.
+
+## What people use it for
+
+- Running a paid community or membership in Nigeria and across Africa, instead of scattered WhatsApp or Telegram groups
+- Selling online courses and teaching skills, including AI communities where members learn AI tools together
+- Building an online school around a craft, business, career or creative skill
+- Getting paid in naira without needing a dollar card
+
+## Key facts
+
+- Pricing: Basic plan ₦9,900/month (10% transaction fee), Pro plan ₦99,000/month (2.9% transaction fee); 14-day free trial
+- Every community includes: feed, classroom (courses and lessons), calendar and live events, members, leaderboards and levels, chat
+- Payments: Paystack, in NGN
+- Audience: creators, coaches, educators and communities in Africa, especially Nigeria
+
+## Pages
+
+- [Home](https://www.flagskool.com/): what Flag Skool is and featured communities
+- [About](https://www.flagskool.com/about): mission, features and how it works
+- [Discover communities](https://www.flagskool.com/discover): browse public communities by category
+- [Flag Skool community](https://www.flagskool.com/flag-skool): the flagship community
+- [Start a community](https://www.flagskool.com/create): create a community with a 14-day free trial

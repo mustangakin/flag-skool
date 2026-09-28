@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -6,6 +7,9 @@ import { getCommunity, getUserCommunities, isActiveMember } from '@/lib/communit
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { SettingsNav } from '@/components/settings/settings-nav'
+
+// Login-gated pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default async function SettingsLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient()

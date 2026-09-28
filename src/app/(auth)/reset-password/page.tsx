@@ -5,7 +5,7 @@ import { isRecentRecovery } from '@/lib/password-recovery'
 import { ResetPasswordForm } from '@/components/auth/reset-password-form'
 
 export const metadata: Metadata = {
-  title: 'Choose a new password — Flag School',
+  title: 'Choose a new password',
 }
 
 const LINK_CLASS = 'text-sm font-medium text-accent transition-colors hover:text-accent-hover'

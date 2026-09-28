@@ -18,7 +18,7 @@ import { InviteButton } from '@/components/community/invite-button'
 import { ChatButton } from '@/components/chat/chat-button'
 import { relativeTime } from '@/lib/time'
 
-export const metadata: Metadata = { title: 'Members — Flag Skool' }
+export const metadata: Metadata = { title: 'Members' }
 
 const VALID: MemberFilter[] = ['all', 'admins', 'online']
 

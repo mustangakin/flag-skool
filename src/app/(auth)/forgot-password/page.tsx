@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form'
 
 export const metadata: Metadata = {
-  title: 'Reset your password — Flag School',
+  title: 'Reset your password',
 }
 
 export default async function ForgotPasswordPage({

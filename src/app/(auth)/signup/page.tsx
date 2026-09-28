@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { SignupForm } from '@/components/auth/signup-form'
 
 export const metadata: Metadata = {
-  title: 'Create account — Flag School',
+  title: 'Create account',
 }
 
 export default async function SignupPage({
@@ -18,7 +18,7 @@ export default async function SignupPage({
           Start learning today
         </h1>
         <p className="mt-1.5 text-sm text-fg-muted">
-          Create your Flag School account — it&apos;s free to join
+          Create your Flag Skool account — it&apos;s free to join
         </p>
       </header>
       <SignupForm redirectTo={redirectTo} />

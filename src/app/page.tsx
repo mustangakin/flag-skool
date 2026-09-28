@@ -8,28 +8,68 @@ import { DiscoverTopNav } from '@/components/discover/discover-top-nav'
 import { DiscoverCard } from '@/components/discover/discover-card'
 import { Footer } from '@/components/layout/footer'
 import { TRIAL_DAYS } from '@/lib/plans'
+import { appUrl } from '@/lib/app-url'
+import { BASE_OPEN_GRAPH, BRAND_NAME, DEFAULT_DESCRIPTION, PARENT_COMPANY } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/json-ld'
 
 export const metadata: Metadata = {
-  title: 'Flag School — Build a community around your passion',
-  description:
-    'Start a paid community, teach what you know, and get paid. Courses, discussion, and events in one place. 14-day free trial.',
+  title: { absolute: `${BRAND_NAME} — Build a paid community & online school in Africa` },
+  description: DEFAULT_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    ...BASE_OPEN_GRAPH,
+    url: '/',
+    title: `${BRAND_NAME} — Build a paid community & online school in Africa`,
+    description: DEFAULT_DESCRIPTION,
+  },
+}
+
+function homeJsonLd() {
+  const base = appUrl()
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': `${base}/#organization`,
+      name: BRAND_NAME,
+      url: base,
+      logo: `${base}/apple-icon`,
+      description: DEFAULT_DESCRIPTION,
+      areaServed: 'Africa',
+      parentOrganization: { '@type': 'Organization', name: PARENT_COMPANY },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${base}/#website`,
+      name: BRAND_NAME,
+      url: base,
+      inLanguage: 'en-NG',
+      publisher: { '@id': `${base}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: `${base}/discover?q={search_term_string}` },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ]
 }
 
 const STEPS = [
   {
     icon: '🚀',
     title: 'Create',
-    description: 'Spin up your community in minutes — feed, classroom, calendar, and members, all set up for you.',
+    description: 'Spin up your community and online school in minutes — feed, classroom, calendar, and members, all set up for you.',
   },
   {
     icon: '🌱',
     title: 'Grow',
-    description: 'Invite your people, run discussions and live events, and turn followers into a real community.',
+    description: 'Invite your people, run discussions and live events, teach courses — from AI skills to your craft — and turn followers into a real community.',
   },
   {
     icon: '💸',
     title: 'Earn',
-    description: 'Charge for access with Paystack. Keep the lion’s share — as low as a 2.9% transaction fee on Pro.',
+    description: 'Charge for access and sell courses online, paid in naira with Paystack. Keep the lion’s share — as low as a 2.9% transaction fee on Pro.',
   },
 ] as const
 
@@ -53,6 +93,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-bg">
+      <JsonLd data={homeJsonLd()} />
       <DiscoverTopNav user={null} />
 
       {/* Hero */}
@@ -64,15 +105,15 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="mb-5 inline-flex items-center gap-2 rounded-pill border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-fg-muted shadow-card">
             <span className="size-1.5 rounded-full bg-success" />
-            The community platform for African creators
+            The Skool alternative built for African creators
           </p>
           <h1 id="hero-heading" className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-fg sm:text-6xl">
             Build a community around your{' '}
             <span className="bg-gradient-to-r from-accent to-link bg-clip-text text-transparent">passion</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-fg-muted">
-            Bring your people together, teach what you know, and get paid for it — courses, discussion, and live
-            events in one place.
+            Flag Skool is the online school and paid community platform for Africa. Teach what you know — from AI
+            to your craft — run discussions and live events, and get paid in naira, all in one place.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
@@ -112,7 +153,7 @@ export default async function HomePage() {
               <h2 id="featured-heading" className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">
                 See what people are building
               </h2>
-              <p className="mt-1 text-sm text-fg-muted">Real communities you can join today.</p>
+              <p className="mt-1 text-sm text-fg-muted">Real communities you can join today — AI, business, creative skills and more.</p>
             </div>
             <Link href="/discover" className="shrink-0 text-sm font-semibold text-link hover:underline">
               Browse all →

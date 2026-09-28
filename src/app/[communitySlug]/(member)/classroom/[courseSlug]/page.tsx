@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await prisma.course
     .findUnique({ where: { slug: courseSlug }, select: { title: true } })
     .catch(() => null)
-  return { title: `${course?.title ?? 'Course'} — Classroom — Flag Skool`, robots: { index: false } }
+  return { title: `${course?.title ?? 'Course'} — Classroom`, robots: { index: false } }
 }
 
 export default async function CourseEntryPage({ params, searchParams }: Props) {

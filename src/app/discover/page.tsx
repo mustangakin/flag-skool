@@ -5,17 +5,29 @@ import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
 import { getUserCommunities, mergeUserCommunities, type SwitcherCommunity } from '@/lib/community'
 import { getDiscoverCommunities } from '@/lib/discover'
+import { BASE_OPEN_GRAPH } from '@/lib/seo'
 import { DiscoverTopNav, type DiscoverNavUser } from '@/components/discover/discover-top-nav'
 import { DiscoverFilters } from '@/components/discover/discover-filters'
 import { DiscoverCard } from '@/components/discover/discover-card'
 import { YourCommunities } from '@/components/community/your-communities'
 
-export const metadata: Metadata = {
-  title: 'Discover communities — Flag School',
-  description: 'Browse and join communities on Flag School.',
-}
-
 type PageProps = { searchParams: Promise<{ category?: string; q?: string }> }
+
+const DISCOVER_TITLE = 'Discover online communities & courses'
+const DISCOVER_DESCRIPTION =
+  'Browse and join online communities on Flag Skool — AI communities, business, creative skills and more. Learn from African creators and pay in naira.'
+
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  const { category, q } = await searchParams
+  return {
+    title: DISCOVER_TITLE,
+    description: DISCOVER_DESCRIPTION,
+    alternates: { canonical: '/discover' },
+    openGraph: { ...BASE_OPEN_GRAPH, url: '/discover', title: DISCOVER_TITLE, description: DISCOVER_DESCRIPTION },
+    // Filtered/search views are thin duplicates of the main listing.
+    ...(category || q ? { robots: { index: false, follow: true } } : {}),
+  }
+}
 
 async function getNavUser(userId: string): Promise<DiscoverNavUser> {
   const profile = await prisma.profile.findUnique({

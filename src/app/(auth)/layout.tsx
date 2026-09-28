@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="relative z-10">
           <span className="inline-flex items-center gap-2">
             <span className="size-7 rounded-md bg-accent" />
-            <span className="text-lg font-bold tracking-tight text-fg">Flag School</span>
+            <span className="text-lg font-bold tracking-tight text-fg">Flag Skool</span>
           </span>
         </div>
 
@@ -49,7 +49,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           {/* Mobile logo */}
           <div className="lg:hidden mb-10 flex items-center gap-2">
             <span className="size-6 rounded-md bg-accent" />
-            <span className="text-base font-bold tracking-tight text-fg">Flag School</span>
+            <span className="text-base font-bold tracking-tight text-fg">Flag Skool</span>
           </div>
           {children}
         </div>

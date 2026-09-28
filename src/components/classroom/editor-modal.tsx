@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { buttonClasses } from '@/components/ui/button-classes'
 
 interface EditorModalProps {
   title: string
@@ -45,24 +46,16 @@ export function EditorModal({
           e.preventDefault()
           if (!confirmDisabled) onConfirm()
         }}
-        className="w-full max-w-sm rounded-card border border-border bg-surface p-6 shadow-pop"
+        className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-modal"
       >
-        <h3 className="text-lg font-bold text-fg">{title}</h3>
+        <h3 className="text-title-sm font-semibold text-fg">{title}</h3>
         <div className="mt-4 space-y-3">{children}</div>
-        {error && <p className="mt-3 text-xs font-medium text-danger">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2 text-xs font-bold uppercase tracking-wider">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-fg-muted transition-colors hover:text-fg"
-          >
+        {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className={buttonClasses({ variant: 'ghost' })}>
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={confirmDisabled}
-            className="rounded-lg bg-accent px-5 py-2 text-accent-fg transition-colors hover:bg-accent-hover disabled:bg-surface-2 disabled:text-fg-subtle"
-          >
+          <button type="submit" disabled={confirmDisabled} className={buttonClasses()}>
             {confirmLabel}
           </button>
         </div>

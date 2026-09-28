@@ -94,8 +94,8 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
         )}
       </div>
 
-      <p className="mt-3 text-[0.6rem] font-semibold uppercase tracking-wide text-fg-subtle">
-        Powered by <span className="text-[0.8rem] font-black tracking-normal text-fg">GIPHY</span>
+      <p className="mt-3 text-caption text-fg-subtle">
+        Powered by <span className="font-semibold text-fg-muted">GIPHY</span>
       </p>
     </div>
   )

@@ -18,6 +18,8 @@ import { PageEditorToolbar, type ToolbarAction } from './page-editor-toolbar'
 import { ResourceIcon } from './page-viewer'
 import { DotsIcon, Menu, MenuItem } from './classroom-menu'
 import type { LessonResourceItem } from './course-player'
+import { ChevronDown, Plus, X } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
 
 export type SavedLessonPage = {
   title: string
@@ -481,9 +483,9 @@ export function PageEditor({
                     markDirty()
                   }}
                   aria-label={`Remove ${res.title}`}
-                  className="shrink-0 rounded px-1.5 text-fg-subtle hover:text-danger"
+                  className="grid size-8 shrink-0 place-items-center rounded-md text-fg-subtle transition-colors hover:bg-danger/10 hover:text-danger"
                 >
-                  ✕
+                  <X size={16} aria-hidden />
                 </button>
               </li>
             ))}
@@ -533,12 +535,11 @@ export function PageEditor({
             type="button"
             onClick={() => setMenu(menu === 'add' ? null : 'add')}
             aria-expanded={menu === 'add'}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className={buttonClasses({ variant: 'secondary', size: 'sm' })}
           >
+            <Plus size={16} aria-hidden />
             Add
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`size-3.5 transition-transform ${menu === 'add' ? 'rotate-180' : ''}`} aria-hidden>
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <ChevronDown size={14} aria-hidden className={`transition-transform ${menu === 'add' ? 'rotate-180' : ''}`} />
           </button>
           {menu === 'add' && (
             <Menu onClose={() => setMenu(null)} className="left-0 top-full mt-2">
@@ -574,7 +575,7 @@ export function PageEditor({
               setPublished((p) => !p)
               markDirty()
             }}
-            className="flex items-center gap-2 text-xs font-semibold"
+            className="flex h-9 items-center gap-2 text-sm font-medium"
           >
             <span className={published ? 'text-success' : 'text-fg-muted'}>
               {published ? 'Published' : 'Draft'}
@@ -584,18 +585,14 @@ export function PageEditor({
               aria-hidden
             >
               <span
-                className={`absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform ${
+                className={`absolute left-0 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform ${
                   published ? 'translate-x-4' : 'translate-x-0.5'
                 }`}
               />
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="text-xs font-bold uppercase tracking-wider text-fg-muted transition-colors hover:text-fg"
-          >
+          <button type="button" onClick={handleCancel} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
             Cancel
           </button>
 
@@ -603,7 +600,7 @@ export function PageEditor({
             type="button"
             onClick={handleSave}
             disabled={busy || !title.trim()}
-            className="rounded-lg bg-accent px-6 py-2 text-xs font-bold uppercase tracking-wider text-accent-fg transition-colors hover:bg-accent-hover disabled:bg-surface-2 disabled:text-fg-subtle"
+            className={buttonClasses({ size: 'sm' })}
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
@@ -660,9 +657,9 @@ function UploadProgress({ name, percent, onCancel }: { name: string; percent: nu
         type="button"
         onClick={onCancel}
         aria-label="Cancel upload"
-        className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-3 hover:text-fg"
+        className="absolute right-3 top-3 grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-surface-3 hover:text-fg"
       >
-        ✕
+        <X size={18} aria-hidden />
       </button>
       <svg className="size-20 -rotate-90" viewBox="0 0 80 80" aria-hidden>
         <circle cx="40" cy="40" r="34" strokeWidth="4" fill="none" className="stroke-border-strong" />

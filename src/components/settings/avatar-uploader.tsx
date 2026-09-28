@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { uploadAvatar } from '@/actions/profiles'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Check } from 'lucide-react'
 
 type AvatarUploaderProps = {
   currentUrl: string | null
@@ -77,7 +78,12 @@ export function AvatarUploader({ currentUrl, name }: AvatarUploaderProps) {
           <Button type="button" variant="secondary" size="sm" isLoading={isPending} onClick={submit}>
             {preview ? 'Save picture' : 'Upload'}
           </Button>
-          {saved && <span className="text-xs text-success">✓ Saved</span>}
+          {saved && (
+            <span role="status" className="flex items-center gap-1 text-sm text-success">
+              <Check size={14} aria-hidden />
+              Saved
+            </span>
+          )}
         </div>
 
         {error && (

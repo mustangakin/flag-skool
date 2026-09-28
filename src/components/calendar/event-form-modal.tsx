@@ -332,15 +332,11 @@ export function EventFormModal({ onClose, timeZone, defaultDay, event, onSaved }
         )}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-5 py-2 text-sm font-semibold uppercase text-fg-muted hover:bg-surface-2"
-          >
+          <Button variant="ghost" onClick={onClose}>
             Cancel
-          </button>
-          <Button onClick={submit} isLoading={isPending} disabled={isUploading} className="uppercase">
-            {event ? 'Save' : 'Add'}
+          </Button>
+          <Button onClick={submit} isLoading={isPending} disabled={isUploading}>
+            {event ? 'Save event' : 'Add event'}
           </Button>
         </div>
       </div>

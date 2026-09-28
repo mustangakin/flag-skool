@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { getSignedVideoUploadUrl, saveVideoPath } from '@/actions/lessons'
 import { Button } from '@/components/ui/button'
+import { CircleCheck } from 'lucide-react'
 
 type VideoUploaderProps = {
   lessonId: string
@@ -114,7 +115,10 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
   return (
     <div className="space-y-2">
       {hasVideo && state === 'idle' && (
-        <p className="text-xs text-success">✓ Video uploaded — replace below</p>
+        <p className="flex items-center gap-1.5 text-sm text-success">
+          <CircleCheck size={14} aria-hidden />
+          Video uploaded. Choose a new file to replace it.
+        </p>
       )}
 
       <div className="flex items-center gap-3">
@@ -122,7 +126,7 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
           ref={fileRef}
           type="file"
           accept=".mp4,.m4v,.webm,.mov,video/mp4,video/webm,video/quicktime"
-          className="rounded-lg border border-border bg-surface-2/60 px-3 py-1.5 text-xs text-fg-muted file:mr-3 file:rounded-md file:border-0 file:bg-accent/10 file:px-2 file:py-1 file:text-xs file:font-medium file:text-accent"
+          className="min-w-0 rounded-lg border border-input bg-surface px-2 py-1.5 text-sm text-fg-muted file:mr-3 file:h-7 file:rounded-md file:border-0 file:bg-surface-2 file:px-2.5 file:text-sm file:font-medium file:text-fg"
           onChange={() => {
             setState('idle')
             setErrorMsg('')
@@ -139,7 +143,7 @@ export function VideoUploader({ lessonId, hasVideo, onUploadComplete }: VideoUpl
           {state === 'signing' ? 'Preparing…'
             : state === 'uploading' ? `${progress}%`
             : state === 'saving' ? 'Saving…'
-            : state === 'done' ? '✓ Done'
+            : state === 'done' ? 'Done'
             : 'Upload'}
         </Button>
       </div>

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { CourseStatus } from '@/types/database'
 import { fieldControlClasses } from '@/components/ui/field'
+import { CircleCheck } from 'lucide-react'
 
 type LessonRow = {
   id: string
@@ -188,8 +189,11 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
         </div>
       )}
       {courseStatus === 'published' && (
-        <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3">
-          <p className="text-sm font-medium text-success">✓ This course is published and visible to students.</p>
+        <div className="rounded-card border border-success/25 bg-success/5 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-success">
+            <CircleCheck size={16} aria-hidden />
+            This course is published and visible to members.
+          </p>
         </div>
       )}
 

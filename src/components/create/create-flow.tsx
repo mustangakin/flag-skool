@@ -16,18 +16,7 @@ import { formatNaira, slugify } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
 import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
-
-const CheckIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0 text-success" aria-hidden>
-    <path d="M4 10.5l4 4 8-9" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const CrossIcon = () => (
-  <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0 text-fg-subtle" aria-hidden>
-    <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
-  </svg>
-)
+import { Check, Minus } from 'lucide-react'
 
 function priceLabel(planId: PlanId, interval: PlanInterval): string {
   const kobo = planPriceKobo(planId, interval)
@@ -52,14 +41,14 @@ function IntervalToggle({
             type="button"
             onClick={() => onChange(option)}
             className={`flex items-center gap-2 rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-              active ? 'bg-accent text-accent-fg' : 'text-fg-muted hover:text-fg'
+              active ? 'bg-fg text-bg' : 'text-fg-muted hover:text-fg'
             }`}
           >
             {option === 'monthly' ? 'Monthly' : 'Yearly'}
             {option === 'yearly' && (
               <span
-                className={`rounded-pill px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide ${
-                  active ? 'bg-accent-fg/15 text-accent-fg' : 'bg-success/15 text-success'
+                className={`rounded-md px-1.5 py-0.5 text-caption font-semibold ${
+                  active ? 'bg-bg/15 text-bg' : 'bg-success/12 text-success'
                 }`}
               >
                 2 months free
@@ -86,22 +75,22 @@ function PlanCard({
   return (
     <div
       className={`relative flex flex-col rounded-card border bg-surface p-6 transition-shadow ${
-        featured ? 'border-accent shadow-pop ring-1 ring-accent' : 'border-border shadow-card'
+        featured ? 'border-fg ring-1 ring-fg' : 'border-border'
       }`}
     >
       {featured && (
-        <span className="absolute -top-3 left-6 rounded-pill bg-accent px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-accent-fg">
+        <span className="absolute -top-3 left-6 rounded-md bg-fg px-2 py-0.5 text-caption font-semibold text-bg">
           Most popular
         </span>
       )}
-      <h3 className="text-lg font-bold text-fg">{plan.name}</h3>
+      <h3 className="text-title-sm font-semibold text-fg">{plan.name}</h3>
       <p className="mt-1 text-sm text-fg-muted">{plan.tagline}</p>
 
       <div className="mt-5 flex items-baseline gap-1">
-        <span className="text-4xl font-extrabold tracking-tight text-fg">{priceLabel(plan.id, interval)}</span>
+        <span className="stat text-display-lg text-fg">{priceLabel(plan.id, interval)}</span>
         <span className="text-sm font-medium text-fg-muted">/month</span>
       </div>
-      <p className="mt-1 h-4 text-xs text-fg-subtle">
+      <p className="mt-1 h-4 text-caption tabular-nums text-fg-subtle">
         {interval === 'yearly' ? `${formatNaira(planPriceKobo(plan.id, 'yearly'))} billed yearly` : ''}
       </p>
 
@@ -111,13 +100,17 @@ function PlanCard({
             key={feature.label}
             className={`flex items-center gap-2.5 text-sm ${feature.included ? 'text-fg' : 'text-fg-subtle'}`}
           >
-            {feature.included ? <CheckIcon /> : <CrossIcon />}
+            {feature.included ? (
+              <Check size={16} className="shrink-0 text-success" aria-label="Included" />
+            ) : (
+              <Minus size={16} className="shrink-0 text-fg-subtle" aria-label="Not included" />
+            )}
             {feature.label}
           </li>
         ))}
       </ul>
 
-      <div className="mt-6 pt-2">
+      <div className="mt-auto pt-8">
         <Button
           variant={featured ? 'primary' : 'secondary'}
           size="lg"
@@ -174,11 +167,11 @@ function CreateModal({
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-fg">Start your community</h2>
+            <h2 className="text-title-md text-fg">Start your community</h2>
             <p className="mt-1 text-sm text-fg-muted">
               {TRIAL_DAYS}-day free trial of{' '}
               <span className="font-semibold text-fg">
-                {plan.name} — {priceLabel(planId, interval)}/month
+                {plan.name}, {priceLabel(planId, interval)}/month
               </span>{' '}
               <button type="button" onClick={onChangePlan} className="font-semibold text-link hover:underline">
                 (change)
@@ -203,17 +196,17 @@ function CreateModal({
           />
         </label>
 
-        <p className="mt-2 text-xs text-fg-subtle">
-          Your URL: <span className="text-link">flagskool.com/{previewSlug || 'your-community'}</span>
+        <p className="mt-2 text-sm text-fg-subtle">
+          Your URL: <span className="text-fg-muted">flagskool.com/{previewSlug || 'your-community'}</span>
         </p>
 
-        <div className="mt-5 rounded-card border border-dashed border-border bg-surface-2/60 px-4 py-3 text-xs text-fg-muted">
+        <div className="mt-5 rounded-card bg-surface-2 px-4 py-3 text-sm text-fg-muted">
           Your 1st charge will be on <span className="font-semibold text-fg">{chargeDate()}</span> for{' '}
           <span className="font-semibold text-fg">{formatNaira(planPriceKobo(planId, interval))}</span>
           {interval === 'yearly' ? '/year' : '/month'}. Cancel anytime before then and you won&apos;t be charged.
         </div>
 
-        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 
         <div className="mt-6 flex items-center justify-end gap-3">
           <Button variant="ghost" onClick={onClose}>
@@ -234,10 +227,10 @@ export function CreateFlow() {
 
   return (
     <div>
-      <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">Choose your plan</h1>
+      <header className="mb-10 text-center">
+        <h1 className="text-display-lg text-fg">Choose your plan</h1>
         <p className="mt-2 text-fg-muted">
-          Start free for {TRIAL_DAYS} days. No charge until your trial ends — cancel anytime.
+          Start free for {TRIAL_DAYS} days. Nothing is charged until your trial ends, and you can cancel before then.
         </p>
         <div className="mt-6 flex justify-center">
           <IntervalToggle interval={interval} onChange={setInterval} />

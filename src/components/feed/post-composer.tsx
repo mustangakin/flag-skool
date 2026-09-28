@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 import Image from 'next/image'
+import { Plus, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { createPost, getPostVideoUploadUrl, uploadPostImage } from '@/actions/posts'
 import { Avatar } from '@/components/ui/avatar'
@@ -249,10 +250,10 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-card border border-border bg-surface p-4 text-left shadow-card transition-colors hover:border-border-strong"
+        className="flex min-h-16 w-full items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-border-strong"
       >
         <Avatar src={author.avatarUrl} name={author.name} size="md" level={author.level} />
-        <span className="text-[0.95rem] text-fg-subtle">Write something</span>
+        <span className="text-fg-subtle">Write something…</span>
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Create post">
@@ -289,7 +290,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                     // Local blob preview, so it shows before the upload finishes.
                     <Image src={a.preview} alt="" fill unoptimized sizes="80px" className="object-cover" />
                   ) : (
-                    <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-3 to-black/80">
+                    <span className="absolute inset-0 grid place-items-center bg-black">
                       <PlayBadge size="sm" />
                     </span>
                   )}
@@ -308,9 +309,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                     aria-label="Remove attachment"
                     className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="size-3.5" aria-hidden>
-                      <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-                    </svg>
+                    <X size={14} aria-hidden />
                   </button>
                 </li>
               ))}
@@ -318,9 +317,9 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
           )}
 
           {showPoll && (
-            <div className="mt-4 rounded-xl border border-border bg-surface-2/50 p-4">
+            <div className="mt-4 rounded-card border border-border p-4">
               <div className="flex items-center justify-between pb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Poll options</span>
+                <span className="text-sm font-semibold text-fg">Poll options</span>
                 <button
                   type="button"
                   onClick={() => setShowPoll(false)}
@@ -337,7 +336,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                       onChange={(e) => updatePollOption(idx, e.target.value)}
                       placeholder={`Option ${idx + 1}`}
                       maxLength={POLL_OPTION_MAX}
-                      className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+                      className="h-10 w-full rounded-lg border border-input bg-surface px-3 text-base text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none md:text-sm"
                     />
                     {pollOptions.length > POLL_OPTIONS_MIN && (
                       <button
@@ -346,9 +345,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                         aria-label={`Remove option ${idx + 1}`}
                         className="grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-surface hover:text-danger"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
-                          <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-                        </svg>
+                        <X size={16} aria-hidden />
                       </button>
                     )}
                   </div>
@@ -358,9 +355,10 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
                 <button
                   type="button"
                   onClick={addPollOption}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                  className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-fg-muted hover:text-fg"
                 >
-                  + Add option
+                  <Plus size={16} aria-hidden />
+                  Add option
                 </button>
               )}
             </div>
@@ -415,7 +413,8 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="h-9 rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg focus:border-accent focus:outline-none"
+                aria-label="Category"
+                className="h-9 rounded-lg border border-input bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none"
               >
                 <option value="">No category</option>
                 {postable.map((c) => (

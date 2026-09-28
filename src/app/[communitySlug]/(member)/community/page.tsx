@@ -8,6 +8,7 @@ import {
   getCommunityAdminRole,
 } from '@/lib/community'
 import Link from 'next/link'
+import { CalendarDays } from 'lucide-react'
 import { getFeed } from '@/actions/posts'
 import { getLeaderboard } from '@/actions/leaderboard'
 import { getNextUpcomingEvent } from '@/actions/events'
@@ -105,7 +106,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
       <div className="min-w-0 space-y-4">
         {isAdmin && setupSteps.length > 0 && <SetupChecklist steps={setupSteps} />}
 
@@ -125,11 +126,13 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
         {nextEvent && (
           <Link
             href={`/${communitySlug}/calendar?event=${nextEvent.id}`}
-            className="flex items-center justify-center gap-1.5 py-1 text-center text-sm text-fg-muted transition-colors hover:text-fg"
+            className="flex min-h-11 items-center gap-2.5 rounded-card border border-border bg-surface px-4 text-sm text-fg-muted transition-colors hover:border-border-strong"
           >
-            <span aria-hidden>📅</span>
-            <span className="font-semibold text-fg">{nextEvent.title}</span>
-            <span>is happening <TimeAgo iso={nextEvent.startsAtISO} mode="future" /></span>
+            <CalendarDays size={18} aria-hidden className="shrink-0 text-fg-subtle" />
+            <span className="min-w-0 truncate">
+              <span className="font-semibold text-fg">{nextEvent.title}</span> is happening{' '}
+              <TimeAgo iso={nextEvent.startsAtISO} mode="future" />
+            </span>
           </Link>
         )}
 

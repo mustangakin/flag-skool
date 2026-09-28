@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SiteHeader } from '@/components/layout/site-header'
 import { JsonLd } from '@/components/seo/json-ld'
 import { appUrl } from '@/lib/app-url'
 import { PLATFORM_PLANS, TRIAL_DAYS } from '@/lib/plans'
@@ -65,21 +66,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-bg">
       <JsonLd data={aboutJsonLd()} />
-      <header className="border-b border-border">
-        <nav aria-label="Main navigation" className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="text-lg font-extrabold tracking-tight text-fg">
-            {BRAND_NAME}
-          </Link>
-          <div className="flex items-center gap-4 text-sm font-semibold">
-            <Link href="/discover" className="text-fg-muted transition-colors hover:text-fg">
-              Discover
-            </Link>
-            <Link href="/login" className="text-fg-muted transition-colors hover:text-fg">
-              Log in
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader user={null} />
 
       <main>
         <section aria-labelledby="about-heading" className="px-4 pb-14 pt-16 sm:px-6 sm:pt-24">

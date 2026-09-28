@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { prisma } from '@/lib/prisma'
-import { computeLevel } from '@/lib/gamification'
 import { getUserCommunities, mergeUserCommunities, type SwitcherCommunity } from '@/lib/community'
 import { getDiscoverCommunities } from '@/lib/discover'
 import { BASE_OPEN_GRAPH } from '@/lib/seo'
-import { DiscoverTopNav, type DiscoverNavUser } from '@/components/discover/discover-top-nav'
+import { SiteHeader } from '@/components/layout/site-header'
+import { getNavUser } from '@/lib/nav-user'
 import { DiscoverFilters } from '@/components/discover/discover-filters'
 import { DiscoverCard } from '@/components/discover/discover-card'
 import { YourCommunities } from '@/components/community/your-communities'
@@ -26,20 +25,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     openGraph: { ...BASE_OPEN_GRAPH, url: '/discover', title: DISCOVER_TITLE, description: DISCOVER_DESCRIPTION },
     // Filtered/search views are thin duplicates of the main listing.
     ...(category || q ? { robots: { index: false, follow: true } } : {}),
-  }
-}
-
-async function getNavUser(userId: string): Promise<DiscoverNavUser> {
-  const profile = await prisma.profile.findUnique({
-    where: { id: userId },
-    select: { full_name: true, handle: true, avatar_url: true, points: true },
-  })
-  if (!profile) return null
-  return {
-    name: profile.full_name ?? 'Member',
-    handle: profile.handle,
-    avatarUrl: profile.avatar_url,
-    level: computeLevel(profile.points),
   }
 }
 
@@ -64,7 +49,7 @@ export default async function DiscoverPage({ searchParams }: PageProps) {
 
   return (
     <div className="min-h-screen bg-bg">
-      <DiscoverTopNav user={navUser} />
+      <SiteHeader user={navUser} />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {/* Signed-in users see their own communities first (default view only),

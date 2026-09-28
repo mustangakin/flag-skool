@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { Bell } from 'lucide-react'
 import { getNotifications, markNotificationsRead, type NotificationView } from '@/actions/notifications'
 import { useOnClickOutside } from '@/hooks/use-on-click-outside'
 import { Avatar } from '@/components/ui/avatar'
@@ -50,36 +51,37 @@ export function NotificationsBell({ slug }: { slug: string }) {
         type="button"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
         onClick={toggle}
-        className="relative grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg"
+        className="relative grid size-10 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-5">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Bell aria-hidden />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.6rem] font-bold text-white">
+          <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold leading-none text-accent-fg tabular-nums ring-2 ring-bg">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-card border border-border bg-surface shadow-lg">
-          <div className="border-b border-border px-4 py-2.5">
+        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-pop">
+          <div className="border-b border-border px-4 py-3">
             <p className="text-sm font-semibold text-fg">Notifications</p>
           </div>
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-fg-subtle">Nothing yet.</p>
+              <p className="px-6 py-10 text-center text-sm text-fg-muted">Replies, mentions and new followers show up here.</p>
             ) : (
               items.map((n) => {
                 const inner = (
-                  <div className={`flex gap-3 px-4 py-3 ${n.read ? '' : 'bg-surface-2/50'}`}>
+                  <div className="relative flex gap-3 px-4 py-3 transition-colors hover:bg-surface-2">
+                    {!n.read && (
+                      <span aria-label="Unread" className="absolute left-1.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-accent" />
+                    )}
                     <Avatar src={n.actorAvatar} name={n.actorName} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-fg">
                         <span className="font-semibold">{n.actorName}</span> {n.text}
                       </p>
-                      <p className="text-xs text-fg-subtle">{relativeTime(n.createdAt)}</p>
+                      <p className="mt-0.5 text-caption text-fg-subtle">{relativeTime(n.createdAt)}</p>
                     </div>
                   </div>
                 )

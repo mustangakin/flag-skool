@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDiscoverCommunities } from '@/lib/discover'
 import { DISCOVER_CATEGORIES } from '@/lib/discover-categories'
-import { DiscoverTopNav } from '@/components/discover/discover-top-nav'
+import { SiteHeader } from '@/components/layout/site-header'
 import { DiscoverCard } from '@/components/discover/discover-card'
 import { Footer } from '@/components/layout/footer'
 import { TRIAL_DAYS } from '@/lib/plans'
@@ -94,7 +94,7 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-bg">
       <JsonLd data={homeJsonLd()} />
-      <DiscoverTopNav user={null} />
+      <SiteHeader user={null} />
 
       {/* Hero */}
       <section aria-labelledby="hero-heading" className="relative overflow-hidden px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24">

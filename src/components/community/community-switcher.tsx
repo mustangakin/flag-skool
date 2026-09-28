@@ -2,28 +2,10 @@
 
 import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { Check, ChevronsUpDown, Compass, Plus, Search } from 'lucide-react'
+import { CommunityIcon } from '@/components/community/community-icon'
 import { useOnClickOutside } from '@/hooks/use-on-click-outside'
 import type { SwitcherCommunity } from '@/lib/community'
-
-function CommunityIcon({ name, iconPath, size = 32 }: { name: string; iconPath: string | null; size?: number }) {
-  const cls = 'shrink-0 overflow-hidden rounded-lg'
-  if (iconPath) {
-    return (
-      <span className={`relative block ${cls}`} style={{ width: size, height: size }}>
-        <Image src={iconPath} alt="" fill className="object-cover" sizes={`${size}px`} />
-      </span>
-    )
-  }
-  return (
-    <span
-      className={`grid place-items-center ${cls} bg-accent font-bold text-accent-fg`}
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
-    >
-      {name.slice(0, 2).toUpperCase()}
-    </span>
-  )
-}
 
 /**
  * Top-left community switcher: current community + a dropdown with search,
@@ -55,62 +37,57 @@ export function CommunitySwitcher({
         aria-expanded={open}
         aria-label="Switch community"
         onClick={() => setOpen((v) => !v)}
-        className="flex shrink-0 items-center gap-2 rounded-lg py-1 pr-1.5 hover:bg-surface-2"
+        className="flex min-w-0 shrink items-center gap-2.5 rounded-lg p-1 pr-2 transition-colors hover:bg-surface-2"
       >
         <CommunityIcon name={current.name} iconPath={current.iconPath} />
-        <span className="hidden max-w-[14rem] truncate text-[0.95rem] font-semibold text-fg sm:inline">
+        <span className="max-w-[9rem] truncate font-display text-[1.0625rem] leading-none text-fg sm:max-w-[14rem]">
           {current.name}
         </span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 shrink-0 text-fg-subtle">
-          <path d="m8 9 4-4 4 4M16 15l-4 4-4-4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronsUpDown size={16} aria-hidden className="shrink-0 text-fg-subtle" />
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-2 w-80 overflow-hidden rounded-card border border-border bg-surface shadow-pop">
+        <div className="absolute left-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-pop">
           <div className="p-2">
             <div className="flex h-9 items-center gap-2 rounded-lg bg-surface-2 px-3">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 shrink-0 text-fg-subtle">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-              </svg>
+              <Search size={16} aria-hidden className="shrink-0 text-fg-subtle" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search"
-                className="h-full w-full bg-transparent text-sm text-fg placeholder:text-fg-subtle focus:outline-none"
+                placeholder="Find a community"
+                aria-label="Find a community"
+                className="h-full w-full bg-transparent text-base text-fg md:text-sm placeholder:text-fg-subtle focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="border-t border-border py-1">
+          <div className="border-t border-border p-1">
             <Link
               href="/create"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-fg hover:bg-surface-2"
+              className="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-sm text-fg hover:bg-surface-2"
             >
-              <span className="grid size-8 place-items-center rounded-lg bg-surface-2 text-lg text-fg-muted">+</span>
+              <span className="grid size-8 place-items-center rounded-lg border border-border text-fg-muted">
+                <Plus size={16} aria-hidden />
+              </span>
               Create a community
             </Link>
             <Link
               href="/discover"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-fg hover:bg-surface-2"
+              className="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-sm text-fg hover:bg-surface-2"
             >
-              <span className="grid size-8 place-items-center rounded-lg bg-surface-2 text-fg-muted">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-4">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m15 9-3.5 1.5L10 14l3.5-1.5L15 9Z" strokeLinejoin="round" />
-                </svg>
+              <span className="grid size-8 place-items-center rounded-lg border border-border text-fg-muted">
+                <Compass size={16} aria-hidden />
               </span>
               Discover communities
             </Link>
           </div>
 
-          <div className="max-h-72 overflow-y-auto border-t border-border py-1">
+          <div className="max-h-72 overflow-y-auto border-t border-border p-1">
             {filtered.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-fg-subtle">No communities found.</p>
+              <p className="px-3 py-3 text-sm text-fg-muted">No community by that name.</p>
             ) : (
               filtered.map((c) => {
                 const active = c.slug === current.slug
@@ -122,12 +99,13 @@ export function CommunitySwitcher({
                     rel={active ? undefined : 'noopener noreferrer'}
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'true' : undefined}
-                    className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors ${
-                      active ? 'bg-accent/15 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+                    className={`flex min-h-11 items-center gap-2.5 rounded-md px-2 text-sm transition-colors ${
+                      active ? 'bg-surface-2 font-semibold text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
                     }`}
                   >
                     <CommunityIcon name={c.name} iconPath={c.iconPath} />
-                    <span className="min-w-0 truncate">{c.name}</span>
+                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                    {active && <Check size={16} aria-hidden className="shrink-0 text-fg" />}
                   </Link>
                 )
               })

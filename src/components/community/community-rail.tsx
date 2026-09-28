@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { Plus } from 'lucide-react'
+import { BrandGlyph } from '@/components/layout/brand-mark'
+import { CommunityIcon } from '@/components/community/community-icon'
 import type { SwitcherCommunity } from '@/lib/community'
 
 function RailIcon({ community, active }: { community: SwitcherCommunity; active: boolean }) {
@@ -13,25 +15,28 @@ function RailIcon({ community, active }: { community: SwitcherCommunity; active:
       title={community.name}
       aria-label={community.name}
       aria-current={active ? 'true' : undefined}
-      className={`group relative grid size-11 place-items-center overflow-hidden rounded-xl transition-all ${
-        active ? 'ring-2 ring-accent' : 'opacity-80 hover:opacity-100'
-      }`}
+      className="group relative grid place-items-center"
     >
-      {community.iconPath ? (
-        <Image src={community.iconPath} alt="" fill className="object-cover" sizes="44px" />
-      ) : (
-        <span className="grid size-full place-items-center bg-accent text-sm font-bold text-accent-fg">
-          {community.name.slice(0, 2).toUpperCase()}
-        </span>
-      )}
+      {/* Active marker: a short ink bar on the rail edge, Linear-style. */}
+      <span
+        aria-hidden
+        className={`absolute -left-2.5 h-5 w-1 rounded-r-full bg-fg transition-opacity ${
+          active ? 'opacity-100' : 'opacity-0 group-hover:opacity-30'
+        }`}
+      />
+      <CommunityIcon
+        name={community.name}
+        iconPath={community.iconPath}
+        size={40}
+        className={active ? '' : 'opacity-70 transition-opacity group-hover:opacity-100'}
+      />
     </Link>
   )
 }
 
 /**
  * Persistent left rail (lg+) of every community the user belongs to (owned and
- * joined), plus a create button. Sits in the left margin outside the centered
- * content column.
+ * joined), plus a create button. Dimmer than the content so the page leads.
  */
 export function CommunityRail({
   communities,
@@ -45,19 +50,24 @@ export function CommunityRail({
   return (
     <nav
       aria-label="Your communities"
-      className="fixed left-0 top-0 z-30 hidden h-screen w-16 flex-col items-center gap-2 border-r border-border bg-bg pt-[4.5rem] lg:flex"
+      className="fixed left-0 top-0 z-30 hidden h-screen w-16 flex-col items-center border-r border-border bg-sidebar lg:flex"
     >
-      {communities.map((c) => (
-        <RailIcon key={c.id} community={c} active={c.slug === activeSlug} />
-      ))}
-      <Link
-        href="/create"
-        title="Create a community"
-        aria-label="Create a community"
-        className="grid size-11 place-items-center rounded-xl border border-dashed border-border-strong text-xl text-fg-muted transition-colors hover:border-link hover:text-fg"
-      >
-        +
+      <Link href="/discover" aria-label="Flag Skool home" className="grid h-14 w-full place-items-center">
+        <BrandGlyph className="size-7" />
       </Link>
+      <div className="scrollbar-none flex w-full flex-1 flex-col items-center gap-2.5 overflow-y-auto border-t border-border pt-3">
+        {communities.map((c) => (
+          <RailIcon key={c.id} community={c} active={c.slug === activeSlug} />
+        ))}
+        <Link
+          href="/create"
+          title="Create a community"
+          aria-label="Create a community"
+          className="grid size-10 shrink-0 place-items-center rounded-card border border-dashed border-border-strong text-fg-subtle transition-colors hover:border-fg-subtle hover:text-fg"
+        >
+          <Plus size={18} aria-hidden />
+        </Link>
+      </div>
     </nav>
   )
 }

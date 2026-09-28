@@ -15,6 +15,7 @@ import { isPaystackConfigured } from '@/lib/paystack'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { CommunityTabs } from '@/components/community/community-tabs'
 import { CommunityRail } from '@/components/community/community-rail'
+import { MobileTabBar } from '@/components/layout/mobile-tab-bar'
 import { TrialBanner } from '@/components/community/trial-banner'
 import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
@@ -157,7 +158,8 @@ export default async function CommunityLayout({
         <TrialBanner slug={community.slug} daysLeft={trialDaysLeft} />
       )}
       <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">{children}</main>
+      <MobileTabBar slug={community.slug} hiddenKeys={hiddenTabKeys} />
       {isAdmin && <SettingsModal community={settings} role={adminRole} />}
     </div>
   )

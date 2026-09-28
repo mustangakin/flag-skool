@@ -8,12 +8,13 @@
  *   2. Semantic (--app-*): what components mean, flipped per theme by
  *      <html data-theme>, which the init script in src/lib/theme.ts always sets
  *      before paint.
- *   3. Tailwind utilities via @theme: bg-bg, bg-surface, text-fg-muted,
+ *   3. Tailwind utilities via @theme inline (utilities read --app-* directly, so a
+ *      nested data-theme re-themes its subtree): bg-bg, bg-surface, text-fg-muted,
  *      border-border, bg-accent, text-link, bg-sidebar, shadow-pop, font-display…
  *
  * Components read semantic utilities only — never primitives or raw palette classes.
  */
-@theme {
+@theme inline {
   --color-bg: var(--app-bg);
   --color-surface: var(--app-surface);
   --color-surface-2: var(--app-surface-2);

@@ -7,6 +7,7 @@ import { GifPanel } from './gif-panel'
 import { toSafeLink } from '@/lib/links'
 import { parseVideoUrl, type VideoRef } from '@/lib/about-media'
 import { fieldControlClasses } from '@/components/ui/field'
+import { ChartColumn, Link2, Paperclip, Smile, SquarePlay, type LucideIcon } from 'lucide-react'
 
 type Panel = 'link' | 'video' | 'emoji' | 'gif'
 
@@ -28,34 +29,13 @@ type ComposerToolbarProps = {
   isMediaFull: boolean
 }
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-
 const ICONS = {
-  attach: (
-    <path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" {...stroke} />
-  ),
-  link: (
-    <>
-      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" {...stroke} />
-      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" {...stroke} />
-    </>
-  ),
-  video: (
-    <>
-      <rect x="2.5" y="5" width="19" height="14" rx="4" {...stroke} />
-      <path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" />
-    </>
-  ),
-  poll: <path d="M5 20V11m7 9V4m7 16v-6M3 20h18" {...stroke} />,
-  emoji: (
-    <>
-      <circle cx="12" cy="12" r="9" {...stroke} />
-      <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" {...stroke} />
-      <circle cx="9" cy="10" r="1" fill="currentColor" />
-      <circle cx="15" cy="10" r="1" fill="currentColor" />
-    </>
-  ),
-}
+  attach: Paperclip,
+  link: Link2,
+  video: SquarePlay,
+  poll: ChartColumn,
+  emoji: Smile,
+} satisfies Record<string, LucideIcon>
 
 function ToolbarButton({ label, onClick, disabled, isActive, children }: {
   label: string
@@ -83,11 +63,8 @@ function ToolbarButton({ label, onClick, disabled, isActive, children }: {
 }
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
-  return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-      {ICONS[name]}
-    </svg>
-  )
+  const Glyph = ICONS[name]
+  return <Glyph size={20} aria-hidden />
 }
 
 /**

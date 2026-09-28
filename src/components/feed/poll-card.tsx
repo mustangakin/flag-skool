@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { votePoll } from '@/actions/posts'
 import type { PollView } from '@/types/feed'
 import { calculatePollOptions } from '@/lib/poll'
+import { Check } from 'lucide-react'
 
 type PollCardProps = {
   poll: PollView
@@ -78,27 +79,16 @@ export function PollCard({ poll }: PollCardProps) {
             >
               {/* Animated progress bar fill */}
               <div
-                className={`absolute inset-y-0 left-0 transition-all duration-500 ${
-                  isSelected ? 'bg-accent/20' : 'bg-surface-3/80'
+                className={`absolute inset-0 origin-left transition-transform duration-240 ease-out ${
+                  isSelected ? 'bg-accent-soft' : 'bg-surface-2'
                 }`}
-                style={{ width: `${opt.percentage}%` }}
+                style={{ transform: `scaleX(${opt.percentage / 100})` }}
               />
 
               <div className="relative flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2 truncate">
                   {isSelected && (
-                    <svg
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      className="size-4 shrink-0 text-accent"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 0 1 0 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 1.414-1.414L8 12.586l7.293-7.293a1 1 0 0 1 1.414 0Z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
+                    <Check size={16} className="shrink-0 text-fg" aria-hidden />
                   )}
                   <span className="truncate">{opt.text}</span>
                 </span>

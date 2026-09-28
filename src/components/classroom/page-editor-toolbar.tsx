@@ -1,5 +1,7 @@
 'use client'
 
+import { Image as ImageIcon, Link2, List, ListOrdered, Minus, SquareTerminal } from 'lucide-react'
+
 type ToolbarAction =
   | 'h1' | 'h2' | 'h3' | 'h4'
   | 'bold' | 'italic' | 'strike' | 'code'
@@ -36,21 +38,14 @@ export function PageEditorToolbar({ onAction, isUploadingImage, hasVideo }: Page
         action: 'bullets',
         label: 'Bulleted list',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={ICON} aria-hidden>
-            <path d="M9 6h11M9 12h11M9 18h11" />
-            <circle cx="4.5" cy="6" r="1" fill="currentColor" />
-            <circle cx="4.5" cy="12" r="1" fill="currentColor" />
-            <circle cx="4.5" cy="18" r="1" fill="currentColor" />
-          </svg>
+          <List size={18} aria-hidden />
         ),
       },
       {
         action: 'numbers',
         label: 'Numbered list',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={ICON} aria-hidden>
-            <path d="M10 6h10M10 12h10M10 18h10M4 5h1v4M4 15h2l-2 3h2" />
-          </svg>
+          <ListOrdered size={18} aria-hidden />
         ),
       },
       { action: 'quote', label: 'Quote', icon: <span className="font-serif text-base leading-none">&ldquo;</span> },
@@ -58,10 +53,7 @@ export function PageEditorToolbar({ onAction, isUploadingImage, hasVideo }: Page
         action: 'codeblock',
         label: 'Code block',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={ICON} aria-hidden>
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="m7 10 3 2-3 2M12 15h4" />
-          </svg>
+          <SquareTerminal size={18} aria-hidden />
         ),
       },
     ],
@@ -70,30 +62,21 @@ export function PageEditorToolbar({ onAction, isUploadingImage, hasVideo }: Page
         action: 'image',
         label: isUploadingImage ? 'Uploading image…' : 'Image',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={ICON} aria-hidden>
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="m21 15-5-5L5 21" />
-          </svg>
+          <ImageIcon size={18} aria-hidden />
         ),
       },
       {
         action: 'link',
         label: 'Link',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={ICON} aria-hidden>
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
+          <Link2 size={18} aria-hidden />
         ),
       },
       {
         action: 'divider',
         label: 'Divider',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={ICON} aria-hidden>
-            <path d="M4 12h16" />
-          </svg>
+          <Minus size={18} aria-hidden />
         ),
       },
       {

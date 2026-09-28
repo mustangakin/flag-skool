@@ -33,7 +33,7 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
                 {post.category && (
                   <>
                     {' · '}
-                    {post.category.emoji ? `${post.category.emoji} ` : ''}
+                    {post.category.emoji && <span className="mr-1">{post.category.emoji}</span>}
                     {post.category.name}
                   </>
                 )}

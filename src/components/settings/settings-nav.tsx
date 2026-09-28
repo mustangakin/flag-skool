@@ -20,7 +20,7 @@ export function SettingsNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Settings">
+    <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 scrollbar-none lg:mx-0 lg:flex-col lg:px-0" aria-label="Settings">
       {ITEMS.map((item) => {
         const active = pathname === item.href
         return (
@@ -28,12 +28,12 @@ export function SettingsNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`flex items-center justify-between whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              active ? 'bg-accent text-accent-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+            className={`flex h-9 shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
+              active ? 'bg-surface-2 font-semibold text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
             }`}
           >
             {item.label}
-            {item.soon && <span className="ml-2 text-xs text-fg-subtle">Soon</span>}
+            {item.soon && <span className="text-caption text-fg-subtle">Soon</span>}
           </Link>
         )
       })}

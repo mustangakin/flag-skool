@@ -6,8 +6,8 @@ export default function CommunitiesSettingsPage() {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-fg">Communities</h1>
-        <span className="rounded-pill border border-border bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-fg-muted">
+        <h1 className="text-title-lg text-fg">Communities</h1>
+        <span className="inline-flex h-6 items-center rounded-md bg-surface-2 px-2 text-caption font-semibold text-fg-muted">
           Coming soon
         </span>
       </div>

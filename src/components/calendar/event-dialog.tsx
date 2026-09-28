@@ -16,6 +16,8 @@ import {
 } from '@/lib/event-details'
 import { EventFormModal } from './event-form-modal'
 import { LocationIcon } from './location-icon'
+import { CalendarDays, CalendarPlus, ChevronDown, X } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
 
 type EventDialogProps = {
   event: EventView
@@ -74,27 +76,22 @@ export function EventDialog({ event, timeZone, closeHref, shareUrl, isAdmin }: E
 
       <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
-          <h2 id="event-dialog-title" className="text-xl font-bold text-fg">
+          <h2 id="event-dialog-title" className="text-title-lg text-fg">
             {event.title}
           </h2>
           <button
             type="button"
             aria-label="Close"
             onClick={close}
-            className="-mr-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
+            className="-mr-2 -mt-1 grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5">
-              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-            </svg>
+            <X size={20} aria-hidden />
           </button>
         </div>
 
         <div className="mt-5 flex gap-3">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="mt-0.5 size-5 shrink-0 text-fg-muted" aria-hidden>
-            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-            <path d="M3.5 10h17M8 3v4M16 3v4" strokeLinecap="round" />
-          </svg>
-          <div className="text-[0.95rem]">
+          <CalendarDays size={20} aria-hidden className="mt-0.5 shrink-0 text-fg-muted" />
+          <div className="text-sm">
             <p className="text-fg">{event.rangeLabel}</p>
             <p className="text-fg-subtle">{timeZoneCity(timeZone)} time</p>
           </div>
@@ -158,7 +155,7 @@ function AddToCalendar({ invite }: { invite: CalendarEventInput }) {
   const ref = useRef<HTMLDivElement>(null)
   useOnClickOutside(ref, () => setOpen(false), open)
 
-  const itemClass = 'flex w-full items-center px-4 py-3 text-left text-sm text-fg hover:bg-surface-2'
+  const itemClass = 'flex min-h-11 w-full items-center rounded-md px-3 text-left text-sm text-fg hover:bg-surface-2'
 
   return (
     <div ref={ref} className="relative mt-7">
@@ -167,19 +164,14 @@ function AddToCalendar({ invite }: { invite: CalendarEventInput }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-accent text-sm font-bold uppercase tracking-wide text-accent-fg transition-colors hover:bg-accent-hover"
+        className={`${buttonClasses({ size: 'lg' })} w-full`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
-          <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-          <path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" strokeLinecap="round" />
-        </svg>
+        <CalendarPlus size={20} aria-hidden />
         Add to calendar
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden>
-          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronDown size={16} aria-hidden className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute inset-x-0 bottom-full z-10 mb-2 overflow-hidden rounded-lg border border-border bg-surface shadow-pop">
+        <div role="menu" className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-card border border-border bg-surface p-1 shadow-pop">
           <a role="menuitem" href={googleCalendarUrl(invite)} target="_blank" rel="noopener noreferrer" className={itemClass} onClick={() => setOpen(false)}>
             Google Calendar
           </a>

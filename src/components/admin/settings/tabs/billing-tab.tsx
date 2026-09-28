@@ -118,7 +118,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
 
       {/* Payment method */}
       <div>
-        <h3 className="mb-2 text-sm font-bold text-fg">Payment method</h3>
+        <h3 className="mb-2 text-sm font-semibold text-fg">Payment method</h3>
         {community.hasCard ? (
           <div className="flex items-center justify-between rounded-card border border-border bg-surface p-4">
             <p className="text-sm font-medium text-fg">
@@ -140,7 +140,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
 
       {/* Change plan */}
       <div>
-        <h3 className="mb-2 text-sm font-bold text-fg">Plan</h3>
+        <h3 className="mb-2 text-sm font-semibold text-fg">Plan</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           {(['basic', 'pro'] as const).map((planId) => {
             const plan = PLATFORM_PLANS[planId]

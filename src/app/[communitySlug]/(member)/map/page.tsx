@@ -4,5 +4,5 @@ import { ComingSoon } from '@/components/community/coming-soon'
 export const metadata: Metadata = { title: 'Map' }
 
 export default function MapPage() {
-  return <ComingSoon title="Member map" description="See where members are around the world — coming soon." />
+  return <ComingSoon title="Member map" description="See where members are around the world." />
 }

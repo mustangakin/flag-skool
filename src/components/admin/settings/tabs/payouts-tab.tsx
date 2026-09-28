@@ -195,15 +195,15 @@ export function PayoutsTab({ community }: { community: CommunitySettings }) {
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Net earned</p>
-              <p className="mt-1 text-xl font-bold text-fg">{formatNaira(summary?.netEarnedKobo ?? 0)}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.netEarnedKobo ?? 0)}</p>
             </div>
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Platform fees</p>
-              <p className="mt-1 text-xl font-bold text-fg">{formatNaira(summary?.platformFeesKobo ?? 0)}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.platformFeesKobo ?? 0)}</p>
             </div>
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Paying members</p>
-              <p className="mt-1 text-xl font-bold text-fg">{summary?.payingMembers ?? 0}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{summary?.payingMembers ?? 0}</p>
             </div>
           </div>
         </div>

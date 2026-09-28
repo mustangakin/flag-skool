@@ -184,7 +184,7 @@ export function EventFormModal({ onClose, timeZone, defaultDay, event, onSaved }
   return (
     <Modal open onClose={onClose} title={event ? 'Edit event' : 'Add event'} className="max-w-3xl">
       <div className="p-5 sm:p-8">
-        <h2 className="text-xl font-bold text-fg">{event ? 'Edit event' : 'Add event'}</h2>
+        <h2 className="text-title-lg text-fg">{event ? 'Edit event' : 'Add event'}</h2>
 
         <div className="mt-5">
           <input

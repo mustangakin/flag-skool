@@ -32,7 +32,7 @@ export default async function AccountSettingsPage({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="mb-1 text-xl font-bold text-fg">Account</h1>
+        <h1 className="mb-1 text-title-lg text-fg">Account</h1>
         <p className="text-sm text-fg-muted">{user.email}</p>
       </div>
 

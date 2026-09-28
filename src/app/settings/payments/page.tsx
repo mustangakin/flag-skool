@@ -5,6 +5,8 @@ import { prisma } from '@/lib/prisma'
 import { getViewerProfile } from '@/lib/community'
 import { formatNaira } from '@/lib/utils'
 import { formatEventWhen } from '@/lib/dates'
+import { Receipt } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 
 export const metadata: Metadata = { title: 'Payment history — Settings' }
 
@@ -30,9 +32,11 @@ export default async function PaymentHistoryPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-xl font-bold text-fg">Payment history</h1>
+      <h1 className="mb-6 text-title-lg text-fg">Payment history</h1>
       {payments.length === 0 ? (
-        <p className="text-sm text-fg-subtle">No payments yet.</p>
+        <div className="rounded-card border border-border">
+          <EmptyState icon={Receipt} title="No payments yet" description="Receipts for memberships and courses you buy show up here." />
+        </div>
       ) : (
         <ul className="divide-y divide-border rounded-card border border-border">
           {payments.map((p) => (
@@ -41,11 +45,11 @@ export default async function PaymentHistoryPage() {
                 <p className="text-sm font-medium text-fg">
                   {p.kind === 'membership' ? 'Community membership' : (p.course?.title ?? 'Course')}
                 </p>
-                <p className="text-xs text-fg-subtle">
+                <p className="text-caption text-fg-subtle">
                   {p.paid_at ? formatEventWhen(p.paid_at, viewer?.timezone ?? 'UTC') : '—'}
                 </p>
               </div>
-              <span className="text-sm font-semibold text-fg">{formatNaira(p.amount_kobo)}</span>
+              <span className="text-sm font-semibold tabular-nums text-fg">{formatNaira(p.amount_kobo)}</span>
             </li>
           ))}
         </ul>

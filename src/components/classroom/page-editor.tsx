@@ -465,7 +465,7 @@ export function PageEditor({
 
       {(resources.length > 0 || upload?.kind === 'file') && (
         <section className="mt-8 border-t border-border pt-5">
-          <h4 className="text-sm font-bold text-fg">Resources</h4>
+          <h4 className="text-sm font-semibold text-fg">Resources</h4>
           <ul className="mt-3 space-y-2">
             {resources.map((res, i) => (
               <li
@@ -501,7 +501,7 @@ export function PageEditor({
       {showTranscript && (
         <section className="mt-8 border-t border-border pt-5">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-fg">Transcript</h4>
+            <h4 className="text-sm font-semibold text-fg">Transcript</h4>
             <button
               type="button"
               onClick={() => {

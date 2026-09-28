@@ -1,12 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — Skool-style UX, polished (ALX-grade) surface treatment.
+ * Flag Skool design tokens — "Calm Studio, Warm Ledger". See DESIGN.md.
  *
- * Semantic Tailwind color tokens resolve through CSS variables so the whole
- * palette flips by a single [data-theme] attribute on <html> with no `dark:`
- * variants. Utilities: bg-bg, bg-surface, text-fg-muted, border-border,
- * text-link, bg-accent, shadow-card, etc.
+ * Three layers:
+ *   1. Primitives: warm "paper" neutrals (--n-*) and FlagIQ red (--brand-*), OKLCH.
+ *   2. Semantic (--app-*): what components mean, flipped per theme by
+ *      <html data-theme>, which the init script in src/lib/theme.ts always sets
+ *      before paint.
+ *   3. Tailwind utilities via @theme: bg-bg, bg-surface, text-fg-muted,
+ *      border-border, bg-accent, text-link, bg-sidebar, shadow-pop, font-display…
+ *
+ * Components read semantic utilities only — never primitives or raw palette classes.
  */
 @theme {
   --color-bg: var(--app-bg);
@@ -15,105 +20,175 @@
   --color-surface-3: var(--app-surface-3);
   --color-border: var(--app-border);
   --color-border-strong: var(--app-border-strong);
+  /* Form-control boundary: meets 3:1 against surface (WCAG 1.4.11). */
+  --color-input: var(--app-input);
   --color-fg: var(--app-fg);
   --color-fg-muted: var(--app-fg-muted);
   --color-fg-subtle: var(--app-fg-subtle);
   --color-accent: var(--app-accent);
   --color-accent-hover: var(--app-accent-hover);
   --color-accent-fg: var(--app-accent-fg);
+  --color-accent-soft: var(--app-accent-soft);
   --color-link: var(--app-link);
   --color-link-hover: var(--app-link-hover);
+  --color-sidebar: var(--app-sidebar);
+  --color-sidebar-fg: var(--app-sidebar-fg);
   --color-pin: var(--app-pin);
   --color-online: var(--app-online);
   --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
   --color-danger: var(--app-danger);
+  --color-streak: var(--app-streak);
 
-  --radius-card: 0.875rem;
+  /* Radius: xs 4 · sm 4 · md 6 · lg 8 · card/xl 10 · 2xl 16 (sheets, modals, video) */
+  --radius-xs: 0.25rem;
+  --radius-xl: 0.625rem;
+  --radius-card: 0.625rem;
   --radius-pill: 999px;
 
+  /* Elevation: 0 = border only (shadow-card), 1 = popovers (shadow-pop), 2 = modals */
   --shadow-card: var(--app-shadow-card);
   --shadow-pop: var(--app-shadow-pop);
+  --shadow-modal: var(--app-shadow-modal);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Two UI weights only (400/600): "bold" and "extrabold" resolve to 600. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Type scale (mobile → desktop via clamp). Display face for display-*, title-lg, stat. */
+  --text-display-xl: clamp(2.25rem, 1.55rem + 3vw, 3.5rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-lg: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-title-lg: clamp(1.5rem, 1.32rem + 0.75vw, 1.875rem);
+  --text-title-lg--line-height: 1.2;
+  --text-title-lg--letter-spacing: -0.02em;
+  --text-title-md: clamp(1.25rem, 1.21rem + 0.17vw, 1.375rem);
+  --text-title-md--line-height: 1.3;
+  --text-title-md--letter-spacing: -0.01em;
+  --text-title-sm: 1.0625rem;
+  --text-title-sm--line-height: 1.35;
+  --text-caption: 0.78125rem;
+  --text-caption--line-height: 1.4;
+  --text-stat: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.02em;
+
+  /* Motion: 120 press/hover · 180 menus/tabs · 240 sheets. No bounce, ever. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Light — FlagIQ palette: warm cream ground, near-black text, red→orange accent */
+/* 1) PRIMITIVES */
+:root {
+  /* Warm neutral "paper" scale (slight yellow-brown undertone) */
+  --n-0: oklch(0.995 0.003 85);
+  --n-50: oklch(0.982 0.005 85);
+  --n-100: oklch(0.962 0.006 85);
+  --n-200: oklch(0.925 0.008 80);
+  --n-300: oklch(0.87 0.009 80);
+  --n-400: oklch(0.715 0.01 75);
+  --n-500: oklch(0.575 0.01 70);
+  --n-600: oklch(0.47 0.01 70);
+  --n-700: oklch(0.37 0.01 65);
+  --n-800: oklch(0.27 0.009 65);
+  --n-900: oklch(0.205 0.008 60);
+  --n-950: oklch(0.16 0.007 60);
+
+  /* FlagIQ red (#dc2626 = brand-600), hue 27 */
+  --brand-50: oklch(0.971 0.013 27);
+  --brand-100: oklch(0.936 0.032 27);
+  --brand-300: oklch(0.808 0.114 27);
+  --brand-400: oklch(0.704 0.165 25);
+  --brand-500: oklch(0.637 0.205 27);
+  --brand-600: oklch(0.577 0.215 27);
+  --brand-700: oklch(0.505 0.19 27);
+  --brand-900: oklch(0.396 0.13 26);
+
+  /* Functional hues — always paired with an icon or text, never colour alone */
+  --green-600: oklch(0.55 0.14 150);
+  --green-400: oklch(0.72 0.16 150);
+  --amber-500: oklch(0.76 0.15 75);
+  --rose-600: oklch(0.55 0.2 12);
+  --rose-400: oklch(0.72 0.16 12);
+  --ember-500: oklch(0.7 0.18 45);
+}
+
+/* 2) SEMANTIC — light */
 :root,
 [data-theme="light"] {
-  --app-bg: #f7f4ee;
-  --app-surface: #ffffff;
-  --app-surface-2: #f0ede5;
-  --app-surface-3: #e5e1d8;
-  --app-border: #e5e1d8;
-  --app-border-strong: #d1ccc1;
-  --app-fg: #111111;
-  --app-fg-muted: #5c5c5c;
-  --app-fg-subtle: #909090;
-  --app-accent: #dc2626;
-  --app-accent-hover: #b91c1c;
-  --app-accent-fg: #ffffff;
-  --app-link: #dc2626;
-  --app-link-hover: #b91c1c;
-  --app-pin: #f97316;
-  --app-online: #22c55e;
-  --app-success: #16a34a;
-  --app-danger: #e11d48;
-  --app-shadow-card: 0 1px 2px rgba(17, 17, 17, 0.04), 0 1px 3px rgba(17, 17, 17, 0.06);
-  --app-shadow-pop: 0 4px 12px rgba(17, 17, 17, 0.1), 0 2px 4px rgba(17, 17, 17, 0.06);
+  color-scheme: light;
+  --app-bg: var(--n-50);
+  --app-surface: var(--n-0);
+  --app-surface-2: var(--n-100);
+  --app-surface-3: var(--n-200);
+  --app-border: var(--n-200);
+  --app-border-strong: var(--n-300);
+  --app-input: oklch(0.66 0.01 75);
+  --app-fg: var(--n-900);
+  --app-fg-muted: var(--n-600);
+  --app-fg-subtle: oklch(0.53 0.01 70);
+  --app-accent: var(--brand-600);
+  --app-accent-hover: var(--brand-700);
+  --app-accent-fg: var(--n-0);
+  --app-accent-soft: var(--brand-50);
+  --app-link: var(--brand-700);
+  --app-link-hover: var(--brand-900);
+  --app-sidebar: var(--n-100);
+  --app-sidebar-fg: var(--n-600);
+  --app-pin: var(--ember-500);
+  --app-online: var(--green-600);
+  --app-success: var(--green-600);
+  --app-warning: var(--amber-500);
+  --app-danger: var(--rose-600);
+  --app-streak: var(--ember-500);
+  --app-shadow-card: 0 0 #0000;
+  --app-shadow-pop: 0 1px 2px oklch(0 0 0 / 0.06), 0 4px 12px oklch(0 0 0 / 0.06);
+  --app-shadow-modal: 0 8px 32px oklch(0 0 0 / 0.12);
 }
 
-/* Dark — FlagIQ's slate-950/900 ground, same red→orange accent, brightened for contrast */
+/* 2b) SEMANTIC — dark: warm near-black, never pure #000; surfaces rise by lightness */
 [data-theme="dark"] {
-  --app-bg: #020617;
-  --app-surface: #0f172a;
-  --app-surface-2: #1e293b;
-  --app-surface-3: #334155;
-  --app-border: #1e293b;
-  --app-border-strong: #475569;
-  --app-fg: #f1f5f9;
-  --app-fg-muted: #94a3b8;
-  --app-fg-subtle: #64748b;
-  --app-accent: #ef4444;
-  --app-accent-hover: #f87171;
-  --app-accent-fg: #ffffff;
-  --app-link: #f87171;
-  --app-link-hover: #fca5a5;
-  --app-pin: #fb923c;
-  --app-online: #2ecc71;
-  --app-success: #2ecc71;
-  --app-danger: #fb7185;
-  --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --app-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+  --app-bg: var(--n-950);
+  --app-surface: oklch(0.195 0.008 60);
+  --app-surface-2: oklch(0.25 0.008 60);
+  --app-surface-3: oklch(0.3 0.008 60);
+  --app-border: oklch(0.285 0.008 60);
+  --app-border-strong: oklch(0.36 0.008 60);
+  --app-input: oklch(0.5 0.008 60);
+  --app-fg: var(--n-100);
+  --app-fg-muted: var(--n-400);
+  --app-fg-subtle: oklch(0.63 0.01 70);
+  --app-accent: var(--brand-600);
+  --app-accent-hover: var(--brand-500);
+  --app-accent-fg: var(--n-0);
+  --app-accent-soft: oklch(0.28 0.06 27);
+  --app-link: var(--brand-400);
+  --app-link-hover: var(--brand-300);
+  --app-sidebar: oklch(0.175 0.007 60);
+  --app-sidebar-fg: var(--n-400);
+  --app-pin: var(--ember-500);
+  --app-online: var(--green-400);
+  --app-success: var(--green-400);
+  --app-warning: var(--amber-500);
+  --app-danger: var(--rose-400);
+  --app-streak: var(--ember-500);
+  --app-shadow-card: 0 0 #0000;
+  --app-shadow-pop: 0 4px 16px oklch(0 0 0 / 0.4);
+  --app-shadow-modal: 0 12px 40px oklch(0 0 0 / 0.55);
 }
 
-/* System preference before any explicit choice is stored */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --app-bg: #020617;
-    --app-surface: #0f172a;
-    --app-surface-2: #1e293b;
-    --app-surface-3: #334155;
-    --app-border: #1e293b;
-    --app-border-strong: #475569;
-    --app-fg: #f1f5f9;
-    --app-fg-muted: #94a3b8;
-    --app-fg-subtle: #64748b;
-    --app-accent: #ef4444;
-    --app-accent-hover: #f87171;
-    --app-accent-fg: #ffffff;
-    --app-link: #f87171;
-    --app-link-hover: #fca5a5;
-    --app-pin: #fb923c;
-    --app-online: #2ecc71;
-    --app-success: #2ecc71;
-    --app-danger: #fb7185;
-    --app-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --app-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
-  }
-}
-
-/* Base reset */
+/* Base */
 *,
 *::before,
 *::after {
@@ -124,20 +199,32 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background-color: var(--app-bg);
   color: var(--app-fg);
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-sans);
   min-height: 100vh;
-  letter-spacing: -0.01em;
 }
 
-/* Focus ring — keyboard only */
+/* Page titles and hero lines speak in the display face; UI headings stay in the UI face. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Focus ring — keyboard only, never removed */
 :focus-visible {
   outline: 2px solid var(--app-accent);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--app-accent-soft);
+  color: var(--app-fg);
 }
 
 /* Scrollbar */
@@ -156,60 +243,107 @@ body {
   background: var(--app-fg-subtle);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Numbers: stats in the display face; every count, price and time is tabular. */
+@utility stat {
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one allowed small label style: sentence case, never ALL CAPS. */
+@utility eyebrow {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--app-fg-subtle);
+}
+
+/* Safe-area padding for the mobile tab bar and sticky bottom bars. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /*
  * Classroom page body. The page editor (contentEditable) writes plain tags with
  * no utility classes, so the viewer and the editor share these rules and a page
  * looks the same while editing as after saving. Tokens only: both themes work.
  */
 .lesson-prose {
-  color: var(--app-fg-muted);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  color: var(--app-fg);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 68ch;
   overflow-wrap: anywhere;
 }
-.lesson-prose > * + * { margin-top: 0.75em; }
+.lesson-prose > * + * { margin-top: 0.85em; }
 .lesson-prose h1,
 .lesson-prose h2,
 .lesson-prose h3,
 .lesson-prose h4 {
   color: var(--app-fg);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  margin-top: 1.25em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin-top: 1.5em;
 }
-.lesson-prose h1 { font-size: 1.5rem; }
-.lesson-prose h2 { font-size: 1.25rem; }
+.lesson-prose h1,
+.lesson-prose h2 { font-family: var(--font-display); }
+.lesson-prose h1 { font-size: 1.625rem; }
+.lesson-prose h2 { font-size: 1.3125rem; }
 .lesson-prose h3 { font-size: 1.0625rem; }
-.lesson-prose h4 { font-size: 0.9375rem; }
+.lesson-prose h4 { font-size: 1rem; }
 .lesson-prose > :first-child { margin-top: 0; }
 .lesson-prose strong, .lesson-prose b { color: var(--app-fg); font-weight: 600; }
 .lesson-prose a { color: var(--app-link); text-decoration: underline; text-underline-offset: 2px; }
 .lesson-prose a:hover { color: var(--app-link-hover); }
 .lesson-prose ul { list-style: disc; padding-left: 1.25rem; }
 .lesson-prose ol { list-style: decimal; padding-left: 1.25rem; }
-.lesson-prose li + li { margin-top: 0.25em; }
+.lesson-prose li + li { margin-top: 0.3em; }
+.lesson-prose li::marker { color: var(--app-fg-subtle); }
 .lesson-prose blockquote {
-  border-left: 3px solid var(--app-accent);
-  padding-left: 0.875rem;
-  font-style: italic;
+  border-left: 2px solid var(--app-border-strong);
+  padding-left: 1rem;
+  color: var(--app-fg-muted);
 }
 .lesson-prose code {
   background: var(--app-surface-2);
   border-radius: 0.25rem;
   padding: 0.1em 0.35em;
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: 0.875em;
   color: var(--app-fg);
 }
 .lesson-prose pre {
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
   border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
   overflow-x: auto;
   font-size: 0.8125rem;
+  line-height: 1.6;
+  max-width: 100%;
 }
 .lesson-prose pre code { background: none; padding: 0; }
-.lesson-prose img { max-height: 500px; width: auto; max-width: 100%; border-radius: 0.5rem; }
-.lesson-prose hr { border: 0; border-top: 1px solid var(--app-border); margin: 1.5rem 0; }
+.lesson-prose img { max-height: 500px; width: auto; max-width: 100%; border-radius: 0.625rem; }
+.lesson-prose hr { border: 0; border-top: 1px solid var(--app-border); margin: 2rem 0; }

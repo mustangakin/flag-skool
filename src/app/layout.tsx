@@ -1,20 +1,32 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { appUrl } from '@/lib/app-url'
 import { BASE_OPEN_GRAPH, BRAND_NAME, DEFAULT_DESCRIPTION, PARENT_COMPANY, SEO_KEYWORDS } from '@/lib/seo'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Display face: page titles, hero, stats only. One weight keeps the budget small.
+const displayFace = Bricolage_Grotesque({
+  variable: '--font-display-face',
+  weight: '600',
   subsets: ['latin'],
   display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+// UI and body face (variable: 400 body / 600 emphasis).
+const uiFace = Instrument_Sans({
+  variable: '--font-ui',
   subsets: ['latin'],
   display: 'swap',
+})
+
+// Code in lessons and the editor; not on the critical path.
+const codeFace = JetBrains_Mono({
+  variable: '--font-code',
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
@@ -44,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${displayFace.variable} ${uiFace.variable} ${codeFace.variable}`}
       suppressHydrationWarning
     >
       <body>

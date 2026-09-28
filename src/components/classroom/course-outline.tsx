@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ChevronRight, Circle, CircleCheck } from 'lucide-react'
 import { siblingIndex } from '@/lib/course-outline'
 import { DEFAULT_MODULE_TITLE } from '@/lib/validations/course'
 import { DotsIcon, Menu, MenuItem } from './classroom-menu'
@@ -110,16 +111,11 @@ export function CourseOutline({ modules, currentLessonId, completedLessonIds, is
                   aria-expanded={isOpen}
                   className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-semibold text-fg"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    className={`size-3.5 shrink-0 text-fg-subtle transition-transform ${isOpen ? 'rotate-90' : ''}`}
+                  <ChevronRight
+                    size={16}
                     aria-hidden
-                  >
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
+                    className={`shrink-0 text-fg-subtle transition-transform duration-180 ${isOpen ? 'rotate-90' : ''}`}
+                  />
                   <span className="truncate">{mod.title}</span>
                 </button>
 
@@ -192,9 +188,12 @@ export function CourseOutline({ modules, currentLessonId, completedLessonIds, is
                         dropOnLesson(mod, lesson.id)
                       }}
                       className={`group relative flex items-center rounded-lg transition-colors ${
-                        isActive ? 'bg-accent text-accent-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+                        isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2/70 hover:text-fg'
                       } ${drag?.id === lesson.id ? 'opacity-40' : ''}`}
                     >
+                      {isActive && (
+                        <span className="pointer-events-none absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" aria-hidden />
+                      )}
                       {isDropBefore && (
                         <span className="pointer-events-none absolute inset-x-1 -top-px h-0.5 rounded-full bg-accent" aria-hidden />
                       )}
@@ -202,31 +201,20 @@ export function CourseOutline({ modules, currentLessonId, completedLessonIds, is
                         type="button"
                         onClick={() => onAction({ type: 'select', lessonId: lesson.id })}
                         aria-current={isActive ? 'page' : undefined}
-                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm"
+                        className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left text-sm"
                       >
+                        {isDone ? (
+                          <CircleCheck size={16} aria-label="Completed" className="shrink-0 text-success" />
+                        ) : (
+                          <Circle size={16} aria-hidden className="shrink-0 text-fg-subtle" />
+                        )}
                         <span className={`truncate ${isActive ? 'font-semibold' : ''} ${lesson.published ? '' : 'italic opacity-70'}`}>
                           {lesson.title}
                         </span>
                         {!lesson.published && (
-                          <span
-                            className={`shrink-0 rounded px-1 text-[10px] font-bold uppercase tracking-wide ${
-                              isActive ? 'bg-accent-fg/20' : 'bg-surface-3 text-fg-subtle'
-                            }`}
-                          >
+                          <span className="shrink-0 rounded-xs bg-surface-3 px-1.5 text-caption font-semibold text-fg-muted">
                             Draft
                           </span>
-                        )}
-                        {isDone && (
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            className={`ml-auto size-3.5 shrink-0 ${isActive ? '' : 'text-success'}`}
-                            aria-label="Completed"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
                         )}
                       </button>
 

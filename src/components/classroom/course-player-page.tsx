@@ -6,7 +6,10 @@ import { getSignedResourceUrls, getSignedVideoUrl } from '@/lib/supabase/storage
 import { lessonBodyHtml } from '@/lib/lesson-html'
 import { parseVideoUrl } from '@/lib/about-media'
 import { CoursePlayer } from '@/components/classroom/course-player'
-import { Card } from '@/components/ui/card'
+import { Lock } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
+import { buttonClasses } from '@/components/ui/button-classes'
+import Link from 'next/link'
 
 type Props = {
   communitySlug: string
@@ -29,13 +32,18 @@ export async function CoursePlayerPage({ communitySlug, courseSlug, lessonId, vi
   const lock = await getCourseLockForViewer(course, community.id, viewer.id, viewer.level, isAdmin)
   if (lock.locked) {
     return (
-      <Card className="mx-auto max-w-md p-10 text-center">
-        <span className="text-3xl" aria-hidden>
-          🔒
-        </span>
-        <h1 className="mt-3 text-lg font-semibold text-fg">{course.title}</h1>
-        <p className="mt-2 text-sm text-fg-muted">{lock.reason}</p>
-      </Card>
+      <div className="mx-auto max-w-md rounded-card border border-border bg-surface">
+        <EmptyState
+          icon={Lock}
+          title={course.title}
+          description={lock.reason}
+          action={
+            <Link href={`/${community.slug}/classroom`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+              Back to the classroom
+            </Link>
+          }
+        />
+      </div>
     )
   }
 

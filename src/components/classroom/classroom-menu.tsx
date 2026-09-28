@@ -1,5 +1,7 @@
 'use client'
 
+import { Ellipsis } from 'lucide-react'
+
 /** Dropdown used across the classroom (editor ADD menu, video menu, sidebar … menus). */
 export function Menu({
   onClose,
@@ -13,7 +15,7 @@ export function Menu({
   return (
     <>
       <div className="fixed inset-0 z-30" onClick={onClose} aria-hidden />
-      <div role="menu" className={`absolute z-40 w-48 rounded-xl border border-border bg-surface p-1.5 text-sm shadow-pop ${className}`}>
+      <div role="menu" className={`absolute z-40 w-52 rounded-card border border-border bg-surface p-1 text-sm shadow-pop ${className}`}>
         {children}
       </div>
     </>
@@ -34,7 +36,7 @@ export function MenuItem({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`w-full rounded-lg px-3 py-2 text-left font-semibold transition-colors ${
+      className={`flex min-h-9 w-full items-center rounded-md px-2.5 text-left transition-colors ${
         danger ? 'text-danger hover:bg-danger/10' : 'text-fg hover:bg-surface-2'
       }`}
     >
@@ -44,11 +46,5 @@ export function MenuItem({
 }
 
 export function DotsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="size-4" aria-hidden>
-      <circle cx="5" cy="12" r="2" />
-      <circle cx="12" cy="12" r="2" />
-      <circle cx="19" cy="12" r="2" />
-    </svg>
-  )
+  return <Ellipsis size={18} aria-hidden />
 }

@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { Check, ChevronLeft, ChevronRight, ExternalLink, FileText, Link2, Pencil } from 'lucide-react'
 import { parseVideoUrl } from '@/lib/about-media'
 import { EmbeddedVideo } from '@/components/video/embedded-video'
+import { buttonClasses } from '@/components/ui/button-classes'
 import { toSafeLink } from '@/lib/links'
 import { saveProgress } from '@/actions/progress'
 import type { LessonResourceItem } from './course-player'
@@ -19,6 +21,7 @@ interface PageViewerProps {
   signedResourceUrls?: Record<string, string>
   canEdit?: boolean
   initialCompleted?: boolean
+  prevLesson?: { id: string; title: string } | null
   nextLesson?: { id: string; title: string } | null
   onStartEditing?: () => void
   onToggleCompleted?: (completed: boolean) => void
@@ -43,6 +46,7 @@ export function PageViewer({
   signedResourceUrls = {},
   canEdit = false,
   initialCompleted = false,
+  prevLesson,
   nextLesson,
   onStartEditing,
   onToggleCompleted,
@@ -74,96 +78,63 @@ export function PageViewer({
   const html = contentHtml ?? ''
   const hasVideo = Boolean(parsedVideo || signedVideoUrl)
 
+  const video = parsedVideo ? (
+    <EmbeddedVideo video={parsedVideo} title={title} sizes="(min-width: 1024px) 65vw, 100vw" priority />
+  ) : signedVideoUrl ? (
+    <video src={signedVideoUrl} controls playsInline preload="metadata" className="h-full w-full object-contain" />
+  ) : null
+
   return (
-    <article className="overflow-hidden rounded-card border border-border bg-surface p-6 shadow-card">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <h1 className="truncate text-xl font-bold tracking-tight text-fg">{title}</h1>
-          {!published && (
-            <span className="shrink-0 rounded-pill bg-surface-2 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-fg-subtle">
-              Draft
-            </span>
+    <article className="min-w-0">
+      {/* The video leads: it is the lesson. No card around it. */}
+      {video && (
+        <div className="relative -mx-4 mb-6 aspect-video overflow-hidden bg-black sm:mx-0 sm:rounded-2xl">{video}</div>
+      )}
+
+      <header className="mb-6 flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-title-lg text-fg">{title}</h1>
+          {(!published || completed) && (
+            <div className="mt-2 flex items-center gap-2">
+              {!published && (
+                <span className="inline-flex h-6 items-center rounded-md bg-surface-2 px-2 text-caption font-semibold text-fg-muted">
+                  Draft
+                </span>
+              )}
+              {completed && (
+                <span className="inline-flex h-6 items-center gap-1 rounded-md bg-success/12 px-2 text-caption font-semibold text-success">
+                  <Check size={14} aria-hidden />
+                  Completed
+                </span>
+              )}
+            </div>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        {canEdit && onStartEditing && (
           <button
             type="button"
-            onClick={handleToggleComplete}
-            disabled={toggling}
-            aria-pressed={completed}
-            title={completed ? 'Mark as incomplete' : 'Mark as completed'}
-            className={`grid size-8 place-items-center rounded-full border transition-colors disabled:opacity-60 ${
-              completed
-                ? 'border-success bg-success text-white'
-                : 'border-border-strong text-fg-subtle hover:border-fg-muted hover:text-fg'
-            }`}
+            onClick={onStartEditing}
+            className={`shrink-0 ${buttonClasses({ variant: 'secondary', size: 'sm' })}`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-4"
-              aria-hidden
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <Pencil size={16} aria-hidden />
+            Edit
           </button>
-
-          {canEdit && onStartEditing && (
-            <button
-              type="button"
-              onClick={onStartEditing}
-              title="Edit page"
-              aria-label="Edit page"
-              className="grid size-8 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-                aria-hidden
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
-            </button>
-          )}
-        </div>
+        )}
       </header>
 
-      {error && <p className="-mt-3 mb-4 text-xs font-medium text-danger">{error}</p>}
-
-      {parsedVideo ? (
-        <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <EmbeddedVideo video={parsedVideo} title={title} sizes="(min-width: 1024px) 65vw, 100vw" priority />
-        </div>
-      ) : signedVideoUrl ? (
-        <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-xl bg-black">
-          <video src={signedVideoUrl} controls playsInline className="h-full w-full object-contain" />
-        </div>
-      ) : null}
-
       {html ? (
-        <div
-          dangerouslySetInnerHTML={{ __html: html }}
-          className="lesson-prose"
-        />
+        <div dangerouslySetInnerHTML={{ __html: html }} className="lesson-prose" />
       ) : !hasVideo ? (
-        <p className="py-12 text-center text-sm text-fg-subtle">This page has no content yet.</p>
+        <p className="py-12 text-center text-sm text-fg-muted">This page doesn&apos;t have any content yet.</p>
       ) : null}
 
       {resources.length > 0 && (
-        <section className="mt-8 border-t border-border pt-6">
-          <h2 className="text-sm font-bold text-fg">Resources</h2>
-          <ul className="mt-3 space-y-2">
+        <section aria-labelledby={`resources-${lessonId}`} className="mt-10 max-w-[68ch]">
+          <h2 id={`resources-${lessonId}`} className="text-title-sm font-semibold text-fg">
+            Resources
+          </h2>
+          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
             {resources.map((res, i) => {
               const href = resourceHref(res, signedResourceUrls)
               if (!href) return null
@@ -173,10 +144,11 @@ export function PageViewer({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-xs font-medium text-fg-muted transition-colors hover:border-accent hover:text-fg"
+                    className="flex min-h-12 items-center gap-3 px-4 text-sm text-fg transition-colors hover:bg-surface-2"
                   >
                     <ResourceIcon type={res.file_type} />
-                    <span className="truncate">{res.title}</span>
+                    <span className="min-w-0 flex-1 truncate">{res.title}</span>
+                    <ExternalLink size={16} aria-hidden className="shrink-0 text-fg-subtle" />
                   </a>
                 </li>
               )
@@ -186,40 +158,67 @@ export function PageViewer({
       )}
 
       {transcript?.trim() && (
-        <section className="mt-8 border-t border-border pt-6">
-          <h2 className="text-sm font-bold text-fg">Transcript</h2>
-          <div className="mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-surface-2/40 p-4 text-xs leading-relaxed text-fg-muted">
+        <details className="group mt-10 max-w-[68ch] border-y border-border">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-title-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
+            Transcript
+            <ChevronRight size={16} aria-hidden className="text-fg-subtle transition-transform duration-180 group-open:rotate-90" />
+          </summary>
+          <div className="max-h-96 overflow-y-auto whitespace-pre-wrap pb-5 text-sm leading-relaxed text-fg-muted">
             {transcript}
           </div>
-        </section>
+        </details>
       )}
 
-      {nextLesson && onGoToLesson && (
-        <footer className="mt-8 flex justify-end border-t border-border pt-5">
+      {/* Lesson action bar: sticky at the bottom on phones, inline below the lesson on desktop. */}
+      <footer className="pb-safe sticky bottom-0 z-10 -mx-4 mt-10 border-t border-border bg-bg/95 px-4 py-3 backdrop-blur-md md:static md:mx-0 md:bg-transparent md:px-0 md:py-5 md:backdrop-blur-none">
+        {error && (
+          <p className="mb-2 text-sm text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onGoToLesson(nextLesson.id)}
-            className="inline-flex max-w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            onClick={() => prevLesson && onGoToLesson?.(prevLesson.id)}
+            disabled={!prevLesson}
+            aria-label={prevLesson ? `Previous: ${prevLesson.title}` : 'No previous lesson'}
+            className={buttonClasses({ variant: 'ghost' })}
           >
-            <span className="truncate">Next: {nextLesson.title}</span>
-            <span aria-hidden>→</span>
+            <ChevronLeft size={18} aria-hidden />
+            <span className="hidden md:inline">Previous</span>
           </button>
-        </footer>
-      )}
+
+          <button
+            type="button"
+            onClick={handleToggleComplete}
+            disabled={toggling}
+            aria-pressed={completed}
+            className={`flex-1 md:flex-none ${buttonClasses({ variant: completed ? 'secondary' : 'primary' })}`}
+          >
+            <Check size={18} aria-hidden />
+            {completed ? 'Completed' : 'Mark complete'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => nextLesson && onGoToLesson?.(nextLesson.id)}
+            disabled={!nextLesson}
+            aria-label={nextLesson ? `Next: ${nextLesson.title}` : 'No next lesson'}
+            className={`md:ml-auto md:max-w-[50%] ${buttonClasses({ variant: 'ghost' })}`}
+          >
+            <span className="hidden truncate md:inline">{nextLesson ? `Next: ${nextLesson.title}` : 'Next'}</span>
+            <ChevronRight size={18} aria-hidden />
+          </button>
+        </div>
+      </footer>
     </article>
   )
 }
 
 export function ResourceIcon({ type }: { type: string }) {
   return type === 'file' ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 shrink-0 text-fg-subtle" aria-hidden>
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-    </svg>
+    <FileText size={18} aria-hidden className="shrink-0 text-fg-subtle" />
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4 shrink-0 text-fg-subtle" aria-hidden>
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
+    <Link2 size={18} aria-hidden className="shrink-0 text-fg-subtle" />
   )
 }

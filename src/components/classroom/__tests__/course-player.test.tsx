@@ -76,7 +76,8 @@ describe('CoursePlayer', () => {
     render(<CoursePlayer {...base} modules={modules} isAdmin={false} initialCompletedIds={['a']} />)
 
     expect(screen.queryByText('Secret draft')).toBeNull()
-    expect(screen.getAllByText('100%').length).toBeGreaterThan(0)
+    const progress = screen.getByRole('progressbar', { name: 'Course progress' })
+    expect(progress.getAttribute('aria-valuenow')).toBe('100')
   })
 
   test('admins see drafts marked as such', () => {

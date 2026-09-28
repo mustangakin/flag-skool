@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { ChevronDown } from 'lucide-react'
 import { createModule, deleteModule, reorderModules, updateModule } from '@/actions/modules'
 import {
   createLessonPage,
@@ -225,9 +226,9 @@ export function CourseSidebar({
   const lessonCount = outline.reduce((n, m) => n + m.lessons.length, 0)
 
   return (
-    <aside className="w-full shrink-0 lg:sticky lg:top-4 lg:w-72">
+    <aside className="w-full shrink-0 lg:sticky lg:top-20 lg:w-72">
       <div className="relative flex items-center justify-between gap-2 px-1">
-        <h2 className="truncate text-base font-bold text-fg">{courseTitle}</h2>
+        <h2 className="truncate text-title-sm font-semibold text-fg">{courseTitle}</h2>
 
         {canPreviewAsMember && (
           <div className="relative shrink-0">
@@ -238,7 +239,7 @@ export function CourseSidebar({
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               disabled={busy}
-              className="grid size-8 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+              className="grid size-9 place-items-center rounded-md text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
             >
               <DotsIcon />
             </button>
@@ -266,22 +267,15 @@ export function CourseSidebar({
         type="button"
         onClick={() => setOutlineOpen((open) => !open)}
         aria-expanded={outlineOpen}
-        className="mt-3 flex w-full items-center justify-between rounded-lg border border-border px-3 py-2 text-sm font-semibold text-fg lg:hidden"
+        className="mt-4 flex min-h-11 w-full items-center justify-between rounded-lg border border-border bg-surface px-3.5 text-sm font-semibold text-fg lg:hidden"
       >
-        Course outline · {lessonCount} {lessonCount === 1 ? 'page' : 'pages'}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          className={`size-4 transition-transform ${outlineOpen ? 'rotate-180' : ''}`}
-          aria-hidden
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <span>
+          Course outline <span className="font-normal text-fg-muted tabular-nums">· {lessonCount} {lessonCount === 1 ? 'page' : 'pages'}</span>
+        </span>
+        <ChevronDown size={16} aria-hidden className={`transition-transform duration-180 ${outlineOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {error && <p className="mt-3 px-1 text-xs font-medium text-danger">{error}</p>}
+      {error && <p className="mt-3 px-1 text-sm text-danger" role="alert">{error}</p>}
 
       <div className={`mt-3 ${outlineOpen ? 'block' : 'hidden'} lg:block`}>
         {outline.length > 0 ? (
@@ -293,7 +287,7 @@ export function CourseSidebar({
             onAction={handleOutline}
           />
         ) : (
-          <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-fg-subtle">
+          <p className="rounded-lg border border-dashed border-border-strong p-4 text-center text-sm text-fg-muted">
             No pages yet.
           </p>
         )}
@@ -335,23 +329,24 @@ function deleteMessage(dialog: Extract<Dialog, { kind: 'delete-lesson' | 'delete
   return `“${dialog.folder.title}” and its ${count} ${count === 1 ? 'page' : 'pages'} will be deleted. This can't be undone.`
 }
 
-/** Skool's progress bar: the percentage sits inside the filled part. */
+/** Course progress: a thin bar with the figure as a caption, not inside the fill. */
 function ProgressPill({ percent }: { percent: number }) {
   return (
-    <div
-      role="progressbar"
-      aria-label="Course progress"
-      aria-valuenow={percent}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className="mt-2 h-5 w-full overflow-hidden rounded-pill bg-surface-2"
-    >
+    <div className="mt-3 px-1">
       <div
-        className="flex h-full items-center rounded-pill bg-accent px-2 text-[11px] font-bold text-accent-fg transition-[width] duration-300"
-        style={{ width: `max(2.75rem, ${percent}%)` }}
+        role="progressbar"
+        aria-label="Course progress"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="h-1 w-full overflow-hidden rounded-full bg-surface-3"
       >
-        {percent}%
+        <div
+          className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+          style={{ width: `${percent}%` }}
+        />
       </div>
+      <p className="mt-1.5 text-caption text-fg-muted tabular-nums">{percent}% complete</p>
     </div>
   )
 }

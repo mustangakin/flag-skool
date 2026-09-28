@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { Plus } from 'lucide-react'
 import type { ClassroomCourseCard } from '@/lib/classroom'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { CourseCard } from './course-card'
@@ -113,7 +114,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {courseList.map((course, index) => (
           <CourseCard
             key={course.id}
@@ -138,11 +139,10 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="group flex min-h-[16rem] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong text-fg-muted transition-colors hover:border-accent hover:bg-surface-2 hover:text-fg"
+          className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-card border border-dashed sm:min-h-64 border-border-strong text-fg-muted transition-colors hover:border-fg-subtle hover:text-fg"
         >
-          <span className="text-sm font-semibold">
-            <span aria-hidden>+ </span>New course
-          </span>
+          <Plus size={24} aria-hidden />
+          <span className="text-sm font-semibold">New course</span>
         </button>
       </div>
 

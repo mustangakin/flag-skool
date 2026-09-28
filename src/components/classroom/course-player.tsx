@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ChevronLeft, FileText } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { CourseSidebar, type SidebarModule } from './course-sidebar'
 import { PageViewer } from './page-viewer'
 import { PageEditor, type SavedLessonPage } from './page-editor'
@@ -95,6 +97,7 @@ export function CoursePlayer({
     publishedLessons.length > 0 ? Math.round((completedCount / publishedLessons.length) * 100) : 0
 
   const activeIndex = activeLesson ? allLessons.findIndex((l) => l.id === activeLesson.id) : -1
+  const prevLesson = activeIndex > 0 ? allLessons[activeIndex - 1] : undefined
   const nextLesson = activeIndex >= 0 ? allLessons[activeIndex + 1] : undefined
 
   // Back/Forward change the URL we pushed; follow it.
@@ -157,23 +160,24 @@ export function CoursePlayer({
       <div className="flex items-center justify-between">
         <Link
           href={`/${communitySlug}/classroom`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted transition-colors hover:text-fg"
+          className="-ml-1 inline-flex min-h-9 items-center gap-1 rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-fg"
         >
-          ← Back to Classroom
+          <ChevronLeft size={16} aria-hidden />
+          Classroom
         </Link>
 
         {viewAsMember && (
           <button
             type="button"
             onClick={() => setViewAsMember(false)}
-            className="rounded-pill bg-accent/15 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/25"
+            className="inline-flex h-8 items-center rounded-md bg-accent-soft px-3 text-sm font-semibold text-fg hover:bg-accent/15"
           >
-            Viewing as member · Exit
+            Viewing as a member · Exit
           </button>
         )}
       </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
         <CourseSidebar
           courseId={courseId}
           courseTitle={courseTitle}
@@ -196,9 +200,9 @@ export function CoursePlayer({
 
         <main className="min-w-0 flex-1">
           {isPending && !activeLesson ? (
-            <div className="rounded-card border border-border bg-surface p-12 text-center text-sm text-fg-muted shadow-card">
+            <p role="status" className="py-16 text-center text-sm text-fg-muted">
               Creating page…
-            </div>
+            </p>
           ) : activeLesson ? (
             isEditing && effectiveIsAdmin ? (
               <PageEditor
@@ -229,6 +233,7 @@ export function CoursePlayer({
                 signedResourceUrls={signedResourceUrls}
                 canEdit={effectiveIsAdmin}
                 initialCompleted={completedIds.includes(activeLesson.id)}
+                prevLesson={prevLesson ? { id: prevLesson.id, title: prevLesson.title } : null}
                 nextLesson={nextLesson ? { id: nextLesson.id, title: nextLesson.title } : null}
                 onStartEditing={() => setIsEditing(true)}
                 onToggleCompleted={(next) => handleToggleCompleted(activeLesson.id, next)}
@@ -236,13 +241,16 @@ export function CoursePlayer({
               />
             )
           ) : (
-            <div className="rounded-card border border-border bg-surface p-12 text-center shadow-card">
-              <h3 className="text-base font-bold text-fg">No pages in this course yet</h3>
-              <p className="mt-1.5 text-xs text-fg-muted">
-                {effectiveIsAdmin
-                  ? 'Use the … menu next to the course title to add your first page.'
-                  : 'Check back soon for upcoming lessons.'}
-              </p>
+            <div className="rounded-card border border-dashed border-border-strong">
+              <EmptyState
+                icon={FileText}
+                title="No pages in this course yet"
+                description={
+                  effectiveIsAdmin
+                    ? 'Use the … menu next to the course title to add your first page.'
+                    : 'Lessons will appear here as soon as they are published.'
+                }
+              />
             </div>
           )}
         </main>

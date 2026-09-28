@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { ArrowLeft, ArrowRight, Copy, Ellipsis, Eye, Link2, Lock, Pencil, Trash2 } from 'lucide-react'
+import { PlaceholderCover } from '@/components/ui/placeholder-cover'
 import type { ClassroomCourseCard } from '@/lib/classroom'
 
 interface CourseCardProps {
@@ -61,40 +63,38 @@ export function CourseCard({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`group relative flex h-full flex-col rounded-card border border-border bg-surface shadow-card transition-all duration-150 hover:shadow-pop ${
-        isDragging ? 'opacity-40 scale-[0.98] ring-2 ring-accent' : ''
+      className={`group relative flex h-full flex-col rounded-card border border-border bg-surface transition-[border-color,opacity] duration-120 hover:border-border-strong ${
+        isDragging ? 'opacity-40 ring-2 ring-accent' : ''
       } ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
       {/* Thumbnail Banner */}
       <CardLink
         href={courseHref}
-        className="relative aspect-video w-full overflow-hidden rounded-t-card bg-surface-2 block"
+        className="relative block aspect-video w-full overflow-hidden rounded-t-[calc(var(--radius-card)-1px)] border-b border-border bg-surface-2"
       >
         {course.thumbnailUrl ? (
           <Image
             src={course.thumbnailUrl}
-            alt={course.title}
+            alt=""
             fill
-            className="object-cover transition-transform duration-300 group-hover:scale-102"
+            className="object-cover"
             sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 90vw"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 to-surface-2">
-            <span className="text-3xl">🎓</span>
-          </div>
+          <PlaceholderCover title={course.title} />
         )}
 
         {course.locked && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/65 text-center backdrop-blur-[1px]">
-            <span className="text-2xl">🔒</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60 px-4 text-center">
+            <Lock size={20} aria-hidden className="text-white" />
             <span className="text-sm font-semibold text-white">
-              {course.lockReason ?? `Unlock at Level ${course.unlockLevel}`}
+              {course.lockReason ?? `Unlocks at level ${course.unlockLevel}`}
             </span>
           </div>
         )}
 
         {course.status === 'draft' && (
-          <span className="absolute left-2 top-2 rounded-pill bg-fg px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-bg">
+          <span className="absolute left-2 top-2 inline-flex h-6 items-center rounded-md bg-surface px-2 text-caption font-semibold text-fg">
             Draft
           </span>
         )}
@@ -111,13 +111,9 @@ export function CourseCard({
               setMenuOpen((prev) => !prev)
             }}
             aria-label="Course actions"
-            className="grid size-8 place-items-center rounded-full bg-black/60 text-white backdrop-blur-xs transition-colors hover:bg-black/80"
+            className="grid size-9 place-items-center rounded-full bg-surface/90 text-fg shadow-pop transition-colors hover:bg-surface"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="size-4">
-              <circle cx="5" cy="12" r="2" />
-              <circle cx="12" cy="12" r="2" />
-              <circle cx="19" cy="12" r="2" />
-            </svg>
+            <Ellipsis size={18} aria-hidden />
           </button>
 
           {menuOpen && (
@@ -131,7 +127,7 @@ export function CourseCard({
                 }}
               />
               <div
-                className="absolute right-0 top-full mt-1.5 w-48 rounded-xl border border-border bg-surface p-1 shadow-2xl text-xs z-50 divide-y divide-border/30"
+                className="absolute right-0 top-full z-50 mt-1.5 w-52 divide-y divide-border rounded-card border border-border bg-surface p-1 text-sm shadow-pop"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="py-0.5">
@@ -142,8 +138,9 @@ export function CourseCard({
                         setMenuOpen(false)
                         onEdit()
                       }}
-                      className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2"
                     >
+                      <Pencil size={16} aria-hidden className="text-fg-subtle" />
                       Edit course
                     </button>
                   )}
@@ -155,9 +152,10 @@ export function CourseCard({
                       setMenuOpen(false)
                       onMoveLeft?.()
                     }}
-                    className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
+                    className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
                   >
-                    Move ←
+                    <ArrowLeft size={16} aria-hidden className="text-fg-subtle" />
+                    Move left
                   </button>
 
                   <button
@@ -167,9 +165,10 @@ export function CourseCard({
                       setMenuOpen(false)
                       onMoveRight?.()
                     }}
-                    className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
+                    className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
                   >
-                    Move →
+                    <ArrowRight size={16} aria-hidden className="text-fg-subtle" />
+                    Move right
                   </button>
 
                   {onDuplicate && (
@@ -179,8 +178,9 @@ export function CourseCard({
                         setMenuOpen(false)
                         onDuplicate()
                       }}
-                      className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2"
                     >
+                      <Copy size={16} aria-hidden className="text-fg-subtle" />
                       Duplicate course
                     </button>
                   )}
@@ -190,16 +190,18 @@ export function CourseCard({
                   <Link
                     href={`/${communitySlug}/classroom/${course.slug}?view=member`}
                     onClick={() => setMenuOpen(false)}
-                    className="block w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
+                    className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2"
                   >
+                    <Eye size={16} aria-hidden className="text-fg-subtle" />
                     View as member
                   </Link>
 
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="w-full rounded px-3 py-2 text-left font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
+                    className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-fg hover:bg-surface-2"
                   >
+                    <Link2 size={16} aria-hidden className="text-fg-subtle" />
                     {copied ? 'Link copied' : 'Copy course link'}
                   </button>
                 </div>
@@ -212,8 +214,9 @@ export function CourseCard({
                         setMenuOpen(false)
                         onDelete()
                       }}
-                      className="w-full rounded px-3 py-2 text-left font-medium text-danger hover:bg-danger/10"
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-danger hover:bg-danger/10"
                     >
+                      <Trash2 size={16} aria-hidden />
                       Delete course
                     </button>
                   )}
@@ -226,26 +229,36 @@ export function CourseCard({
 
       {/* Card Body */}
       <CardLink href={courseHref} className="flex flex-1 flex-col p-4">
-        <h3 className="font-bold leading-snug text-fg group-hover:text-accent transition-colors">
-          {course.title}
-        </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-fg-muted">
-          {course.description}
-        </p>
-
-        {!course.locked && (
-          <div className="mt-auto flex items-center gap-2 pt-4">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-              <div
-                className="h-full rounded-full bg-accent transition-all duration-300"
-                style={{ width: `${course.progressPct}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-xs font-semibold text-fg-muted">
-              {course.progressPct}%
-            </span>
-          </div>
+        <h3 className="text-title-sm font-semibold text-fg">{course.title}</h3>
+        {course.description && (
+          <p className="mt-1.5 line-clamp-2 text-sm text-fg-muted">{course.description}</p>
         )}
+
+        <div className="mt-auto pt-4">
+          <p className="text-caption text-fg-subtle tabular-nums">
+            {course.completedLessons > 0
+              ? `${course.completedLessons} of ${course.totalLessons} lessons done`
+              : `${course.totalLessons} ${course.totalLessons === 1 ? 'lesson' : 'lessons'}`}
+          </p>
+          {!course.locked && course.progressPct > 0 && (
+            <div
+              className="mt-2 flex items-center gap-2.5"
+              role="progressbar"
+              aria-valuenow={course.progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Course progress"
+            >
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
+                <div
+                  className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                  style={{ width: `${course.progressPct}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-caption font-semibold text-fg tabular-nums">{course.progressPct}%</span>
+            </div>
+          )}
+        </div>
       </CardLink>
     </div>
   )

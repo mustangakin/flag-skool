@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ChevronLeft, Eye } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
 import { notFound, redirect } from 'next/navigation'
 import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
 import { getEditableCourse } from '@/lib/classroom'
@@ -27,19 +29,24 @@ export default async function EditCoursePage({ params }: PageProps) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`/${communitySlug}/classroom`} className="text-sm font-medium text-link hover:underline">
-            ← Back to Classroom
+          <Link
+            href={`/${communitySlug}/classroom`}
+            className="-ml-1 inline-flex h-8 items-center gap-1 rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-fg"
+          >
+            <ChevronLeft size={18} aria-hidden />
+            Classroom
           </Link>
-          <h1 className="mt-1 truncate text-xl font-bold text-fg">{course.title}</h1>
+          <h1 className="mt-1 truncate text-title-lg text-fg">{course.title}</h1>
           <p className="text-sm text-fg-muted">
             {course.status === 'published' ? 'Published' : 'Draft'} ·{' '}
-            {course.modules.length} module{course.modules.length === 1 ? '' : 's'}
+            <span className="tabular-nums">{course.modules.length}</span> module{course.modules.length === 1 ? '' : 's'}
           </p>
         </div>
         <Link
           href={`/${communitySlug}/classroom/${course.slug}`}
-          className="rounded-lg border border-border-strong px-4 py-2 text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          className={buttonClasses({ variant: 'secondary', size: 'sm' })}
         >
+          <Eye size={16} aria-hidden />
           Preview
         </Link>
       </div>

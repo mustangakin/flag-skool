@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createComment } from '@/actions/comments'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { fieldControlClasses } from '@/components/ui/field'
 
 type CommentFormProps = {
   postId: string
@@ -51,11 +52,12 @@ export function CommentForm({
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={placeholder}
+          aria-label={placeholder}
           rows={2}
           autoFocus={autoFocus}
-          className="w-full resize-y rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} min-h-11 resize-y px-3 py-2.5`}
         />
-        {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-1.5 text-sm text-danger">{error}</p>}
         <div className="mt-2 flex justify-end gap-2">
           {onDone && (
             <Button variant="ghost" size="sm" type="button" onClick={onDone}>

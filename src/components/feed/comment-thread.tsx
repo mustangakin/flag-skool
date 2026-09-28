@@ -59,18 +59,18 @@ function CommentRow({
     <div className="flex gap-3">
       <Avatar src={comment.author.avatarUrl} name={comment.author.name} size="sm" level={comment.author.level} />
       <div className="min-w-0 flex-1">
-        <div className="rounded-xl bg-surface-2 px-3 py-2">
+        <div className="rounded-card bg-surface-2 px-3.5 py-2.5">
           <p className="text-sm font-semibold text-fg">
             <AuthorLink author={comment.author} />
           </p>
           {replyingTo && (
-            <p className="text-xs text-fg-subtle">
-              replying to <span className="font-medium text-link">@{replyingTo}</span>
+            <p className="text-caption text-fg-subtle">
+              Replying to <span className="font-medium text-link">@{replyingTo}</span>
             </p>
           )}
-          <p className="whitespace-pre-line text-sm text-fg-muted">{comment.body}</p>
+          <p className="mt-0.5 whitespace-pre-line text-sm text-fg">{comment.body}</p>
         </div>
-        <div className="mt-1 flex items-center gap-4 pl-1 text-xs text-fg-subtle">
+        <div className="mt-1 flex items-center gap-4 pl-1 text-caption text-fg-subtle">
           <TimeAgo iso={comment.createdAt} />
           <LikeButton
             target={{ commentId: comment.id }}
@@ -127,7 +127,7 @@ function CommentRow({
 
 export function CommentThread({ postId, comments, viewer }: CommentThreadProps) {
   if (comments.length === 0) {
-    return <p className="py-6 text-center text-sm text-fg-subtle">No comments yet. Be the first.</p>
+    return <p className="py-8 text-center text-sm text-fg-muted">No comments yet. Start the conversation.</p>
   }
 
   const byId = new Map(comments.map((c) => [c.id, c]))

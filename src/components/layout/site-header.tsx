@@ -37,9 +37,12 @@ export function SiteHeader({ user }: { user: NavUser }) {
         <div className="ml-auto flex items-center gap-2">
           {user ? (
             <>
-              <Link href="/create" className={`hidden sm:inline-flex ${buttonClasses({ variant: 'secondary', size: 'sm' })}`}>
-                Create a community
-              </Link>
+              {/* Wrapper owns visibility: buttonClasses sets display, which would beat `hidden`. */}
+              <span className="hidden sm:block">
+                <Link href="/create" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+                  Create a community
+                </Link>
+              </span>
               <AccountMenu user={user} showCreate />
             </>
           ) : (

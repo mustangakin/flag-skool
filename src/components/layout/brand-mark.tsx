@@ -28,7 +28,7 @@ export function BrandMark({ href = '/', compact = false, className = '' }: Brand
       className={`inline-flex items-center gap-2 rounded-md ${className}`.trim()}
     >
       <BrandGlyph />
-      {!compact && <span className="font-display text-[1.0625rem] leading-none text-fg">{BRAND_NAME}</span>}
+      {!compact && <span className="whitespace-nowrap font-display text-[1.0625rem] leading-none text-fg">{BRAND_NAME}</span>}
     </Link>
   )
 }

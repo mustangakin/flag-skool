@@ -35,6 +35,16 @@ export type StudentDashboard = {
   activity: DashboardActivity[]
 }
 
+/**
+ * The course the dashboard should offer to resume. Courses arrive most-recent
+ * first; an in-progress one wins, then one not started yet. Finished or empty
+ * courses are never offered.
+ */
+export function pickContinueCourse(courses: DashboardCourse[]): DashboardCourse | null {
+  const open = courses.filter((c) => c.totalLessons > 0 && c.completedLessons < c.totalLessons)
+  return open.find((c) => c.completedLessons > 0) ?? open[0] ?? null
+}
+
 /** Completed/total lessons and a 0–100 percentage. Unknown lesson ids are ignored. */
 export function summarizeProgress(
   lessonIds: string[],

@@ -13,6 +13,8 @@ import { VideoUploader } from './video-uploader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { CourseStatus } from '@/types/database'
+import { fieldControlClasses } from '@/components/ui/field'
+import { CircleCheck } from 'lucide-react'
 
 type LessonRow = {
   id: string
@@ -187,8 +189,11 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
         </div>
       )}
       {courseStatus === 'published' && (
-        <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3">
-          <p className="text-sm font-medium text-success">✓ This course is published and visible to students.</p>
+        <div className="rounded-card border border-success/25 bg-success/5 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-success">
+            <CircleCheck size={16} aria-hidden />
+            This course is published and visible to members.
+          </p>
         </div>
       )}
 
@@ -258,7 +263,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                       autoFocus
                       value={editValue}
                       onChange={(e) => setEditValue(e.target.value)}
-                      className="flex-1 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-fg focus:border-accent focus:outline-none"
+                      className={`${fieldControlClasses} flex-1 px-3 py-1.5 md:text-sm`}
                     />
                     <Button type="submit" variant="primary" size="sm" isLoading={isPending}>Save</Button>
                     <Button type="button" variant="ghost" size="sm" onClick={() => setEditingModuleId(null)}>Cancel</Button>
@@ -315,7 +320,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                               autoFocus
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
-                              className="flex-1 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-sm text-fg focus:border-accent focus:outline-none"
+                              className={`${fieldControlClasses} flex-1 px-3 py-1.5 md:text-sm`}
                             />
                             <Button type="submit" variant="primary" size="sm" isLoading={isPending}>Save</Button>
                             <Button type="button" variant="ghost" size="sm" onClick={() => setEditingLessonId(null)}>Cancel</Button>
@@ -372,7 +377,7 @@ export function LessonManager({ courseId, initialModules, courseStatus }: Props)
                       e.key === 'Enter' && (e.preventDefault(), handleAddLesson(mod.id))
                     }
                     placeholder="New lesson title…"
-                    className="flex-1 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+                    className={`${fieldControlClasses} flex-1 px-3 py-2 md:text-sm`}
                   />
                   <Button
                     type="button"

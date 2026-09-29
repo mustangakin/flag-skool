@@ -14,15 +14,33 @@ async function getAuthenticatedUser() {
   return user
 }
 
-async function assertCourseOwner(courseId: string, userId: string) {
-  const course = await prisma.course.findUnique({ where: { id: courseId } })
-  if (!course || course.creator_id !== userId) throw new Error('Access denied')
-  return course
+async function canManageCourse(courseId: string, userId: string): Promise<boolean> {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { creator_id: true, community_id: true },
+  })
+  if (!course) return false
+  if (course.creator_id === userId) return true
+  if (!course.community_id) return false
+
+  const admin = await prisma.communityAdmin.findUnique({
+    where: { community_id_user_id: { community_id: course.community_id, user_id: userId } },
+  })
+  if (admin) return true
+
+  const community = await prisma.community.findUnique({
+    where: { id: course.community_id },
+    select: { owner_id: true },
+  })
+  return community?.owner_id === userId
 }
 
 export async function createModule(courseId: string, title: string): Promise<ActionState> {
   const user = await getAuthenticatedUser()
-  await assertCourseOwner(courseId, user.id)
+  const allowed = await canManageCourse(courseId, user.id)
+  if (!allowed) {
+    return { error: { form: ['Access denied.'] } }
+  }
 
   const parsed = moduleSchema.safeParse({ title })
   if (!parsed.success) {
@@ -42,6 +60,7 @@ export async function createModule(courseId: string, title: string): Promise<Act
     },
   })
 
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
@@ -50,8 +69,12 @@ export async function updateModule(id: string, title: string): Promise<ActionSta
   const user = await getAuthenticatedUser()
 
   const mod = await prisma.module.findUnique({ where: { id }, include: { course: true } })
-  if (!mod || mod.course.creator_id !== user.id) {
-    return { error: { form: ['Module not found or access denied.'] } }
+  if (!mod) {
+    return { error: { form: ['Module not found.'] } }
+  }
+  const allowed = await canManageCourse(mod.course_id, user.id)
+  if (!allowed) {
+    return { error: { form: ['Access denied.'] } }
   }
 
   const parsed = moduleSchema.safeParse({ title })
@@ -60,6 +83,7 @@ export async function updateModule(id: string, title: string): Promise<ActionSta
   }
 
   await prisma.module.update({ where: { id }, data: { title: parsed.data.title } })
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
@@ -68,11 +92,16 @@ export async function deleteModule(id: string): Promise<ActionState> {
   const user = await getAuthenticatedUser()
 
   const mod = await prisma.module.findUnique({ where: { id }, include: { course: true } })
-  if (!mod || mod.course.creator_id !== user.id) {
-    return { error: { form: ['Module not found or access denied.'] } }
+  if (!mod) {
+    return { error: { form: ['Module not found.'] } }
+  }
+  const allowed = await canManageCourse(mod.course_id, user.id)
+  if (!allowed) {
+    return { error: { form: ['Access denied.'] } }
   }
 
   await prisma.module.delete({ where: { id } })
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null
 }
@@ -82,13 +111,16 @@ export async function reorderModules(
   orderedIds: string[],
 ): Promise<void> {
   const user = await getAuthenticatedUser()
-  await assertCourseOwner(courseId, user.id)
+  const allowed = await canManageCourse(courseId, user.id)
+  if (!allowed) return
 
+  // Scope every update to this course so foreign module ids are ignored.
   await prisma.$transaction(
     orderedIds.map((id, index) =>
-      prisma.module.update({ where: { id }, data: { sort_order: index } }),
+      prisma.module.updateMany({ where: { id, course_id: courseId }, data: { sort_order: index } }),
     ),
   )
 
+  revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
 }

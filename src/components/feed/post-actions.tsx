@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Dropdown, DropdownItem } from '@/components/ui/dropdown'
 import { deletePost, togglePin } from '@/actions/posts'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
+import { Ellipsis } from 'lucide-react'
 
 type PostActionsProps = {
   postId: string
@@ -40,11 +41,7 @@ export function PostActions({ postId, isPinned, canPin, canDelete }: PostActions
       label="Post actions"
       trigger={
         <span className="grid size-8 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg">
-          <svg viewBox="0 0 24 24" fill="currentColor" className="size-5">
-            <circle cx="5" cy="12" r="1.6" />
-            <circle cx="12" cy="12" r="1.6" />
-            <circle cx="19" cy="12" r="1.6" />
-          </svg>
+          <Ellipsis size={20} aria-hidden />
         </span>
       }
     >

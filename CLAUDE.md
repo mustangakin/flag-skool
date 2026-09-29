@@ -8,14 +8,14 @@ Flag School is a course platform for African creators. Students browse courses, 
 
 ## Tech Stack
 
-- **Framework:** Next.js 15 (App Router, Server Components, Server Actions)
+- **Framework:** Next.js 16 (App Router, Server Components, Server Actions)
 - **Language:** TypeScript (strict mode)
 - **Database:** Supabase PostgreSQL
 - **ORM:** Prisma
 - **Auth:** Supabase Auth (email + password, Google OAuth)
 - **Storage:** Supabase Storage (videos, thumbnails, resources)
 - **Payments:** Paystack (NGN — cards, bank transfer, USSD)
-- **Styling:** Tailwind CSS
+- **Styling:** Tailwind CSS v4 with semantic tokens (see DESIGN.md)
 - **Validation:** Zod
 - **Deployment:** Vercel
 
@@ -131,6 +131,10 @@ When working on Flag School, activate these skills from the ECC repo:
 - **Integration tests:** Server Actions with mocked Supabase/Paystack
 - **E2E tests (Playwright):** Payment flow, enrollment, video playback, admin CRUD
 - **Security tests:** Webhook signature verification, RLS policy enforcement, auth bypass attempts
+
+## Design System
+
+All UI follows [`DESIGN.md`](./DESIGN.md) (tokens, type scale, primitives, icon rule, ship checklist). Use the semantic utilities and `src/components/ui` primitives; `src/lib/__tests__/design-guard.test.ts` fails the suite on off-system styling. Dev-only live reference: `/dashboard/design`.
 
 ## Design Document
 

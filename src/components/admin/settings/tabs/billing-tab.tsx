@@ -62,8 +62,8 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">Billing</h2>
-        <p className="mt-1 text-sm text-fg-muted">Manage your Flag School plan and payment method.</p>
+        <h2 className="text-title-md text-fg">Billing</h2>
+        <p className="mt-1 text-sm text-fg-muted">Manage your Flag Skool plan and payment method.</p>
       </div>
 
       {!community.paystackConfigured && (
@@ -118,7 +118,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
 
       {/* Payment method */}
       <div>
-        <h3 className="mb-2 text-sm font-bold text-fg">Payment method</h3>
+        <h3 className="mb-2 text-sm font-semibold text-fg">Payment method</h3>
         {community.hasCard ? (
           <div className="flex items-center justify-between rounded-card border border-border bg-surface p-4">
             <p className="text-sm font-medium text-fg">
@@ -140,7 +140,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
 
       {/* Change plan */}
       <div>
-        <h3 className="mb-2 text-sm font-bold text-fg">Plan</h3>
+        <h3 className="mb-2 text-sm font-semibold text-fg">Plan</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           {(['basic', 'pro'] as const).map((planId) => {
             const plan = PLATFORM_PLANS[planId]

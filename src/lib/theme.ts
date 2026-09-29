@@ -25,5 +25,7 @@ export function resolveTheme(pref: Theme, prefersDark: boolean): 'light' | 'dark
  * Kept dependency-free and self-contained since it runs as raw text.
  */
 export function themeInitScript(storageKey: string = THEME_STORAGE_KEY): string {
-  return `(function(){try{var p=localStorage.getItem('${storageKey}');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=p==='light'||p==='dark'?p:(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`
+  // Only the storage read is guarded: if it throws (blocked storage), the
+  // system preference still applies, so [data-theme] is always set before paint.
+  return `(function(){var p=null;try{p=localStorage.getItem('${storageKey}');}catch(e){}try{var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=p==='light'||p==='dark'?p:(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`
 }

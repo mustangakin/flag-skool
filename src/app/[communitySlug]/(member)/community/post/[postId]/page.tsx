@@ -5,7 +5,7 @@ import { getPost } from '@/actions/posts'
 import { getComments } from '@/actions/comments'
 import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
 import { Avatar } from '@/components/ui/avatar'
-import { Card } from '@/components/ui/card'
+import { ChevronLeft, MessageCircle } from 'lucide-react'
 import { LikeButton } from '@/components/feed/like-button'
 import { PostActions } from '@/components/feed/post-actions'
 import { CommentForm } from '@/components/feed/comment-form'
@@ -15,7 +15,7 @@ import { PollCard } from '@/components/feed/poll-card'
 import { LinkedText } from '@/components/feed/linked-text'
 import { TimeAgo } from '@/components/ui/time-ago'
 
-export const metadata: Metadata = { title: 'Post — Flag Skool' }
+export const metadata: Metadata = { title: 'Post' }
 
 type PageProps = { params: Promise<{ communitySlug: string; postId: string }> }
 
@@ -32,12 +32,16 @@ export default async function PostDetailPage({ params }: PageProps) {
   const canDelete = post.author.id === viewer.id || viewer.isAdmin
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href={`/${communitySlug}/community`} className="mb-4 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg">
-        ← Back to community
+    <div className="mx-auto max-w-[720px]">
+      <Link
+        href={`/${communitySlug}/community`}
+        className="-ml-1 mb-4 inline-flex h-9 items-center gap-1 rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-fg"
+      >
+        <ChevronLeft size={18} aria-hidden />
+        Community
       </Link>
 
-      <Card className="p-5 sm:p-6">
+      <article className="rounded-card border border-border bg-surface p-5 sm:p-6">
         <header className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <Avatar src={post.author.avatarUrl} name={post.author.name} size="md" level={post.author.level} />
@@ -47,18 +51,24 @@ export default async function PostDetailPage({ params }: PageProps) {
                   {post.author.name}
                 </Link>
               </p>
-              <p className="text-xs text-fg-subtle">
+              <p className="text-caption text-fg-subtle">
                 <TimeAgo iso={post.createdAt} />
-                {post.category && ` · ${post.category.emoji ?? ''} ${post.category.name}`}
+                {post.category && (
+                  <>
+                    {' · '}
+                    {post.category.emoji && <span className="mr-1">{post.category.emoji}</span>}
+                    {post.category.name}
+                  </>
+                )}
               </p>
             </div>
           </div>
           <PostActions postId={post.id} isPinned={post.isPinned} canPin={viewer.isAdmin} canDelete={canDelete} />
         </header>
 
-        {post.title && <h1 className="mt-4 text-xl font-bold text-fg">{post.title}</h1>}
+        {post.title && <h1 className="mt-5 text-title-lg text-fg">{post.title}</h1>}
         {post.body && (
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-fg-muted">
+          <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-fg">
             <LinkedText text={post.body} />
           </p>
         )}
@@ -67,11 +77,16 @@ export default async function PostDetailPage({ params }: PageProps) {
 
         <div className="mt-5 flex items-center gap-4 border-t border-border pt-4">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />
-          <span className="text-sm text-fg-muted">{post.commentCount.toLocaleString()} comments</span>
+          <span className="inline-flex items-center gap-1.5 text-sm text-fg-muted">
+            <MessageCircle size={18} aria-hidden />
+            <span className="tabular-nums">{post.commentCount.toLocaleString()}</span>
+            {post.commentCount === 1 ? 'comment' : 'comments'}
+          </span>
         </div>
-      </Card>
+      </article>
 
-      <div className="mt-6">
+      <h2 className="mb-3 mt-8 text-title-sm font-semibold text-fg">Comments</h2>
+      <div>
         <CommentForm postId={post.id} author={viewer} />
       </div>
 

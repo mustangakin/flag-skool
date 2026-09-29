@@ -6,6 +6,8 @@ export const RESERVED_COMMUNITY_SLUGS = new Set([
   'admin', 'api', 'about', 'discover', 'create', 'login', 'signup', 'settings',
   'dashboard', 'learn', 'onboarding', 'u', '_next',
   'community', 'classroom', 'calendar', 'members', 'leaderboards', 'chat', 'map',
+  'auth', 'forgot-password', 'reset-password',
+  'opengraph-image', 'twitter-image', 'apple-icon', 'icon',
 ])
 
 /** Partial community-settings patch. Every field is optional so tabs can save independently. */

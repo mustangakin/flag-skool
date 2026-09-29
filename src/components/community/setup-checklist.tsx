@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { Circle, CircleCheck } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
 
 export type SetupStep = {
   key: string
@@ -23,36 +25,33 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
   const pct = Math.round((done / total) * 100)
 
   return (
-    <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <section aria-labelledby="setup-heading" className="overflow-hidden rounded-card border border-border bg-surface">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
-          <h2 className="font-bold text-fg">Set up your group</h2>
-          <p className="text-xs text-fg-subtle">
-            {done} of {total} complete
+          <h2 id="setup-heading" className="text-title-sm font-semibold text-fg">Set up your group</h2>
+          <p className="mt-0.5 text-caption text-fg-subtle tabular-nums">
+            {done} of {total} done · this card goes away when you finish
           </p>
         </div>
-        <div className="flex w-28 items-center gap-2">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+        <div className="hidden w-28 items-center gap-2 sm:flex" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Setup progress">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">
+            <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
           </div>
-          <span className="shrink-0 text-xs font-semibold text-fg-muted">{pct}%</span>
+          <span className="shrink-0 text-caption font-semibold text-fg tabular-nums">{pct}%</span>
         </div>
       </div>
 
       <ul className="divide-y divide-border">
         {steps.map((step) => (
-          <li key={step.key} className="flex items-center gap-3 px-4 py-2.5">
-            <span
-              aria-hidden
-              className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                step.done ? 'bg-success text-white' : 'border border-border-strong text-transparent'
-              }`}
-            >
-              ✓
-            </span>
+          <li key={step.key} className="flex min-h-12 items-center gap-3 px-4 py-2">
+            {step.done ? (
+              <CircleCheck size={18} aria-label="Done" className="shrink-0 text-success" />
+            ) : (
+              <Circle size={18} aria-hidden className="shrink-0 text-fg-subtle" />
+            )}
             <span
               className={`min-w-0 flex-1 truncate text-sm ${
-                step.done ? 'text-fg-subtle line-through' : 'font-medium text-fg'
+                step.done ? 'text-fg-subtle line-through' : 'text-fg'
               }`}
             >
               {step.label}
@@ -61,7 +60,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
               <Link
                 href={step.href}
                 scroll={false}
-                className="shrink-0 rounded-lg border border-border-strong px-3 py-1 text-xs font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                className={`shrink-0 ${buttonClasses({ variant: 'secondary', size: 'sm' })}`}
               >
                 {step.cta}
               </Link>

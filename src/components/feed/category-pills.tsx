@@ -27,25 +27,16 @@ export function CategoryPills({ categories }: CategoryPillsProps) {
   }
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+    <div role="group" aria-label="Categories" className="scrollbar-none -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <Pill active={!active} onClick={() => select(null)}>
         All
       </Pill>
       {categories.map((cat) => (
         <Pill key={cat.slug} active={active === cat.slug} onClick={() => select(cat.slug)}>
-          {cat.emoji ? `${cat.emoji} ` : ''}
+          {cat.emoji && <span aria-hidden>{cat.emoji}</span>}
           {cat.name}
         </Pill>
       ))}
-      <button
-        type="button"
-        aria-label="Filter posts"
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-4">
-          <path d="M4 6h16M7 12h10M10 18h4" strokeLinecap="round" />
-        </svg>
-      </button>
     </div>
   )
 }

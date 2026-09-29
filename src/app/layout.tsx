@@ -1,37 +1,53 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
+import { LucideProvider } from 'lucide-react'
 import { ThemeProvider } from '@/components/theme/theme-provider'
 import { appUrl } from '@/lib/app-url'
+import { BASE_OPEN_GRAPH, BRAND_NAME, DEFAULT_DESCRIPTION, PARENT_COMPANY, SEO_KEYWORDS } from '@/lib/seo'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Display face: page titles, hero, stats only. One weight keeps the budget small.
+const displayFace = Bricolage_Grotesque({
+  variable: '--font-display-face',
+  weight: '600',
   subsets: ['latin'],
   display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+// UI and body face (variable: 400 body / 600 emphasis).
+const uiFace = Instrument_Sans({
+  variable: '--font-ui',
   subsets: ['latin'],
   display: 'swap',
+})
+
+// Code in lessons and the editor; not on the critical path.
+const codeFace = JetBrains_Mono({
+  variable: '--font-code',
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: 'Flag School',
-    template: '%s — Flag School',
+    default: `${BRAND_NAME} — Online school & paid community platform for Africa`,
+    template: `%s | ${BRAND_NAME}`,
   },
-  description:
-    'Courses built by African creators. Pay with Paystack, learn at your pace.',
-  openGraph: {
-    siteName: 'Flag School',
-    type: 'website',
-    locale: 'en_NG',
+  description: DEFAULT_DESCRIPTION,
+  applicationName: BRAND_NAME,
+  keywords: [...SEO_KEYWORDS],
+  publisher: PARENT_COMPANY,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
+  openGraph: { ...BASE_OPEN_GRAPH },
   twitter: {
     card: 'summary_large_image',
-    site: '@flagschool',
   },
 }
 
@@ -41,11 +57,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${displayFace.variable} ${uiFace.variable} ${codeFace.variable}`}
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        {/* One icon set, one stroke: 1.5px at 20px unless a call site sizes it. */}
+        <LucideProvider strokeWidth={1.5} size={20}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </LucideProvider>
       </body>
     </html>
   )

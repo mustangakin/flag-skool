@@ -3,7 +3,7 @@ import { FormAlert } from '@/components/auth/form-alert'
 import { LoginForm } from '@/components/auth/login-form'
 
 export const metadata: Metadata = {
-  title: 'Sign in — Flag School',
+  title: 'Sign in',
 }
 
 export default async function LoginPage({
@@ -15,7 +15,7 @@ export default async function LoginPage({
   return (
     <section>
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-fg">
+        <h1 className="text-title-lg text-fg">
           Welcome back
         </h1>
         <p className="mt-1.5 text-sm text-fg-muted">

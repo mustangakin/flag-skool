@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { excerpt } from '@/lib/utils'
+import { describe, expect, it, test } from 'vitest'
+import { excerpt, formatClock } from '@/lib/utils'
 
 describe('excerpt', () => {
   test('returns short text unchanged, with no ellipsis', () => {
@@ -30,5 +30,17 @@ describe('excerpt', () => {
 
   test('keeps text that is exactly at the limit intact', () => {
     expect(excerpt('1234567890', 10)).toBe('1234567890')
+  })
+})
+
+describe('formatClock', () => {
+  it('formats short videos as m:ss', () => {
+    expect(formatClock(0)).toBe('0:00')
+    expect(formatClock(53)).toBe('0:53')
+    expect(formatClock(1609)).toBe('26:49')
+  })
+
+  it('adds hours past an hour', () => {
+    expect(formatClock(3723)).toBe('1:02:03')
   })
 })

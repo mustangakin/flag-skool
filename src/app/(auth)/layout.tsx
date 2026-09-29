@@ -1,56 +1,49 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
+import { BrandMark } from '@/components/layout/brand-mark'
+import { PARENT_COMPANY } from '@/lib/seo'
 
 export const metadata: Metadata = {
   robots: { index: false },
 }
 
+const PROMISES = [
+  'Courses, community and live sessions in one place',
+  'Pay in naira by card, bank transfer or USSD',
+  'Learn at your own pace, on any phone',
+] as const
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Brand panel */}
+    <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Brand panel: the dimmer sidebar tone, so the form leads. */}
       <aside
-        className="hidden lg:flex flex-col justify-between bg-bg p-12 relative overflow-hidden"
-        aria-hidden="true"
+        aria-label="About Flag Skool"
+        className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex"
       >
-        {/* Subtle texture / depth */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_oklch(30%_0.08_60/0.2),_transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_oklch(25%_0.05_160/0.15),_transparent_60%)]" />
+        <BrandMark />
 
-        <div className="relative z-10">
-          <span className="inline-flex items-center gap-2">
-            <span className="size-7 rounded-md bg-accent" />
-            <span className="text-lg font-bold tracking-tight text-fg">Flag School</span>
-          </span>
-        </div>
-
-        <div className="relative z-10 space-y-4">
-          <blockquote className="space-y-3">
-            <p className="text-4xl font-bold leading-tight tracking-tight text-fg">
-              Learn from creators<br />
-              <span className="text-accent">who move.</span>
-            </p>
-            <p className="text-fg-muted text-lg leading-relaxed max-w-sm">
-              Courses built by practitioners, for builders. No fluff — just what works.
-            </p>
-          </blockquote>
-        </div>
-
-        <div className="relative z-10">
-          <p className="text-xs text-fg-subtle tracking-wide uppercase">
-            Powered by Flagwares
+        <div className="max-w-md">
+          <p className="text-balance font-display text-display-lg text-fg">Learn from creators who build.</p>
+          <p className="mt-4 text-lg leading-relaxed text-fg-muted">
+            Courses made by practitioners, for people who want to ship real work.
           </p>
+          <ul className="mt-8 divide-y divide-border border-y border-border">
+            {PROMISES.map((line) => (
+              <li key={line} className="py-3 text-sm text-fg-muted">
+                {line}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <p className="text-caption text-fg-subtle">A product of {PARENT_COMPANY}</p>
       </aside>
 
       {/* Form panel */}
-      <main className="flex items-center justify-center bg-surface px-6 py-12 lg:px-12">
+      <main className="flex items-center justify-center px-4 py-12 sm:px-6 lg:px-12">
         <div className="w-full max-w-sm">
-          {/* Mobile logo */}
-          <div className="lg:hidden mb-10 flex items-center gap-2">
-            <span className="size-6 rounded-md bg-accent" />
-            <span className="text-base font-bold tracking-tight text-fg">Flag School</span>
-          </div>
+          <BrandMark className="mb-10 lg:hidden" />
           {children}
         </div>
       </main>

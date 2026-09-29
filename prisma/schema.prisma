@@ -432,6 +432,8 @@ model Lesson {
   duration_seconds   Int?
   sort_order         Int
   is_preview         Boolean  @default(false)
+  published          Boolean  @default(true) // unpublished pages are admin-only drafts
+  transcript         String? // plain-text transcript shown under the page
   created_at         DateTime @default(now()) @db.Timestamptz
   updated_at         DateTime @updatedAt @db.Timestamptz
 

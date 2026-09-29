@@ -1,25 +1,7 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { ProfileCommunity } from '@/lib/profile-detail'
 import { Card } from '@/components/ui/card'
-
-function CommunityIcon({ community }: { community: ProfileCommunity }) {
-  if (community.iconPath) {
-    return (
-      <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-        <Image src={community.iconPath} alt="" fill className="object-cover" sizes="40px" />
-      </span>
-    )
-  }
-  return (
-    <span
-      aria-hidden
-      className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-sm font-bold text-fg-muted"
-    >
-      {community.name.charAt(0).toUpperCase()}
-    </span>
-  )
-}
+import { CommunityIcon } from '@/components/community/community-icon'
 
 /**
  * The groups this member belongs to. When you're looking at someone else, the
@@ -44,9 +26,9 @@ export function ProfileCommunities({
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold text-fg">{heading}</h2>
+        <h2 className="text-title-sm font-semibold text-fg">{heading}</h2>
         {communities.length > 0 && (
-          <span className="text-xs text-fg-subtle">
+          <span className="text-caption tabular-nums text-fg-subtle">
             {communities.length} total
           </span>
         )}
@@ -73,18 +55,18 @@ export function ProfileCommunities({
                 href={`/${community.slug}`}
                 className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2"
               >
-                <CommunityIcon community={community} />
+                <CommunityIcon name={community.name} iconPath={community.iconPath} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-sm font-semibold text-fg">{community.name}</span>
                     {community.inCommon && (
-                      <span className="shrink-0 rounded-pill bg-accent/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-accent">
+                      <span className="inline-flex h-5 shrink-0 items-center rounded-md bg-accent-soft px-1.5 text-caption font-semibold text-link">
                         In common
                       </span>
                     )}
                   </span>
-                  <span className="block text-xs text-fg-subtle">
-                    {community.memberCount.toLocaleString()}{' '}
+                  <span className="block text-caption text-fg-subtle">
+                    <span className="tabular-nums">{community.memberCount.toLocaleString()}</span>{' '}
                     {community.memberCount === 1 ? 'member' : 'members'}
                   </span>
                 </span>

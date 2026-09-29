@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import type { LevelGuideRow } from '@/lib/gamification'
 
 /**
@@ -7,11 +8,9 @@ import type { LevelGuideRow } from '@/lib/gamification'
 export function PointsGuide({ rows, viewerLevel }: { rows: LevelGuideRow[]; viewerLevel: number }) {
   return (
     <details className="group rounded-card border border-border bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 min-h-12 px-4 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
         How do I earn points?
-        <span aria-hidden className="text-fg-subtle transition-transform group-open:rotate-180">
-          ▾
-        </span>
+        <ChevronDown size={18} aria-hidden className="text-fg-subtle transition-transform group-open:rotate-180" />
       </summary>
 
       <div className="space-y-4 border-t border-border p-4 text-sm">
@@ -23,7 +22,7 @@ export function PointsGuide({ rows, viewerLevel }: { rows: LevelGuideRow[]; view
           <li>Points add up to levels. Higher levels unlock chat and some courses.</li>
         </ul>
 
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="overflow-hidden rounded-card border border-border">
           <table className="w-full text-left">
             <thead className="bg-surface-2 text-xs text-fg-subtle">
               <tr>
@@ -36,9 +35,9 @@ export function PointsGuide({ rows, viewerLevel }: { rows: LevelGuideRow[]; view
               {rows.map((row) => {
                 const isViewer = row.level === viewerLevel
                 return (
-                  <tr key={row.level} className={isViewer ? 'bg-accent/10' : undefined}>
+                  <tr key={row.level} className={isViewer ? 'bg-accent-soft' : undefined}>
                     <td className="px-3 py-2 text-fg">
-                      <span className="font-semibold">{row.level}</span> {row.name}
+                      <span className="font-semibold tabular-nums">{row.level}</span> {row.name}
                       {isViewer && <span className="ml-1.5 text-xs font-medium text-link">You</span>}
                     </td>
                     <td className="px-3 py-2 tabular-nums text-fg-muted">{row.minPoints.toLocaleString()}</td>

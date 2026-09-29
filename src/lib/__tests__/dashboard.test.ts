@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 vi.mock('@/lib/prisma', () => ({ prisma: {} }))
 vi.mock('@/lib/community', () => ({ getUserCommunities: vi.fn(), mergeUserCommunities: vi.fn() }))
 
-import { summarizeProgress } from '../dashboard'
+import { pickContinueCourse, summarizeProgress, type DashboardCourse } from '../dashboard'
 
 describe('summarizeProgress', () => {
   test('counts completed lessons and rounds the percentage', () => {
@@ -20,3 +20,33 @@ describe('summarizeProgress', () => {
   })
 })
 
+
+function course(id: string, completedLessons: number, totalLessons: number): DashboardCourse {
+  return {
+    id,
+    title: id,
+    slug: id,
+    thumbnailUrl: null,
+    communitySlug: 'c',
+    communityName: 'C',
+    completedLessons,
+    totalLessons,
+    progressPct: totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0,
+  }
+}
+
+describe('pickContinueCourse', () => {
+  test('prefers the most recent course that is started but not finished', () => {
+    const picked = pickContinueCourse([course('done', 3, 3), course('fresh', 0, 4), course('mid', 2, 5)])
+    expect(picked?.id).toBe('mid')
+  })
+
+  test('falls back to a course not started yet', () => {
+    expect(pickContinueCourse([course('done', 3, 3), course('fresh', 0, 4)])?.id).toBe('fresh')
+  })
+
+  test('returns null when every course is finished or empty', () => {
+    expect(pickContinueCourse([course('done', 3, 3), course('empty', 0, 0)])).toBeNull()
+    expect(pickContinueCourse([])).toBeNull()
+  })
+})

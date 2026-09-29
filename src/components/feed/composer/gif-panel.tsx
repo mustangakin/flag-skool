@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { searchGifs, type GifSearchResult } from '@/actions/gifs'
+import { fieldControlClasses } from '@/components/ui/field'
+import { Search } from 'lucide-react'
 
 const SEARCH_DELAY_MS = 350
 
@@ -53,17 +55,14 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
     <div className="flex w-72 flex-col p-3">
       <label className="relative block">
         <span className="sr-only">Search GIFs</span>
-        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden>
-          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth={2} />
-          <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
-        </svg>
+        <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
         <input
           autoFocus
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search"
-          className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-10 w-full pl-9 pr-3 md:text-sm`}
         />
       </label>
 
@@ -93,8 +92,8 @@ export function GifPanel({ onPick, onUploadFile }: GifPanelProps) {
         )}
       </div>
 
-      <p className="mt-3 text-[0.6rem] font-semibold uppercase tracking-wide text-fg-subtle">
-        Powered by <span className="text-[0.8rem] font-black tracking-normal text-fg">GIPHY</span>
+      <p className="mt-3 text-caption text-fg-subtle">
+        Powered by <span className="font-semibold text-fg-muted">GIPHY</span>
       </p>
     </div>
   )

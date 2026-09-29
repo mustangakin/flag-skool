@@ -63,7 +63,7 @@ export const TOGGLEABLE_TABS: { key: string; label: string }[] = [
 
 export const SETTINGS_TABS: { key: SettingsTabKey; label: string; badge?: string }[] = [
   { key: 'dashboard', label: 'Dashboard' },
-  { key: 'discovery', label: 'Discovery', badge: 'UNLISTED' },
+  { key: 'discovery', label: 'Discovery', badge: 'Unlisted' },
   { key: 'invite', label: 'Invite' },
   { key: 'general', label: 'General' },
   { key: 'payouts', label: 'Payouts' },

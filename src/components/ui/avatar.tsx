@@ -54,14 +54,14 @@ export function Avatar({ src, name, size = 'md', level, className = '' }: Avatar
       ) : (
         <span
           aria-hidden
-          className={`flex h-full w-full items-center justify-center rounded-full bg-surface-2 font-semibold text-fg-muted ${textSize[size]}`}
+          className={`flex h-full w-full items-center justify-center rounded-full bg-surface-3 font-semibold text-fg-muted ${textSize[size]}`}
         >
           {initials(name)}
         </span>
       )}
       {level != null && (
         <span
-          className="absolute -bottom-0.5 -right-0.5 flex min-w-[1.15em] items-center justify-center rounded-full bg-link px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-surface"
+          className="absolute -bottom-0.5 -right-0.5 flex h-[1.4em] min-w-[1.4em] items-center justify-center rounded-full bg-fg px-1 text-[0.625rem] font-semibold leading-none text-bg tabular-nums ring-2 ring-surface"
           aria-label={`Level ${level}`}
         >
           {level}

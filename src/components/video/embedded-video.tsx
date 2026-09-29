@@ -2,17 +2,17 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { Play } from 'lucide-react'
 import { VIDEO_PROVIDER_LABEL, videoEmbedUrl, videoThumbnail, type VideoRef } from '@/lib/about-media'
 import type { PostClip } from '@/lib/post-media'
 
+/** Round play control over a poster: white disc, ink glyph, one soft shadow. */
 export function PlayBadge({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
-  const box = size === 'lg' ? 'h-14 w-20 rounded-2xl' : 'h-7 w-10 rounded-lg'
-  const icon = size === 'lg' ? 'size-7' : 'size-4'
+  const box = size === 'lg' ? 'size-16' : 'size-9'
+  const icon = size === 'lg' ? 26 : 16
   return (
-    <span className={`grid place-items-center bg-black/70 text-white shadow-lg ${box}`}>
-      <svg viewBox="0 0 24 24" fill="currentColor" className={icon} aria-hidden>
-        <path d="M8 5.5v13l11-6.5z" />
-      </svg>
+    <span className={`grid place-items-center rounded-full bg-white/95 text-black shadow-modal ${box}`}>
+      <Play size={icon} fill="currentColor" strokeWidth={0} aria-hidden className="translate-x-px" />
     </span>
   )
 }
@@ -23,7 +23,7 @@ export function VideoPoster({ video, sizes, priority = false }: { video: VideoRe
   return thumb ? (
     <Image src={thumb} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
   ) : (
-    <span className="absolute inset-0 bg-gradient-to-br from-surface-3 to-black/80" />
+    <span className="absolute inset-0 bg-black" />
   )
 }
 
@@ -32,7 +32,7 @@ export function ClipPoster({ clip, sizes }: { clip: PostClip; sizes: string }) {
   return clip.poster ? (
     <Image src={clip.poster} alt="" fill sizes={sizes} className="object-cover" />
   ) : (
-    <span className="absolute inset-0 bg-gradient-to-br from-surface-3 to-black/80" />
+    <span className="absolute inset-0 bg-black" />
   )
 }
 
@@ -90,7 +90,7 @@ export function EmbeddedVideo({ video, title, sizes, priority = false }: {
       className="group absolute inset-0 grid place-items-center"
     >
       <VideoPoster video={video} sizes={sizes} priority={priority} />
-      <span className="relative transition-transform duration-150 group-hover:scale-105">
+      <span className="relative transition-transform duration-120 group-active:scale-95">
         <PlayBadge />
       </span>
     </button>

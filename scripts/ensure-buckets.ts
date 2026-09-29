@@ -60,7 +60,7 @@ const BUCKETS: BucketSpec[] = [
     public: true,
     fileSizeLimit: 4 * MB,
     allowedMimeTypes: IMAGE_TYPES,
-    usedBy: 'course cover images',
+    usedBy: 'course cover images + images inside lesson pages',
   },
   {
     id: 'community-assets',
@@ -77,6 +77,16 @@ const BUCKETS: BucketSpec[] = [
     fileSizeLimit: 50 * MB, // MAX_POST_VIDEO_BYTES in src/lib/post-media.ts
     allowedMimeTypes: ['video/mp4', 'video/x-m4v', 'video/webm', 'video/quicktime'],
     usedBy: 'videos members attach to feed posts',
+  },
+  {
+    // Private: paid course material. Uploaded over a signed URL, downloaded
+    // through signed URLs (src/lib/supabase/storage.ts). No MIME allowlist —
+    // admins attach PDFs, sheets, zips, etc.
+    id: 'lesson-resources',
+    public: false,
+    fileSizeLimit: 25 * MB, // MAX_RESOURCE_BYTES in src/lib/supabase/buckets.ts
+    allowedMimeTypes: null,
+    usedBy: 'lesson resource files (signed upload + signed download)',
   },
   {
     id: 'avatars',

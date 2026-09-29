@@ -2,9 +2,13 @@ import type { Metadata } from 'next'
 import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
 import { getThreads } from '@/actions/chat'
 import { ChatView } from '@/components/chat/chat-view'
-import { Card } from '@/components/ui/card'
+import Link from 'next/link'
+import { Lock } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
+import { EmptyState } from '@/components/ui/empty-state'
+import { PageHeader } from '@/components/ui/page-header'
 
-export const metadata: Metadata = { title: 'Chat — Flag Skool' }
+export const metadata: Metadata = { title: 'Chat' }
 
 type PageProps = {
   params: Promise<{ communitySlug: string }>
@@ -22,19 +26,28 @@ export default async function ChatPage({ params, searchParams }: PageProps) {
   const chatUnlockLevel = community.chat_unlock_level
   if (viewer.level < chatUnlockLevel) {
     return (
-      <Card className="mx-auto max-w-md p-10 text-center">
-        <span className="text-3xl">🔒</span>
-        <h1 className="mt-3 text-lg font-semibold text-fg">Chat is locked</h1>
-        <p className="mt-2 text-sm text-fg-muted">
-          Direct messaging unlocks at Level {chatUnlockLevel}. Keep contributing —
-          you&apos;re at Level {viewer.level}.
-        </p>
-      </Card>
+      <div className="mx-auto max-w-md rounded-card border border-border bg-surface">
+        <EmptyState
+          icon={Lock}
+          title={`Chat unlocks at level ${chatUnlockLevel}`}
+          description={`You're at level ${viewer.level}. Likes on your posts and comments earn the points to get there.`}
+          action={
+            <Link href={`/${communitySlug}/leaderboards`} className={buttonClasses({ variant: 'secondary' })}>
+              See how points work
+            </Link>
+          }
+        />
+      </div>
     )
   }
 
   const { thread } = await searchParams
   const threads = await getThreads(community.id)
 
-  return <ChatView threads={threads} initialThreadId={thread ?? null} />
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Chat" description="Direct messages with members of this community." />
+      <ChatView threads={threads} initialThreadId={thread ?? null} />
+    </div>
+  )
 }

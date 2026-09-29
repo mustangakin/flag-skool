@@ -7,12 +7,15 @@ import { EventCreateButton } from '@/components/calendar/event-create-button'
 import { EventDialog } from '@/components/calendar/event-dialog'
 import { LiveClock } from '@/components/calendar/live-clock'
 import { LocationIcon } from '@/components/calendar/location-icon'
-import { Card } from '@/components/ui/card'
+import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
+import { EmptyState } from '@/components/ui/empty-state'
+import { PageHeader } from '@/components/ui/page-header'
 import { appUrl } from '@/lib/app-url'
 import { MONTH_NAMES, WEEKDAY_LABELS, dayKeyInTz, monthGrid } from '@/lib/dates'
 import { classifyLocation, locationDisplayName } from '@/lib/event-details'
 
-export const metadata: Metadata = { title: 'Calendar — Flag Skool' }
+export const metadata: Metadata = { title: 'Calendar' }
 
 type View = 'grid' | 'list'
 
@@ -71,40 +74,31 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   const eventHref = (id: string) => calendarHref(communitySlug, { ...here, event: id })
 
   return (
-    <>
-      <Card className="overflow-hidden">
-        <header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-4">
-          {/* On phones the month switcher gets its own row above Today and the actions. */}
-          <div className="flex-1 sm:flex-none">
-            <Link
-              href={calendarHref(communitySlug, { view })}
-              className="inline-flex h-9 items-center rounded-full border border-border px-3.5 text-sm font-medium text-fg-muted hover:bg-surface-2 hover:text-fg"
-            >
-              Today
-            </Link>
-          </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Calendar"
+        description={<>Times shown in your time zone · <LiveClock timeZone={tz} /></>}
+        actions={isAdmin ? <EventCreateButton timeZone={tz} /> : undefined}
+      />
 
-          <div className="order-first flex w-full items-center justify-center gap-3 sm:order-none sm:w-auto">
+      <section aria-label={`${MONTH_NAMES[month]} ${year}`} className="overflow-hidden rounded-card border border-border bg-surface">
+        <header className="flex items-center gap-1.5 border-b border-border px-2 py-2.5 sm:gap-2 sm:px-4">
+          <div className="flex items-center sm:gap-1">
             <MonthArrow href={calendarHref(communitySlug, { ...prev, view })} label="Previous month" dir="prev" />
-            <div className="min-w-[7.5rem] text-center">
-              <h1 className="text-[0.95rem] font-semibold text-fg sm:text-base">
-                {MONTH_NAMES[month]} {year}
-              </h1>
-              <p className="text-xs text-fg-subtle">
-                <LiveClock timeZone={tz} />
-              </p>
-            </div>
             <MonthArrow href={calendarHref(communitySlug, { ...next, view })} label="Next month" dir="next" />
           </div>
-
-          <div className="flex flex-1 items-center justify-end gap-1 sm:flex-none">
-            {isAdmin && <EventCreateButton timeZone={tz} />}
-            <ViewToggle
-              listHref={calendarHref(communitySlug, { y: year, m: month, view: 'list' })}
-              gridHref={calendarHref(communitySlug, { y: year, m: month, view: 'grid' })}
-              view={view}
-            />
-          </div>
+          <h2 className="min-w-0 flex-1 truncate font-display text-title-sm text-fg">
+            <span className="sm:hidden">{SHORT_MONTHS[month]}</span>
+            <span className="hidden sm:inline">{MONTH_NAMES[month]}</span> <span className="tabular-nums">{year}</span>
+          </h2>
+          <Link href={calendarHref(communitySlug, { view })} className={`${buttonClasses({ variant: 'ghost', size: 'sm' })} px-2.5`}>
+            Today
+          </Link>
+          <ViewToggle
+            listHref={calendarHref(communitySlug, { y: year, m: month, view: 'list' })}
+            gridHref={calendarHref(communitySlug, { y: year, m: month, view: 'grid' })}
+            view={view}
+          />
         </header>
 
         {view === 'grid' ? (
@@ -120,15 +114,15 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
         )}
 
         {monthEvents.length === 0 && isAdmin && (
-          <div className="border-t border-border p-8 text-center">
-            <p className="text-lg font-semibold text-fg">No events in {MONTH_NAMES[month]}</p>
-            <p className="mb-4 mt-1 text-sm text-fg-subtle">
-              Get members together on a Zoom or Meet call, or in person: a Q&amp;A, co-working session or coffee hour.
-            </p>
-            <EventCreateButton variant="cta" timeZone={tz} />
-          </div>
+          <EmptyState
+            className="border-t border-border"
+            icon={CalendarDays}
+            title={`Nothing planned for ${MONTH_NAMES[month]}`}
+            description="Bring members together for a Q&A, a co-working session or a coffee hour, on Zoom, Meet or in person."
+            action={<EventCreateButton variant="cta" timeZone={tz} />}
+          />
         )}
-      </Card>
+      </section>
 
       {openEvent && (
         <EventDialog
@@ -140,7 +134,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
           shareUrl={`${appUrl()}/${communitySlug}/calendar?event=${openEvent.id}`}
         />
       )}
-    </>
+    </div>
   )
 }
 
@@ -150,31 +144,24 @@ function MonthArrow({ href, label, dir }: { href: string; label: string; dir: 'p
       href={href}
       aria-label={label}
       scroll={false}
-      className="grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg"
+      className="grid size-8 place-items-center rounded-lg text-fg-muted sm:size-9 transition-colors hover:bg-surface-2 hover:text-fg"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
-        <path d={dir === 'prev' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      {dir === 'prev' ? <ChevronLeft size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
     </Link>
   )
 }
 
 function ViewToggle({ listHref, gridHref, view }: { listHref: string; gridHref: string; view: View }) {
-  const base = 'grid h-9 w-10 place-items-center transition-colors'
-  const on = 'bg-surface-3 text-fg'
+  const base = 'grid h-9 w-9 place-items-center sm:w-10 transition-colors duration-120'
+  const on = 'bg-surface-2 text-fg'
   const off = 'text-fg-subtle hover:text-fg'
   return (
-    <div className="flex overflow-hidden rounded-lg border border-border" role="group" aria-label="Calendar view">
+    <div className="flex shrink-0 overflow-hidden rounded-lg border border-border" role="group" aria-label="Calendar view">
       <Link href={listHref} scroll={false} aria-label="List view" aria-current={view === 'list' ? 'page' : undefined} className={`${base} ${view === 'list' ? on : off}`}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-[18px]" aria-hidden>
-          <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeLinecap="round" />
-        </svg>
+        <List size={18} aria-hidden />
       </Link>
       <Link href={gridHref} scroll={false} aria-label="Month view" aria-current={view === 'grid' ? 'page' : undefined} className={`${base} ${view === 'grid' ? on : off}`}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-[18px]" aria-hidden>
-          <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-          <path d="M3.5 10h17M8 3v4M16 3v4" strokeLinecap="round" />
-        </svg>
+        <CalendarDays size={18} aria-hidden />
       </Link>
     </div>
   )
@@ -202,7 +189,7 @@ function MonthGrid({ year, month, todayKey, events, eventHref }: MonthGridProps)
     <>
       <div className="grid grid-cols-7 border-b border-border">
         {WEEKDAY_LABELS.map((label) => (
-          <div key={label} className="py-2 text-center text-xs font-semibold text-fg-muted">
+          <div key={label} className="py-2 text-center text-caption font-medium text-fg-subtle">
             {label}
           </div>
         ))}
@@ -216,8 +203,8 @@ function MonthGrid({ year, month, todayKey, events, eventHref }: MonthGridProps)
           return (
             <div key={cell.key} className="min-h-20 min-w-0 border-b border-r border-border p-1 sm:min-h-28 sm:p-2 [&:nth-child(7n)]:border-r-0">
               <span
-                className={`grid size-6 place-items-center rounded-full text-xs ${
-                  isToday ? 'bg-danger font-semibold text-white' : cell.inMonth ? 'text-fg' : 'text-fg-subtle'
+                className={`grid size-6 place-items-center rounded-full text-xs tabular-nums ${
+                  isToday ? 'bg-accent font-semibold text-accent-fg' : cell.inMonth ? 'text-fg' : 'text-fg-subtle'
                 }`}
               >
                 {cell.dayOfMonth}
@@ -229,7 +216,7 @@ function MonthGrid({ year, month, todayKey, events, eventHref }: MonthGridProps)
                     href={eventHref(ev.id)}
                     scroll={false}
                     title={`${ev.timeLabel} - ${ev.title}`}
-                    className={`block truncate rounded text-[10px] font-semibold leading-5 tracking-tight hover:bg-link/10 sm:px-0.5 sm:text-xs sm:tracking-normal ${
+                    className={`block truncate rounded text-[10px] font-semibold leading-5 tracking-tight hover:bg-accent-soft sm:px-1 sm:text-xs sm:tracking-normal ${
                       isPastDay ? 'text-link/60' : 'text-link'
                     }`}
                   >
@@ -238,7 +225,7 @@ function MonthGrid({ year, month, todayKey, events, eventHref }: MonthGridProps)
                   </Link>
                 ))}
                 {dayEvents.length > MAX_EVENTS_PER_CELL && (
-                  <p className="px-0.5 text-[11px] text-fg-subtle">+{dayEvents.length - MAX_EVENTS_PER_CELL} more</p>
+                  <p className="px-0.5 text-[11px] tabular-nums text-fg-subtle">+{dayEvents.length - MAX_EVENTS_PER_CELL} more</p>
                 )}
               </div>
             </div>
@@ -251,11 +238,11 @@ function MonthGrid({ year, month, todayKey, events, eventHref }: MonthGridProps)
 
 function EventList({ events, eventHref, monthName }: { events: EventView[]; eventHref: (id: string) => string; monthName: string }) {
   if (events.length === 0) {
-    return <p className="px-4 py-12 text-center text-sm text-fg-subtle">No events in {monthName}.</p>
+    return <EmptyState icon={CalendarDays} title={`No events in ${monthName}`} description="Events the admins schedule show up here." />
   }
 
   return (
-    <ul className="space-y-3 p-3 sm:p-4">
+    <ul className="divide-y divide-border">
       {events.map((ev) => {
         const location = classifyLocation(ev.location)
         return (
@@ -263,26 +250,25 @@ function EventList({ events, eventHref, monthName }: { events: EventView[]; even
             <Link
               href={eventHref(ev.id)}
               scroll={false}
-              className="flex gap-4 rounded-card border border-border p-3 transition-colors hover:border-border-strong hover:bg-surface-2/60"
+              className="flex gap-4 px-3 py-3 transition-colors hover:bg-surface-2 sm:px-4"
             >
               <div className="relative aspect-[1460/752] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-2 sm:w-52">
                 {ev.coverUrl ? (
                   <Image src={ev.coverUrl} alt="" fill sizes="(min-width: 640px) 208px, 112px" className="object-cover" />
                 ) : (
-                  <div className="grid h-full place-items-center bg-gradient-to-br from-accent/30 to-surface-2">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-7 text-fg-subtle" aria-hidden>
-                      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-                      <path d="M3.5 10h17M8 3v4M16 3v4" strokeLinecap="round" />
-                    </svg>
-                  </div>
+                  <DateBlock dayKey={ev.dayKey} />
                 )}
               </div>
               <div className="min-w-0 py-0.5">
                 <p className="text-xs text-fg-muted sm:text-sm">
                   {ev.shortRangeLabel}
-                  {ev.hasEnded && <span className="ml-2 rounded bg-surface-3 px-1.5 py-0.5 text-[11px] text-fg-subtle">Ended</span>}
+                  {ev.hasEnded && (
+                    <span className="ml-2 inline-flex h-5 items-center rounded-md bg-surface-2 px-1.5 text-caption text-fg-muted">
+                      Ended
+                    </span>
+                  )}
                 </p>
-                <p className="mt-1 truncate font-bold text-fg sm:text-lg">{ev.title}</p>
+                <p className="mt-1 truncate font-semibold text-fg sm:text-title-sm">{ev.title}</p>
                 {location && (
                   <p className="mt-1.5 flex items-center gap-2 text-xs text-fg-muted sm:text-sm">
                     <LocationIcon kind={location.kind} className="size-4 shrink-0" />
@@ -295,5 +281,18 @@ function EventList({ events, eventHref, monthName }: { events: EventView[]; even
         )
       })}
     </ul>
+  )
+}
+
+const SHORT_MONTHS = MONTH_NAMES.map((name) => name.slice(0, 3))
+
+/** Stand-in for a missing event cover: the date set large in the display face. */
+function DateBlock({ dayKey }: { dayKey: string }) {
+  const [, m, d] = dayKey.split('-').map(Number)
+  return (
+    <div className="flex h-full flex-col items-center justify-center bg-surface-2 text-fg" aria-hidden>
+      <span className="eyebrow text-fg-muted">{SHORT_MONTHS[m - 1]}</span>
+      <span className="stat text-title-lg leading-none">{d}</span>
+    </div>
   )
 }

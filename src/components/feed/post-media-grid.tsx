@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { isGif, isPicture, mediaKey, mediaSrc, type PostMediaItem, type PostPicture } from '@/lib/post-media'
 import { EmbeddedVideo, UploadedVideo } from '@/components/video/embedded-video'
+import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 
 function fileName(item: PostPicture): string {
   if (item.kind === 'gif') return 'GIF via GIPHY'
@@ -59,14 +60,10 @@ function Lightbox({ media, index, onIndex, onClose }: {
         </p>
         <div className="flex shrink-0 gap-2">
           <a href={src} target="_blank" rel="noopener noreferrer" aria-label="Open original" className={iconButton}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
-              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Download size={20} aria-hidden />
           </a>
           <button type="button" onClick={onClose} aria-label="Close" className={iconButton}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-            </svg>
+            <X size={20} aria-hidden />
           </button>
         </div>
       </div>
@@ -83,14 +80,10 @@ function Lightbox({ media, index, onIndex, onClose }: {
         {many && (
           <>
             <button type="button" onClick={() => step(-1)} aria-label="Previous" className={`${iconButton} absolute left-2 top-1/2 -translate-y-1/2 sm:left-4`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
-                <path d="m15 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <ChevronLeft size={20} aria-hidden />
             </button>
             <button type="button" onClick={() => step(1)} aria-label="Next" className={`${iconButton} absolute right-2 top-1/2 -translate-y-1/2 sm:right-4`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-5" aria-hidden>
-                <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <ChevronRight size={20} aria-hidden />
             </button>
           </>
         )}

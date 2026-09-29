@@ -30,7 +30,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-xl font-bold text-fg">Profile</h1>
+      <h1 className="mb-6 text-title-lg text-fg">Profile</h1>
       <div className="mb-6">
         <AvatarUploader
           currentUrl={profile?.avatar_url ?? null}

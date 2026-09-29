@@ -2,11 +2,12 @@ import type { CourseStatus } from '@/types/database'
 
 type BadgeVariant = CourseStatus | 'default'
 
+// Neutral by default; semantic colour only for status, always with its word.
 const variantClasses: Record<BadgeVariant, string> = {
-  draft: 'bg-surface-2 text-fg-muted border-border',
-  published: 'bg-success/15 text-success border-success/30',
-  archived: 'bg-danger/10 text-danger border-danger/20',
-  default: 'bg-surface-2 text-fg-muted border-border',
+  draft: 'bg-surface-2 text-fg-muted',
+  published: 'bg-success/12 text-success',
+  archived: 'bg-danger/10 text-danger',
+  default: 'bg-surface-2 text-fg-muted',
 }
 
 const labels: Record<BadgeVariant, string> = {
@@ -24,7 +25,7 @@ type BadgeProps = {
 export function Badge({ variant = 'default', children }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${variantClasses[variant]}`}
+      className={`inline-flex h-6 items-center rounded-md px-2 text-caption font-semibold ${variantClasses[variant]}`}
     >
       {children ?? labels[variant]}
     </span>

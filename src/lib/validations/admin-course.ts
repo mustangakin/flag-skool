@@ -4,12 +4,12 @@ import { z } from 'zod'
 export const ACCESS_TYPES = ['open', 'level', 'buy', 'time', 'private'] as const
 export type AccessType = (typeof ACCESS_TYPES)[number]
 
-export const ACCESS_TYPE_META: Record<AccessType, { icon: string; title: string; description: string }> = {
-  open: { icon: '🌍', title: 'Open', description: 'Every member can access this course.' },
-  level: { icon: '🏆', title: 'Level', description: 'Unlocks when a member reaches a level.' },
-  buy: { icon: '💳', title: 'Buy', description: 'Members pay a one-time price to unlock.' },
-  time: { icon: '⏳', title: 'Time', description: 'Unlocks a number of days after joining.' },
-  private: { icon: '🔒', title: 'Private', description: 'Hidden — you grant access manually.' },
+export const ACCESS_TYPE_META: Record<AccessType, { title: string; description: string }> = {
+  open: { title: 'Open', description: 'Every member can access this course.' },
+  level: { title: 'Level', description: 'Unlocks when a member reaches a level.' },
+  buy: { title: 'Buy', description: 'Members pay a one-time price to unlock.' },
+  time: { title: 'Time', description: 'Unlocks a number of days after joining.' },
+  private: { title: 'Private', description: 'Hidden — you grant access manually.' },
 }
 
 export const adminCourseSchema = z

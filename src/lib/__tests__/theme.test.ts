@@ -37,6 +37,27 @@ describe('themeInitScript', () => {
     expect(script).toContain('prefers-color-scheme: dark')
   })
 
+  test('still applies the system theme when localStorage throws', () => {
+    const run = new Function(
+      'localStorage',
+      'window',
+      'document',
+      themeInitScript(),
+    )
+    const attrs: Record<string, string> = {}
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error('SecurityError')
+      },
+    }
+    const fakeWindow = { matchMedia: () => ({ matches: true }) }
+    const fakeDocument = {
+      documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v } },
+    }
+    run(throwingStorage, fakeWindow, fakeDocument)
+    expect(attrs['data-theme']).toBe('dark')
+  })
+
   test('is wrapped in a try/catch IIFE so it never throws at load', () => {
     const script = themeInitScript()
     expect(script.startsWith('(function()')).toBe(true)

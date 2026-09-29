@@ -3,9 +3,11 @@ import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/l
 import { getClassroomCourses } from '@/lib/classroom'
 import { CourseCard } from '@/components/classroom/course-card'
 import { ClassroomAdminGrid } from '@/components/classroom/classroom-admin-grid'
-import { Card } from '@/components/ui/card'
+import { GraduationCap } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
+import { EmptyState } from '@/components/ui/empty-state'
 
-export const metadata: Metadata = { title: 'Classroom — Flag Skool' }
+export const metadata: Metadata = { title: 'Classroom' }
 
 export default async function ClassroomPage({
   params,
@@ -20,25 +22,33 @@ export default async function ClassroomPage({
   const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
   const courses = await getClassroomCourses(community.id, viewer.id, viewer.level, { isAdmin })
 
-  // Admins always get the grid so the "New course" card is reachable, even at zero.
-  if (isAdmin) {
-    return <ClassroomAdminGrid courses={courses} />
-  }
-
-  if (courses.length === 0) {
-    return (
-      <Card className="p-12 text-center">
-        <p className="text-lg font-semibold text-fg">No courses yet</p>
-        <p className="mt-2 text-sm text-fg-subtle">Courses will appear here once published.</p>
-      </Card>
-    )
-  }
+  const started = courses.filter((c) => c.progressPct > 0 && c.progressPct < 100).length
+  const description =
+    courses.length === 0
+      ? undefined
+      : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}${started ? ` · ${started} in progress` : ''}`
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {courses.map((course) => (
-        <CourseCard key={course.id} course={course} communitySlug={community.slug} />
-      ))}
+    <div className="space-y-6">
+      <PageHeader title="Classroom" description={description} />
+      {isAdmin ? (
+        // Admins always get the grid so the "New course" card is reachable, even at zero.
+        <ClassroomAdminGrid courses={courses} />
+      ) : courses.length === 0 ? (
+        <div className="rounded-card border border-dashed border-border-strong">
+          <EmptyState
+            icon={GraduationCap}
+            title="No courses yet"
+            description="When the community publishes a course, it shows up here with your progress."
+          />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {courses.map((course) => (
+            <CourseCard key={course.id} course={course} communitySlug={community.slug} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -12,6 +12,8 @@ import {
 } from '@/actions/admin/categories'
 import { CATEGORY_EMOJIS } from '@/lib/validations/community'
 import { Button } from '@/components/ui/button'
+import { fieldControlClasses } from '@/components/ui/field'
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 
 type Draft = { name: string; emoji: string | null; adminOnly: boolean }
 
@@ -119,19 +121,20 @@ export function CategoriesEditor() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-bold text-fg">Categories</h3>
-          <p className="text-xs text-fg-muted">Group posts in your community feed.</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-title-sm font-semibold text-fg">Categories</h3>
+          <p className="text-sm text-fg-muted">Group posts in your community feed.</p>
         </div>
         {!creating && !editingId && (
-          <Button size="sm" onClick={startCreate}>
-            + New category
+          <Button size="sm" variant="secondary" onClick={startCreate}>
+            <Plus size={16} aria-hidden />
+            New category
           </Button>
         )}
       </div>
 
-      <ul className="space-y-2">
+      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border empty:hidden">
         {categories.map((cat, i) => (
           <li key={cat.id}>
             {editingId === cat.id ? (
@@ -144,50 +147,41 @@ export function CategoriesEditor() {
                 error={rowError}
               />
             ) : (
-              <div className="flex items-center gap-3 rounded-lg border border-border bg-surface-2 px-3 py-2.5">
+              <div className="flex items-center gap-3 px-3 py-2.5">
                 <div className="flex flex-col">
                   <button
                     type="button"
                     aria-label="Move up"
                     disabled={i === 0 || isPending}
                     onClick={() => move(i, -1)}
-                    className="text-fg-subtle hover:text-fg disabled:opacity-30"
+                    className="grid size-6 place-items-center rounded text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-30"
                   >
-                    ▲
+                    <ChevronUp size={16} aria-hidden />
                   </button>
                   <button
                     type="button"
                     aria-label="Move down"
                     disabled={i === categories.length - 1 || isPending}
                     onClick={() => move(i, 1)}
-                    className="text-fg-subtle hover:text-fg disabled:opacity-30"
+                    className="grid size-6 place-items-center rounded text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-30"
                   >
-                    ▼
+                    <ChevronDown size={16} aria-hidden />
                   </button>
                 </div>
-                <span className="text-lg">{cat.emoji ?? '💬'}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-base">{cat.emoji ?? '💬'}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-fg">{cat.name}</p>
-                  <p className="text-xs text-fg-subtle">
-                    {cat.postCount} {cat.postCount === 1 ? 'post' : 'posts'}
-                    {cat.adminOnlyPosting && ' · admins only'}
+                  <p className="text-caption text-fg-subtle">
+                    <span className="tabular-nums">{cat.postCount}</span> {cat.postCount === 1 ? 'post' : 'posts'}
+                    {cat.adminOnlyPosting && ' · Admins only'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => startEdit(cat)}
-                  className="rounded-md px-2 py-1 text-xs font-semibold text-fg-muted hover:bg-surface-3 hover:text-fg"
-                >
+                <Button variant="ghost" size="sm" onClick={() => startEdit(cat)}>
                   Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(cat.id)}
-                  disabled={isPending}
-                  className="rounded-md px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10"
-                >
+                </Button>
+                <Button variant="danger" size="sm" onClick={() => remove(cat.id)} disabled={isPending}>
                   Delete
-                </button>
+                </Button>
               </div>
             )}
           </li>
@@ -195,8 +189,8 @@ export function CategoriesEditor() {
       </ul>
 
       {categories.length === 0 && !creating && (
-        <p className="rounded-lg border border-dashed border-border py-6 text-center text-sm text-fg-subtle">
-          No categories yet.
+        <p className="rounded-card border border-dashed border-border py-8 text-center text-sm text-fg-muted">
+          No categories yet. Add one to help members find posts.
         </p>
       )}
 
@@ -230,16 +224,18 @@ function DraftRow({
   error: string | null
 }) {
   return (
-    <div className="space-y-3 rounded-lg border border-link bg-surface-2 p-3">
+    <div className="space-y-3 rounded-card border border-border-strong bg-surface p-3">
       <div className="flex items-center gap-2">
         <div className="flex flex-wrap gap-1">
           {CATEGORY_EMOJIS.map((e) => (
             <button
               key={e}
               type="button"
+              aria-label={`Use ${e}`}
+              aria-pressed={draft.emoji === e}
               onClick={() => setDraft({ ...draft, emoji: e })}
-              className={`grid size-8 place-items-center rounded-md text-lg transition-colors ${
-                draft.emoji === e ? 'bg-accent' : 'hover:bg-surface-3'
+              className={`grid size-9 place-items-center rounded-lg text-lg transition-colors ${
+                draft.emoji === e ? 'bg-surface-3 ring-1 ring-fg' : 'hover:bg-surface-2'
               }`}
             >
               {e}
@@ -252,7 +248,8 @@ function DraftRow({
         value={draft.name}
         onChange={(e) => setDraft({ ...draft, name: e.target.value.slice(0, 40) })}
         placeholder="Category name"
-        className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg focus:border-accent focus:outline-none"
+        aria-label="Category name"
+        className={`${fieldControlClasses} h-10 w-full px-3 md:text-sm`}
       />
       <label className="flex items-center gap-2 text-sm text-fg-muted">
         <input
@@ -263,15 +260,11 @@ function DraftRow({
         />
         Only admins can post here
       </label>
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg px-3 py-1.5 text-xs font-semibold text-fg-muted hover:bg-surface-3"
-        >
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
         <Button size="sm" onClick={onSave} isLoading={isPending}>
           Save
         </Button>

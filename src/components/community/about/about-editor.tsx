@@ -14,6 +14,8 @@ import {
   videoThumbnail,
   type AboutMediaItem,
 } from '@/lib/about-media'
+import { fieldControlClasses } from '@/components/ui/field'
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
 
 type AboutEditorProps = {
   media: AboutMediaItem[]
@@ -39,13 +41,14 @@ function MediaTile({ item }: { item: AboutMediaItem }) {
       {thumb ? (
         <Image src={thumb} alt="" fill sizes="120px" className="object-cover" />
       ) : (
-        <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-3 to-black/70 text-[11px] font-semibold uppercase tracking-wide text-white/80">
+        <span className="absolute inset-0 grid place-items-center bg-surface-3 text-caption font-medium capitalize text-fg-muted">
           {item.kind === 'video' ? item.provider : ''}
         </span>
       )}
       {item.kind === 'video' && (
         <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-          ▶ Video
+          <Play size={10} aria-hidden className="mr-0.5 inline fill-current" />
+          Video
         </span>
       )}
     </>
@@ -138,14 +141,14 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
               <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between">
                 <span className="flex gap-1">
                   <button type="button" className={tileButton} disabled={i === 0} onClick={() => setMedia(moved(media, i, i - 1))} aria-label="Move earlier">
-                    ‹
+                    <ChevronLeft size={14} aria-hidden />
                   </button>
                   <button type="button" className={tileButton} disabled={i === media.length - 1} onClick={() => setMedia(moved(media, i, i + 1))} aria-label="Move later">
-                    ›
+                    <ChevronRight size={14} aria-hidden />
                   </button>
                 </span>
                 <button type="button" className={tileButton} onClick={() => setMedia(media.filter((_, j) => j !== i))} aria-label="Remove">
-                  ✕
+                  <X size={14} aria-hidden />
                 </button>
               </div>
             </li>
@@ -190,7 +193,7 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
                 }
               }}
               placeholder="Paste a YouTube, Vimeo, Loom or Wistia link"
-              className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className={`${fieldControlClasses} h-10 min-w-0 flex-1 px-3 md:text-sm`}
             />
             <Button type="button" variant="secondary" size="md" onClick={addVideo} disabled={!videoLink.trim()}>
               Add video
@@ -210,7 +213,7 @@ export function AboutEditor({ media: initialMedia, description: initialDescripti
           maxLength={ABOUT_DESCRIPTION_MAX}
           rows={10}
           placeholder="What is this group about, and what will members get out of it?"
-          className="w-full resize-y rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm leading-relaxed text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          className={`${fieldControlClasses} w-full resize-y px-4 py-3 leading-relaxed md:text-sm`}
         />
         <p className="text-right text-xs text-fg-subtle">
           {description.length.toLocaleString()}/{ABOUT_DESCRIPTION_MAX.toLocaleString()}

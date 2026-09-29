@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { ThumbsUp } from 'lucide-react'
 import { toggleLike } from '@/actions/likes'
 
 type LikeButtonProps = {
@@ -8,24 +9,6 @@ type LikeButtonProps = {
   initialLiked: boolean
   initialCount: number
   size?: 'sm' | 'md'
-}
-
-function ThumbIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-[1.1em]"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth={1.8}
-    >
-      <path
-        d="M7 10v11M2 21h4V10H2v11ZM7 10l4-7a2 2 0 0 1 3.7 1.2L14 10h4.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.2 22H7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
 }
 
 /** Optimistic like toggle for a post or comment. */
@@ -58,11 +41,12 @@ export function LikeButton({ target, initialLiked, initialCount, size = 'md' }: 
       onClick={handleClick}
       disabled={isPending}
       aria-pressed={liked}
-      className={`inline-flex items-center gap-1.5 rounded-md font-medium transition-colors ${
-        size === 'sm' ? 'text-xs' : 'text-sm'
+      aria-label={liked ? 'Unlike' : 'Like'}
+      className={`-mx-2 inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 font-medium tabular-nums transition-[color,transform] active:scale-95 ${
+        size === 'sm' ? 'text-caption' : 'text-sm'
       } ${liked ? 'text-accent' : 'text-fg-muted hover:text-fg'}`}
     >
-      <ThumbIcon filled={liked} />
+      <ThumbsUp size={size === 'sm' ? 14 : 18} fill={liked ? 'currentColor' : 'none'} aria-hidden />
       <span>{count.toLocaleString()}</span>
     </button>
   )

@@ -3,7 +3,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { progressSchema } from '@/lib/validations/progress'
-import { computeLevel, canAccessCourse } from '@/lib/gamification'
+import { computeLevel } from '@/lib/gamification'
+import { getCourseLockForViewer } from '@/lib/classroom'
+import { getCommunityAdminRole } from '@/lib/community'
 
 type ProgressResult = { success: true } | { error: string }
 
@@ -26,15 +28,28 @@ export async function saveProgress(
     const lesson = await prisma.lesson.findUnique({
       where: { id: lessonId },
       select: {
+        published: true,
         module: {
-          select: { course: { select: { community_id: true, unlock_level: true } } },
+          select: {
+            course: {
+              select: {
+                id: true,
+                community_id: true,
+                access_type: true,
+                unlock_level: true,
+                unlock_after_days: true,
+                community: { select: { id: true, owner_id: true } },
+              },
+            },
+          },
         },
       },
     })
     if (!lesson) return { error: 'Lesson not found.' }
 
-    const { community_id, unlock_level } = lesson.module.course
-    if (!community_id) return { error: 'Course is not part of a community.' }
+    const course = lesson.module.course
+    const { community_id, community } = course
+    if (!community_id || !community) return { error: 'Course is not part of a community.' }
 
     const [membership, profile] = await Promise.all([
       prisma.membership.findUnique({
@@ -45,9 +60,17 @@ export async function saveProgress(
     ])
 
     if (membership?.status !== 'active') return { error: 'Not a member.' }
-    if (!canAccessCourse(computeLevel(profile?.points ?? 0), unlock_level)) {
-      return { error: 'Locked — level up to access this course.' }
-    }
+
+    const isAdmin = (await getCommunityAdminRole(community, user.id)) !== null
+    const lock = await getCourseLockForViewer(
+      course,
+      community_id,
+      user.id,
+      computeLevel(profile?.points ?? 0),
+      isAdmin,
+    )
+    if (lock.locked) return { error: lock.reason ?? 'This course is locked.' }
+    if (!lesson.published && !isAdmin) return { error: 'Lesson not found.' }
 
     await prisma.lessonProgress.upsert({
       where: { user_id_lesson_id: { user_id: user.id, lesson_id: lessonId } },

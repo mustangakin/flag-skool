@@ -12,6 +12,8 @@ import { transactionFeePct } from '@/lib/plans'
 import { formatNaira } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import type { CommunitySettings } from '../types'
+import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
+import { CircleCheck } from 'lucide-react'
 
 type Bank = { name: string; code: string }
 type Summary = { netEarnedKobo: number; platformFeesKobo: number; payingMembers: number }
@@ -74,24 +76,24 @@ function ConnectForm({
   return (
     <div className="space-y-5">
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-fg-muted">Business / display name</span>
+        <span className={`${fieldLabelClasses} mb-1.5 block`}>Business / display name</span>
         <input
           value={businessName}
           onChange={(e) => setBusinessName(e.target.value.slice(0, 100))}
           placeholder="e.g. Flag Skool"
-          className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
         />
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-fg-muted">Bank</span>
+        <span className={`${fieldLabelClasses} mb-1.5 block`}>Bank</span>
         <select
           value={bankCode}
           onChange={(e) => {
             setBankCode(e.target.value)
             setResolvedName(null)
           }}
-          className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+          className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
         >
           <option value="">{banksError ? 'Could not load banks' : 'Select your bank'}</option>
           {banks.map((b) => (
@@ -103,7 +105,7 @@ function ConnectForm({
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-xs font-medium text-fg-muted">Account number</span>
+        <span className={`${fieldLabelClasses} mb-1.5 block`}>Account number</span>
         <div className="flex gap-2">
           <input
             inputMode="numeric"
@@ -113,14 +115,17 @@ function ConnectForm({
               setResolvedName(null)
             }}
             placeholder="0000000000"
-            className="h-11 w-full rounded-xl border border-border bg-surface-2 px-4 text-sm text-fg focus:border-accent focus:outline-none"
+            className={`${fieldControlClasses} h-11 w-full px-4 md:text-sm`}
           />
           <Button variant="secondary" onClick={verify} isLoading={verifying} disabled={!canVerify}>
             Verify
           </Button>
         </div>
         {resolvedName && (
-          <p className="mt-1.5 text-sm font-semibold text-success">✓ {resolvedName}</p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-success">
+            <CircleCheck size={16} aria-hidden />
+            {resolvedName}
+          </p>
         )}
       </label>
 
@@ -155,10 +160,10 @@ export function PayoutsTab({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">Payouts</h2>
+        <h2 className="text-title-md text-fg">Payouts</h2>
         <p className="mt-1 text-sm text-fg-muted">
           Connect a bank account to get paid when members join. You keep{' '}
-          <span className="font-semibold text-fg">{keepPct}%</span> of every payment — Flag School&apos;s
+          <span className="font-semibold text-fg">{keepPct}%</span> of every payment — Flag Skool&apos;s
           fee is {feePct}% on your {community.plan === 'pro' ? 'Pro' : 'Basic'} plan.
         </p>
       </div>
@@ -190,15 +195,15 @@ export function PayoutsTab({ community }: { community: CommunitySettings }) {
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Net earned</p>
-              <p className="mt-1 text-xl font-bold text-fg">{formatNaira(summary?.netEarnedKobo ?? 0)}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.netEarnedKobo ?? 0)}</p>
             </div>
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Platform fees</p>
-              <p className="mt-1 text-xl font-bold text-fg">{formatNaira(summary?.platformFeesKobo ?? 0)}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.platformFeesKobo ?? 0)}</p>
             </div>
             <div className="rounded-card border border-border bg-surface p-4">
               <p className="text-xs text-fg-subtle">Paying members</p>
-              <p className="mt-1 text-xl font-bold text-fg">{summary?.payingMembers ?? 0}</p>
+              <p className="stat mt-1 text-title-lg text-fg">{summary?.payingMembers ?? 0}</p>
             </div>
           </div>
         </div>

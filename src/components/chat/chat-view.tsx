@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { getMessages, sendMessage, type ChatMessageView, type ThreadSummary } from '@/actions/chat'
 import { Avatar } from '@/components/ui/avatar'
+import { ChevronLeft, MessageCircle, SendHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { relativeTime } from '@/lib/time'
+import { fieldControlClasses } from '@/components/ui/field'
 
 const POLL_MS = 5000
 
@@ -16,6 +19,8 @@ type ChatViewProps = {
 export function ChatView({ threads, initialThreadId }: ChatViewProps) {
   const [activeId, setActiveId] = useState<string | null>(initialThreadId ?? threads[0]?.id ?? null)
   const [messages, setMessages] = useState<ChatMessageView[]>([])
+  // Phones show one pane at a time: the list, or the open conversation.
+  const [mobilePane, setMobilePane] = useState<'list' | 'thread'>(initialThreadId ? 'thread' : 'list')
   const [body, setBody] = useState('')
   const [isPending, startTransition] = useTransition()
   const endRef = useRef<HTMLDivElement>(null)
@@ -56,37 +61,59 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
   }
 
   return (
-    <div className="grid h-[calc(100vh-10rem)] grid-cols-1 overflow-hidden rounded-card border border-border bg-surface md:grid-cols-[280px_1fr]">
-      <aside className="hidden overflow-y-auto border-r border-border md:block">
+    <div className="grid h-[calc(100dvh-19rem)] min-h-96 grid-cols-1 overflow-hidden rounded-card border border-border bg-surface md:h-[calc(100vh-16rem)] md:grid-cols-[280px_1fr]">
+      <aside
+        aria-label="Conversations"
+        className={`${mobilePane === 'list' ? 'block' : 'hidden'} overflow-y-auto border-border md:block md:border-r`}
+      >
         {threads.length === 0 ? (
-          <p className="p-4 text-sm text-fg-subtle">No conversations yet. Message someone from Members.</p>
+          <EmptyState
+            icon={MessageCircle}
+            title="No conversations yet"
+            description="Open someone's card on the Members page and choose Chat."
+          />
         ) : (
           threads.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveId(t.id)}
-              className={`flex w-full items-center gap-3 border-b border-border p-3 text-left transition-colors ${
-                t.id === activeId ? 'bg-surface-2' : 'hover:bg-surface-2/60'
+              aria-current={t.id === activeId ? 'true' : undefined}
+              onClick={() => {
+                setActiveId(t.id)
+                setMobilePane('thread')
+              }}
+              className={`flex min-h-16 w-full items-center gap-3 border-b border-border px-3 py-2.5 text-left transition-colors ${
+                t.id === activeId ? 'md:bg-surface-2' : 'hover:bg-surface-2'
               }`}
             >
               <Avatar src={t.otherAvatar} name={t.otherName} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-fg">{t.otherName}</p>
-                {t.lastMessage && <p className="truncate text-xs text-fg-subtle">{t.lastMessage}</p>}
+                {t.lastMessage && <p className="truncate text-sm text-fg-muted">{t.lastMessage}</p>}
               </div>
               {t.unread > 0 && (
-                <span className="rounded-full bg-danger px-1.5 text-xs font-bold text-white">{t.unread}</span>
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-caption font-semibold tabular-nums text-accent-fg">
+                  {t.unread}
+                  <span className="sr-only"> unread</span>
+                </span>
               )}
             </button>
           ))
         )}
       </aside>
 
-      <section className="flex min-w-0 flex-col">
+      <section className={`${mobilePane === 'thread' ? 'flex' : 'hidden'} min-h-0 min-w-0 flex-col md:flex`}>
         {activeThread ? (
           <>
-            <header className="flex items-center gap-3 border-b border-border p-3">
+            <header className="flex items-center gap-2 border-b border-border px-2 py-2.5 md:gap-3 md:px-3">
+              <button
+                type="button"
+                aria-label="Back to conversations"
+                onClick={() => setMobilePane('list')}
+                className="grid size-9 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg md:hidden"
+              >
+                <ChevronLeft size={20} aria-hidden />
+              </button>
               <Avatar src={activeThread.otherAvatar} name={activeThread.otherName} size="sm" />
               <p className="text-sm font-semibold text-fg">{activeThread.otherName}</p>
             </header>
@@ -95,12 +122,12 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
               {messages.map((m) => (
                 <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
                   <div
-                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
-                      m.mine ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-fg'
+                    className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
+                      m.mine ? 'rounded-br-md bg-fg text-bg' : 'rounded-bl-md bg-surface-2 text-fg'
                     }`}
                   >
                     <p className="whitespace-pre-line">{m.body}</p>
-                    <p className={`mt-0.5 text-[0.65rem] ${m.mine ? 'text-accent-fg/70' : 'text-fg-subtle'}`}>
+                    <p className={`mt-0.5 text-[0.6875rem] ${m.mine ? 'text-bg/70' : 'text-fg-subtle'}`}>
                       {relativeTime(m.createdAt)}
                     </p>
                   </div>
@@ -121,16 +148,18 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
                 }}
                 rows={1}
                 placeholder="Type a message…"
-                className="max-h-32 flex-1 resize-none rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+                aria-label="Message"
+                className={`${fieldControlClasses} max-h-32 flex-1 resize-none px-3 py-2 md:text-sm`}
               />
-              <Button size="sm" onClick={submit} isLoading={isPending} disabled={body.trim().length === 0}>
-                Send
+              <Button onClick={submit} isLoading={isPending} disabled={body.trim().length === 0} aria-label="Send">
+                <SendHorizontal size={18} aria-hidden />
+                <span className="hidden sm:inline">Send</span>
               </Button>
             </div>
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-sm text-fg-subtle">
-            Select a conversation
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState icon={MessageCircle} title="Pick a conversation" description="Your messages show up here." />
           </div>
         )}
       </section>

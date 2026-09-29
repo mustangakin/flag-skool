@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { exportMembersCsv } from '@/actions/admin/members'
+import { Download } from 'lucide-react'
+import { buttonClasses } from '@/components/ui/button-classes'
 import { MEMBER_SORTS, MEMBER_STATUSES, type MemberSort, type MemberStatus } from '@/types/members'
 
 const STATUS_LABEL: Record<MemberStatus, string> = {
@@ -61,7 +63,7 @@ export function MemberAdminBar({
   }
 
   const selectClass =
-    'h-9 rounded-lg border border-border bg-surface px-2 text-sm font-medium text-fg-muted focus:border-accent focus:outline-none hover:text-fg'
+    'h-9 rounded-lg border border-input bg-surface px-2.5 text-sm text-fg transition-colors hover:border-fg-subtle focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15'
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -95,12 +97,13 @@ export function MemberAdminBar({
         type="button"
         onClick={exportCsv}
         disabled={isPending}
-        className="h-9 rounded-lg border border-border-strong px-3 text-sm font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+        className={buttonClasses({ variant: 'ghost', size: 'sm' })}
       >
+        <Download size={16} aria-hidden />
         {isPending ? 'Exporting…' : 'Export CSV'}
       </button>
 
-      {error && <span className="text-xs text-danger">{error}</span>}
+      {error && <span role="alert" className="text-sm text-danger">{error}</span>}
     </div>
   )
 }

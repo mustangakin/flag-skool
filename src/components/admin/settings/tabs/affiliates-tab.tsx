@@ -35,7 +35,7 @@ export function AffiliatesTab({ community }: { community: CommunitySettings }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-fg">Affiliates</h2>
+        <h2 className="text-title-md text-fg">Affiliates</h2>
         <p className="mt-1 text-sm text-fg-muted">
           Reward members who refer new paying members with a share of the revenue.
         </p>

@@ -24,6 +24,11 @@ export const NON_COMMUNITY_SEGMENTS = new Set([
   'admin',
   'about',
   'onboarding',
+  // Metadata image routes (share cards, home-screen icon).
+  'opengraph-image',
+  'twitter-image',
+  'apple-icon',
+  'icon',
 ])
 
 /** True when a first path segment names a real community (not a reserved app route). */

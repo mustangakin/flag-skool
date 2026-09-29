@@ -48,3 +48,7 @@ supabase/.temp/
 
 # playwright-cli snapshots and logs
 .playwright-cli/
+
+# screenshots and photos used while iterating (not shipped)
+/broken_items
+/classroom_edits

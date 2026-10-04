@@ -6,6 +6,7 @@ import { logout } from '@/actions/auth'
 import Link from 'next/link'
 import { AccountForm } from '@/components/settings/account-form'
 import { ChangePasswordForm } from '@/components/settings/change-password-form'
+import { DeleteAccount } from '@/components/settings/delete-account'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: 'Account — Settings' }
@@ -74,6 +75,8 @@ export default async function AccountSettingsPage({
           <Button variant="secondary" size="sm" type="submit">Log out everywhere</Button>
         </form>
       </div>
+
+      <DeleteAccount />
     </div>
   )
 }

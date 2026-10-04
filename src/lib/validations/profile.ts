@@ -41,3 +41,18 @@ export const accountSchema = z.object({
   timezone: z.string().trim().min(1).max(64),
   onlineVisible: z.boolean(),
 })
+
+/** The word a member types to confirm deleting their account. */
+export const DELETE_ACCOUNT_CONFIRM = 'DELETE'
+
+export const deleteAccountSchema = z.object({
+  confirm: z.string().trim().refine((v) => v === DELETE_ACCOUNT_CONFIRM, `Type ${DELETE_ACCOUNT_CONFIRM} to confirm`),
+})
+
+/** Display name shown on posts and comments left by a deleted account. */
+export const DELETED_MEMBER_NAME = 'Deleted member'
+
+/** Unique, non-identifying handle for a deleted account (handles are unique). */
+export function deletedHandle(userId: string): string {
+  return `deleted-${userId.replace(/-/g, '').slice(0, 12)}`
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { communityLinksSchema } from '@/lib/community-links'
 
 // Keep in sync with NON_COMMUNITY_SEGMENTS in middleware.ts — a community slug
 // must never shadow an app route at the root path.
@@ -35,6 +36,8 @@ export const communitySettingsSchema = z.object({
   affiliatePct: z.number().int().min(0).max(50).optional(),
   iconPath: z.string().nullable().optional(),
   coverImagePath: z.string().nullable().optional(),
+  /** Sidebar card links (Start Here, …). */
+  links: communityLinksSchema.optional(),
 })
 
 export type CommunitySettingsInput = z.infer<typeof communitySettingsSchema>

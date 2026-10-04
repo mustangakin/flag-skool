@@ -1,3 +1,5 @@
+import type { CommunityLink } from '@/lib/community-links'
+
 /** Serializable community-settings snapshot passed from the server into the Settings modal. */
 export type CommunitySettings = {
   id: string
@@ -7,6 +9,8 @@ export type CommunitySettings = {
   isPrivate: boolean
   iconPath: string | null
   coverImagePath: string | null
+  /** Sidebar card links (Start Here, …). */
+  links: CommunityLink[]
   rules: string | null
   keywords: string | null
   doorsOpen: boolean

@@ -70,6 +70,7 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
     ...(p.affiliatePct !== undefined && { affiliate_pct: p.affiliatePct }),
     ...(p.iconPath !== undefined && { icon_path: p.iconPath }),
     ...(p.coverImagePath !== undefined && { cover_image_path: p.coverImagePath }),
+    ...(p.links !== undefined && { links: p.links }),
   }
 
   try {
@@ -79,9 +80,55 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   }
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/members', 'page')
   revalidatePath('/[communitySlug]/about', 'page')
   revalidatePath('/[communitySlug]', 'page')
   return { success: true }
+}
+
+export type ClassroomLinkTarget = {
+  slug: string
+  title: string
+  lessons: { id: string; title: string }[]
+}
+
+/**
+ * Published courses and their published lessons, for the sidebar-link picker.
+ * Admin-guarded and scoped to the current community.
+ */
+export async function listClassroomLinkTargets(): Promise<
+  { success: true; value: ClassroomLinkTarget[] } | { success: false; error: string }
+> {
+  const ctx = await requireCommunityAdmin()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+
+  const courses = await prisma.course.findMany({
+    where: { community_id: ctx.value.community.id, status: 'published' },
+    orderBy: { sort_order: 'asc' },
+    select: {
+      slug: true,
+      title: true,
+      modules: {
+        orderBy: { sort_order: 'asc' },
+        select: {
+          lessons: {
+            where: { published: true },
+            orderBy: { sort_order: 'asc' },
+            select: { id: true, title: true },
+          },
+        },
+      },
+    },
+  })
+
+  return {
+    success: true,
+    value: courses.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      lessons: c.modules.flatMap((m) => m.lessons),
+    })),
+  }
 }
 
 type UploadResult = { success: true; url: string } | { success: false; error: string }

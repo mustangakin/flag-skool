@@ -12,6 +12,7 @@ import type { CommunitySettings } from '../types'
 import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
 import { Globe, Lock } from 'lucide-react'
 import { ChoiceCard } from '@/components/ui/choice-card'
+import { LinksEditor } from './links-editor'
 
 type UploadKind = 'icon' | 'cover'
 
@@ -207,6 +208,8 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
       <div className="flex justify-end border-t border-border pt-4">
         <Button onClick={save} isLoading={isPending}>Save changes</Button>
       </div>
+
+      <LinksEditor initialLinks={community.links} />
     </div>
   )
 }

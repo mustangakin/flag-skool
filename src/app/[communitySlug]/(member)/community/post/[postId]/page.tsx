@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPost } from '@/actions/posts'
 import { getComments } from '@/actions/comments'
-import { getViewerProfile, getCommunityBySlug } from '@/lib/community'
+import { getViewerProfile, getCommunityBySlug, getCommunityAdminRole } from '@/lib/community'
 import { Avatar } from '@/components/ui/avatar'
 import { ChevronLeft, MessageCircle } from 'lucide-react'
 import { LikeButton } from '@/components/feed/like-button'
@@ -28,8 +28,13 @@ export default async function PostDetailPage({ params }: PageProps) {
   const [post, viewer] = await Promise.all([getPost(postId, community.id), getViewerProfile()])
   if (!post || !viewer) notFound()
 
-  const comments = await getComments(postId, community.id)
-  const canDelete = post.author.id === viewer.id || viewer.isAdmin
+  const [comments, adminRole] = await Promise.all([
+    getComments(postId, community.id),
+    getCommunityAdminRole(community, viewer.id),
+  ])
+  // Moderation rights come from this community's admin roster, not the global profile role.
+  const isCommunityAdmin = adminRole !== null
+  const canDelete = post.author.id === viewer.id || isCommunityAdmin
 
   return (
     <div className="mx-auto max-w-[720px]">
@@ -63,7 +68,13 @@ export default async function PostDetailPage({ params }: PageProps) {
               </p>
             </div>
           </div>
-          <PostActions postId={post.id} isPinned={post.isPinned} canPin={viewer.isAdmin} canDelete={canDelete} />
+          <PostActions
+            postId={post.id}
+            isPinned={post.isPinned}
+            canPin={isCommunityAdmin}
+            canDelete={canDelete}
+            redirectOnDelete
+          />
         </header>
 
         {post.title && <h1 className="mt-5 text-title-lg text-fg">{post.title}</h1>}
@@ -91,7 +102,7 @@ export default async function PostDetailPage({ params }: PageProps) {
       </div>
 
       <div className="mt-6">
-        <CommentThread postId={post.id} comments={comments} viewer={viewer} />
+        <CommentThread postId={post.id} comments={comments} viewer={{ ...viewer, isAdmin: isCommunityAdmin }} />
       </div>
     </div>
   )

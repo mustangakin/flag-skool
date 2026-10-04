@@ -143,6 +143,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
           initialPosts={feed.posts}
           initialCursor={feed.nextCursor}
           categorySlug={categorySlug}
+          viewer={viewer ? { id: viewer.id, isCommunityAdmin: isAdmin } : undefined}
         />
       </div>
 

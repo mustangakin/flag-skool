@@ -3,11 +3,14 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Ellipsis, Pin, PinOff, Trash2 } from 'lucide-react'
 import type { CommentView } from '@/types/feed'
 import { Avatar } from '@/components/ui/avatar'
+import { Dropdown, DropdownItem } from '@/components/ui/dropdown'
+import { ConfirmDialog, NoticeDialog } from '@/components/ui/confirm-dialog'
 import { LikeButton } from '@/components/feed/like-button'
 import { CommentForm } from '@/components/feed/comment-form'
-import { deleteComment } from '@/actions/comments'
+import { deleteComment, togglePinComment } from '@/actions/comments'
 import { TimeAgo } from '@/components/ui/time-ago'
 
 type Viewer = { id: string; name: string; avatarUrl: string | null; level: number; isAdmin: boolean }
@@ -30,6 +33,85 @@ function AuthorLink({ author }: { author: CommentView['author'] }) {
   )
 }
 
+/** "..." menu on a comment: pin (admins, top-level only) and delete (author or admin). */
+function CommentActions({ comment, viewer }: { comment: CommentView; viewer: Viewer }) {
+  const [isPending, startTransition] = useTransition()
+  const [isConfirming, setIsConfirming] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const router = useRouter()
+
+  const canPin = viewer.isAdmin && !comment.parentId
+  const canDelete = comment.author.id === viewer.id || viewer.isAdmin
+  if (!canPin && !canDelete) return null
+
+  function pin() {
+    startTransition(async () => {
+      const result = await togglePinComment(comment.id)
+      if (!result.success) {
+        setNotice(result.error ?? 'Could not update the pin. Try again.')
+        return
+      }
+      router.refresh()
+    })
+  }
+
+  function remove() {
+    setDeleteError(null)
+    startTransition(async () => {
+      const result = await deleteComment(comment.id)
+      if (!result.success) {
+        setDeleteError(result.error ?? 'Could not delete the comment. Try again.')
+        return
+      }
+      setIsConfirming(false)
+      router.refresh()
+    })
+  }
+
+  return (
+    <>
+      <Dropdown
+        align="right"
+        label="Comment actions"
+        trigger={
+          <span className="grid size-7 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg">
+            <Ellipsis size={16} aria-hidden />
+          </span>
+        }
+      >
+        {canPin && (
+          <DropdownItem onSelect={pin}>
+            {comment.isPinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />}
+            {comment.isPinned ? 'Unpin comment' : 'Pin comment'}
+          </DropdownItem>
+        )}
+        {canDelete && (
+          <DropdownItem danger onSelect={() => setIsConfirming(true)}>
+            <Trash2 size={16} aria-hidden />
+            Delete comment
+          </DropdownItem>
+        )}
+      </Dropdown>
+
+      <ConfirmDialog
+        open={isConfirming}
+        onClose={() => {
+          setIsConfirming(false)
+          setDeleteError(null)
+        }}
+        onConfirm={remove}
+        title="Delete this comment?"
+        description="The comment and any replies to it are removed for everyone. This can’t be undone."
+        confirmLabel="Delete comment"
+        isPending={isPending}
+        error={deleteError}
+      />
+      <NoticeDialog message={notice} onClose={() => setNotice(null)} />
+    </>
+  )
+}
+
 function CommentRow({
   comment,
   postId,
@@ -44,25 +126,26 @@ function CommentRow({
   replyingTo: string | null
 }) {
   const [replying, setReplying] = useState(false)
-  const [isPending, startTransition] = useTransition()
-  const router = useRouter()
-  const canDelete = comment.author.id === viewer.id || viewer.isAdmin
-
-  function remove() {
-    startTransition(async () => {
-      await deleteComment(comment.id)
-      router.refresh()
-    })
-  }
 
   return (
     <div className="flex gap-3">
       <Avatar src={comment.author.avatarUrl} name={comment.author.name} size="sm" level={comment.author.level} />
       <div className="min-w-0 flex-1">
         <div className="rounded-card bg-surface-2 px-3.5 py-2.5">
-          <p className="text-sm font-semibold text-fg">
-            <AuthorLink author={comment.author} />
-          </p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm font-semibold text-fg">
+              <AuthorLink author={comment.author} />
+              {comment.isPinned && (
+                <span className="ml-2 inline-flex items-center gap-1 text-caption font-semibold text-fg-muted">
+                  <Pin size={12} aria-hidden className="rotate-45" />
+                  Pinned
+                </span>
+              )}
+            </p>
+            <div className="-mr-1.5 -mt-0.5">
+              <CommentActions comment={comment} viewer={viewer} />
+            </div>
+          </div>
           {replyingTo && (
             <p className="text-caption text-fg-subtle">
               Replying to <span className="font-medium text-link">@{replyingTo}</span>
@@ -81,16 +164,6 @@ function CommentRow({
           <button type="button" className="font-medium hover:text-fg" onClick={() => setReplying((v) => !v)}>
             Reply
           </button>
-          {canDelete && (
-            <button
-              type="button"
-              className="font-medium hover:text-danger disabled:opacity-50"
-              onClick={remove}
-              disabled={isPending}
-            >
-              Delete
-            </button>
-          )}
         </div>
 
         {replying && (
@@ -162,7 +235,10 @@ export function CommentThread({ postId, comments, viewer }: CommentThreadProps) 
     return out
   }
 
-  const topLevel = comments.filter((c) => !c.parentId)
+  // The pinned comment leads the thread; the rest stay oldest first.
+  const topLevel = comments
+    .filter((c) => !c.parentId)
+    .sort((a, b) => Number(b.isPinned) - Number(a.isPinned))
 
   return (
     <div className="space-y-5">

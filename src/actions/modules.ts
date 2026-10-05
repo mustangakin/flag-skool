@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
+import { canManageCourse } from '@/lib/course-permissions'
 import { moduleSchema } from '@/lib/validations/course'
 
 type ActionState = { error?: Record<string, string[]> } | null
@@ -12,27 +13,6 @@ async function getAuthenticatedUser() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Unauthenticated')
   return user
-}
-
-async function canManageCourse(courseId: string, userId: string): Promise<boolean> {
-  const course = await prisma.course.findUnique({
-    where: { id: courseId },
-    select: { creator_id: true, community_id: true },
-  })
-  if (!course) return false
-  if (course.creator_id === userId) return true
-  if (!course.community_id) return false
-
-  const admin = await prisma.communityAdmin.findUnique({
-    where: { community_id_user_id: { community_id: course.community_id, user_id: userId } },
-  })
-  if (admin) return true
-
-  const community = await prisma.community.findUnique({
-    where: { id: course.community_id },
-    select: { owner_id: true },
-  })
-  return community?.owner_id === userId
 }
 
 export async function createModule(courseId: string, title: string): Promise<ActionState> {

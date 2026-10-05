@@ -7,17 +7,18 @@ import { TimeAgo } from '@/components/ui/time-ago'
 import { MediaThumb } from '@/components/feed/media-thumb'
 import { PollCard } from '@/components/feed/poll-card'
 import { PostActions } from '@/components/feed/post-actions'
+import { RoleBadge } from '@/components/community/role-badge'
 
 /** Who is looking at the feed: decides which post actions show. */
-export type FeedViewer = { id: string; isCommunityAdmin: boolean }
+export type FeedViewer = { id: string; canModerate: boolean }
 
 /** One post row in the feed. Body truncates; clicking opens the detail page. */
 export function PostCard({ post, slug, viewer }: { post: PostView; slug: string; viewer?: FeedViewer }) {
   const first = post.media[0]
   const moreMedia = post.media.length - 1
   const postHref = `/${slug}/community/post/${post.id}`
-  const canPin = viewer?.isCommunityAdmin ?? false
-  const canDelete = viewer ? post.author.id === viewer.id || viewer.isCommunityAdmin : false
+  const canPin = viewer?.canModerate ?? false
+  const canDelete = viewer ? post.author.id === viewer.id || viewer.canModerate : false
 
   return (
     <article className="transition-colors hover:bg-surface-2/40">
@@ -30,9 +31,7 @@ export function PostCard({ post, slug, viewer }: { post: PostView; slug: string;
                 <Link href={`/u/${post.author.handle ?? post.author.id}`} className="hover:underline">
                   {post.author.name}
                 </Link>
-                {post.author.isAdmin && (
-                  <span className="rounded-xs bg-surface-2 px-1.5 text-caption font-semibold text-fg-muted">Admin</span>
-                )}
+                <RoleBadge role={post.author.role} />
               </p>
               <p className="mt-1 text-caption text-fg-subtle">
                 <TimeAgo iso={post.createdAt} />

@@ -5,12 +5,16 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireCommunityAdmin } from '@/lib/guards'
+import { can } from '@/lib/community-roles'
+import { isListingQualified, missingListingItems, type ListingFields } from '@/lib/discovery-listing'
 import { isProPlan } from '@/lib/plans'
 import { optimizeImageUpload, type UploadKind } from '@/lib/image-upload'
 import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
 import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/validations/community'
 
 type Result = { success: true } | { success: false; error: string }
+/** `notice` explains a side effect, e.g. the community was taken out of Discover. */
+type SettingsResult = { success: true; notice?: string } | { success: false; error: string }
 
 const ASSET_BUCKET = 'community-assets'
 // icon/cover: General settings. gallery: About page media. event: calendar event covers.
@@ -22,7 +26,7 @@ const ASSET_CACHE_SECONDS = String(60 * 60 * 24 * 365)
  * Partial update of the current community's settings. Admin-guarded, per-tenant.
  * Each settings tab calls this with just the fields it owns.
  */
-export async function updateCommunitySettings(input: CommunitySettingsInput): Promise<Result> {
+export async function updateCommunitySettings(input: CommunitySettingsInput): Promise<SettingsResult> {
   const parsed = communitySettingsSchema.safeParse(input)
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid settings.' }
@@ -30,8 +34,14 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
 
   const ctx = await requireCommunityAdmin()
   if (!ctx.ok) return { success: false, error: ctx.error }
-  const { community } = ctx.value
+  const { community, role } = ctx.value
   const p = parsed.data
+
+  // Money settings are owner-only; admins run everything else.
+  const touchesMoney = p.pricingType !== undefined || p.priceKobo !== undefined || p.affiliatePct !== undefined
+  if (touchesMoney && !can(role, 'manageMoney')) {
+    return { success: false, error: 'Only the community owner can change pricing and affiliates.' }
+  }
 
   // Pro-only gates (defense-in-depth: the UI hides these on Basic, but the
   // action must reject them too since it's a public boundary).
@@ -52,6 +62,25 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
     if (taken) return { success: false, error: 'That URL is already taken.' }
   }
 
+  // Discover listing requires a complete profile. Check against the community
+  // as it will be after this save.
+  const after: ListingFields = {
+    iconPath: p.iconPath !== undefined ? p.iconPath : community.icon_path,
+    coverImagePath: p.coverImagePath !== undefined ? p.coverImagePath : community.cover_image_path,
+    description: p.description !== undefined ? p.description : community.description,
+    discoveryCategory: p.discoveryCategory !== undefined ? p.discoveryCategory : community.discovery_category,
+    keywords: p.keywords !== undefined ? p.keywords : community.keywords,
+  }
+  const qualified = isListingQualified(after)
+  if (p.discoveryListed === true && !qualified) {
+    return {
+      success: false,
+      error: `Finish these before listing: ${missingListingItems(after).join(', ').toLowerCase()}.`,
+    }
+  }
+  // An edit that removes a required field takes a listed community out of Discover.
+  const autoUnlist = p.discoveryListed === undefined && community.discovery_listed && !qualified
+
   const data: Prisma.CommunityUpdateInput = {
     ...(p.name !== undefined && { name: p.name }),
     ...(p.description !== undefined && { description: p.description }),
@@ -71,6 +100,7 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
     ...(p.iconPath !== undefined && { icon_path: p.iconPath }),
     ...(p.coverImagePath !== undefined && { cover_image_path: p.coverImagePath }),
     ...(p.links !== undefined && { links: p.links }),
+    ...(autoUnlist && { discovery_listed: false }),
   }
 
   try {
@@ -83,7 +113,14 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   revalidatePath('/[communitySlug]/members', 'page')
   revalidatePath('/[communitySlug]/about', 'page')
   revalidatePath('/[communitySlug]', 'page')
-  return { success: true }
+  revalidatePath('/discover')
+  revalidatePath('/')
+  return autoUnlist
+    ? {
+        success: true,
+        notice: 'Saved. Your community was removed from Discover until its listing checklist is complete.',
+      }
+    : { success: true }
 }
 
 export type ClassroomLinkTarget = {

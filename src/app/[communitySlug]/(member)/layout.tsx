@@ -21,6 +21,7 @@ import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
 import { parseCommunityLinks } from '@/lib/community-links'
+import { can } from '@/lib/community-roles'
 
 // Login-gated pages: keep them out of search results.
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -60,7 +61,9 @@ export default async function CommunityLayout({
   if (!isActiveMember(membership)) redirect(`/${community.slug}`)
 
   const adminRole = await getCommunityAdminRole(community, user.id)
-  const isAdmin = adminRole !== null
+  // Moderators moderate in place; only admins and the owner get Settings.
+  const isAdmin = can(adminRole, 'manage')
+  const isOwner = can(adminRole, 'manageMoney')
 
   // Communities for the switcher dropdown (member of) and the left rail
   // (everything you belong to — owned + joined, so created ones show too).
@@ -78,8 +81,8 @@ export default async function CommunityLayout({
     : null
   const notifPrefs = (adminRow?.notif_prefs as Record<string, boolean> | null) ?? null
 
-  // Owner's saved card (for the Billing tab). Only admins can open Settings.
-  const ownerCard = isAdmin
+  // Owner's saved card (for the owner-only Billing tab).
+  const ownerCard = isOwner
     ? await prisma.profile.findUnique({
         where: { id: community.owner_id },
         select: { card_last4: true, card_brand: true, paystack_authorization_code: true },
@@ -116,10 +119,11 @@ export default async function CommunityLayout({
     affiliatePct: community.affiliate_pct,
     plan: community.plan,
     payoutConnected: Boolean(community.paystack_subaccount_code),
-    payoutBusinessName: community.payout_business_name,
-    payoutAccountName: community.payout_account_name,
-    payoutAccountNumber: community.payout_account_number,
-    payoutBankCode: community.payout_bank_code,
+    // Bank details only reach the owner's browser.
+    payoutBusinessName: isOwner ? community.payout_business_name : null,
+    payoutAccountName: isOwner ? community.payout_account_name : null,
+    payoutAccountNumber: isOwner ? community.payout_account_number : null,
+    payoutBankCode: isOwner ? community.payout_bank_code : null,
     planInterval: community.plan_interval,
     subscriptionStatus: community.subscription_status,
     trialEndsAt: community.trial_ends_at ? community.trial_ends_at.toISOString() : null,
@@ -129,12 +133,13 @@ export default async function CommunityLayout({
     paystackConfigured: isPaystackConfigured(),
     ownerEmail: user.email ?? null,
     notifPrefs,
+    viewerId: user.id,
   }
 
-  // Trial nudge for admins: still on trial (no active subscription) with time left.
+  // Trial nudge for the owner (it links to Billing): still on trial with time left.
   const trialDaysLeft = daysUntil(community.trial_ends_at)
   const showTrialBanner =
-    isAdmin &&
+    isOwner &&
     community.subscription_status !== 'active' &&
     community.subscription_status !== 'canceled' &&
     trialDaysLeft !== null &&
@@ -162,7 +167,7 @@ export default async function CommunityLayout({
       <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">{children}</main>
       <MobileTabBar slug={community.slug} hiddenKeys={hiddenTabKeys} />
-      {isAdmin && <SettingsModal community={settings} role={adminRole} />}
+      {isAdmin && adminRole && <SettingsModal community={settings} role={adminRole} />}
     </div>
   )
 }

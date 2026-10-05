@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma'
 import { requireCommunityAdmin } from '@/lib/guards'
+import { can } from '@/lib/community-roles'
 
 export type DashboardStats = {
   adminName: string
@@ -9,12 +10,13 @@ export type DashboardStats = {
   memberCount: number
   onlineCount: number
   adminCount: number
-  totalRevenueKobo: number
+  /** null for admins: revenue is owner-only. */
+  totalRevenueKobo: number | null
   /** Growth */
   newMembersToday: number
   newMembers7d: number
   newMembers30d: number
-  revenue30dKobo: number
+  revenue30dKobo: number | null
   posts30d: number
   comments30d: number
   cancelledCount: number
@@ -27,6 +29,7 @@ export async function getCommunityDashboard(): Promise<Result> {
   const ctx = await requireCommunityAdmin()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const communityId = ctx.value.community.id
+  const canSeeRevenue = can(ctx.value.role, 'manageMoney')
 
   const now = Date.now()
   const startOfToday = new Date(new Date().setHours(0, 0, 0, 0))
@@ -55,7 +58,7 @@ export async function getCommunityDashboard(): Promise<Result> {
     prisma.membership.count({
       where: { ...activeIn, user: { online_visible: true, last_seen_at: { gte: fiveMinutesAgo } } },
     }),
-    prisma.communityAdmin.count({ where: { community_id: communityId } }),
+    prisma.communityAdmin.count({ where: { community_id: communityId, role: { in: ['owner', 'admin'] } } }),
     prisma.payment.aggregate({
       _sum: { amount_kobo: true },
       where: { community_id: communityId, paystack_status: 'success' },
@@ -81,11 +84,11 @@ export async function getCommunityDashboard(): Promise<Result> {
       memberCount,
       onlineCount,
       adminCount,
-      totalRevenueKobo: totalRevenue._sum.amount_kobo ?? 0,
+      totalRevenueKobo: canSeeRevenue ? (totalRevenue._sum.amount_kobo ?? 0) : null,
       newMembersToday,
       newMembers7d,
       newMembers30d,
-      revenue30dKobo: revenue30d._sum.amount_kobo ?? 0,
+      revenue30dKobo: canSeeRevenue ? (revenue30d._sum.amount_kobo ?? 0) : null,
       posts30d,
       comments30d,
       cancelledCount,

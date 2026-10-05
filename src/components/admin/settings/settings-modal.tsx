@@ -15,25 +15,27 @@ import { AffiliatesTab } from './tabs/affiliates-tab'
 import { DashboardTab } from './tabs/dashboard-tab'
 import { PayoutsTab } from './tabs/payouts-tab'
 import { BillingTab } from './tabs/billing-tab'
+import { TeamTab } from './tabs/team-tab'
 import { X } from 'lucide-react'
 import { CommunityIcon } from '@/components/community/community-icon'
 import { Tag } from './settings-ui'
+import { can, type CommunityRole } from '@/lib/community-roles'
 
 type SettingsModalProps = {
   community: CommunitySettings
-  role: string | null // owner|admin|moderator|null
+  role: CommunityRole
 }
-
-const VALID = new Set<string>(SETTINGS_TABS.map((t) => t.key))
 
 export function SettingsModal({ community, role }: SettingsModalProps) {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
 
+  const isOwner = can(role, 'manageMoney')
+  const tabs = SETTINGS_TABS.filter((t) => isOwner || !t.ownerOnly)
   const raw = params.get('settings')
-  const open = raw !== null && role !== null
-  const activeTab: SettingsTabKey = VALID.has(raw ?? '') ? (raw as SettingsTabKey) : 'general'
+  const open = raw !== null && can(role, 'manage')
+  const activeTab: SettingsTabKey = tabs.some((t) => t.key === raw) ? (raw as SettingsTabKey) : 'general'
 
   function close() {
     const next = new URLSearchParams(params.toString())
@@ -103,7 +105,7 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
             className="flex shrink-0 gap-1 overflow-x-auto border-b border-border p-2 scrollbar-none sm:block sm:overflow-y-auto sm:border-b-0 sm:border-r sm:p-3"
             aria-label="Settings sections"
           >
-            {SETTINGS_TABS.map((tab) => {
+            {tabs.map((tab) => {
               const active = tab.key === activeTab
               return (
                 <button
@@ -116,8 +118,10 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
                   }`}
                 >
                   {tab.label}
-                  {tab.badge && (
-                    <Tag>{tab.badge}</Tag>
+                  {tab.key === 'discovery' && (
+                    <Tag tone={community.discoveryListed ? 'accent' : 'neutral'}>
+                      {community.discoveryListed ? 'Listed' : 'Unlisted'}
+                    </Tag>
                   )}
                 </button>
               )
@@ -126,7 +130,7 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
 
           {/* content */}
           <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-            <TabContent tab={activeTab} community={community} />
+            <TabContent tab={activeTab} community={community} role={role} />
           </div>
         </div>
       </div>
@@ -141,7 +145,15 @@ function subscribeNoop() {
 
 // Every tab is implemented. Payouts/Billing are deliberate coming-soon stubs:
 // they need the platform money layer (Stripe Connect / Paystack subaccounts).
-function TabContent({ tab, community }: { tab: SettingsTabKey; community: CommunitySettings }) {
+function TabContent({
+  tab,
+  community,
+  role,
+}: {
+  tab: SettingsTabKey
+  community: CommunitySettings
+  role: CommunityRole
+}) {
   if (tab === 'dashboard') return <DashboardTab community={community} />
   if (tab === 'general') return <GeneralTab community={community} />
   if (tab === 'pricing') return <PricingTab community={community} />
@@ -149,6 +161,7 @@ function TabContent({ tab, community }: { tab: SettingsTabKey; community: Commun
   if (tab === 'plugins') return <PluginsTab community={community} />
   if (tab === 'notifications') return <NotificationsTab community={community} />
   if (tab === 'invite') return <InviteTab />
+  if (tab === 'team') return <TeamTab community={community} role={role} />
   if (tab === 'discovery') return <DiscoveryTab community={community} />
   if (tab === 'affiliates') return <AffiliatesTab community={community} />
   if (tab === 'payouts') return <PayoutsTab community={community} />

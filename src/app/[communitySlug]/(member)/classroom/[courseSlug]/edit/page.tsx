@@ -4,6 +4,7 @@ import { ChevronLeft, Eye } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/button-classes'
 import { notFound, redirect } from 'next/navigation'
 import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 import { getEditableCourse } from '@/lib/classroom'
 import { LessonManager } from '@/components/admin/lesson-manager'
 import { Card } from '@/components/ui/card'
@@ -19,7 +20,7 @@ export default async function EditCoursePage({ params }: PageProps) {
   if (!community || !viewer) return null
 
   // Server-side authorization: editing is admin-only, per community.
-  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const isAdmin = hasRole(await getCommunityAdminRole(community, viewer.id), 'admin')
   if (!isAdmin) redirect(`/${communitySlug}/classroom`)
 
   const course = await getEditableCourse(courseSlug, community.id)

@@ -30,7 +30,14 @@ function toFormValues(course: ClassroomCourseCard): CourseFormValues {
 }
 
 /** Classroom grid for admins with drag-and-drop reordering matching Skool. */
-export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[] }) {
+export function ClassroomAdminGrid({
+  courses,
+  canSetPrices,
+}: {
+  courses: ClassroomCourseCard[]
+  /** Only the owner sets course prices. */
+  canSetPrices: boolean
+}) {
   // Drag reorders show instantly and settle when the refreshed props arrive.
   const [courseList, setOptimisticList] = useOptimistic(courses)
   const [, startTransition] = useTransition()
@@ -147,7 +154,7 @@ export function ClassroomAdminGrid({ courses }: { courses: ClassroomCourseCard[]
       </div>
 
       {(creating || editing) && (
-        <CourseFormModal initial={editing ?? undefined} onClose={close} />
+        <CourseFormModal initial={editing ?? undefined} onClose={close} canSetPrices={canSetPrices} />
       )}
     </div>
   )

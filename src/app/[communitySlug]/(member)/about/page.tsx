@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getCommunityBySlug, getCommunityAdminRole, getViewerProfile } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 import { CommunityAbout } from '@/components/community/about/community-about'
 
 type PageProps = {
@@ -20,7 +21,8 @@ export default async function MemberAboutPage({ params }: PageProps) {
   if (!community) notFound()
 
   const viewer = await getViewerProfile()
-  const isAdmin = viewer ? (await getCommunityAdminRole(community, viewer.id)) !== null : false
+  const role = viewer ? await getCommunityAdminRole(community, viewer.id) : null
+  const isAdmin = hasRole(role, 'admin')
 
   return <CommunityAbout community={community} isAdmin={isAdmin} />
 }

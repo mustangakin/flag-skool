@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
-import { requireCommunityAdmin } from '@/lib/guards'
+import { requireCommunityOwner } from '@/lib/guards'
 import { transactionFeePct } from '@/lib/plans'
 import {
   isPaystackConfigured,
@@ -21,7 +21,7 @@ const NOT_CONFIGURED = 'Payments are not configured yet. Add your Paystack keys 
 export async function listPayoutBanks(): Promise<
   { success: true; banks: { name: string; code: string }[] } | { success: false; error: string }
 > {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   try {
@@ -41,7 +41,7 @@ const resolveSchema = z.object({
 export async function resolveBankAccount(
   input: z.infer<typeof resolveSchema>,
 ): Promise<{ success: true; accountName: string } | { success: false; error: string }> {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
 
@@ -71,7 +71,7 @@ const connectSchema = z.object({
 export async function connectPayoutAccount(
   input: z.infer<typeof connectSchema>,
 ): Promise<Result> {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   const { community } = ctx.value
@@ -126,7 +126,7 @@ export async function getPayoutSummary(): Promise<
   | { success: true; netEarnedKobo: number; platformFeesKobo: number; payingMembers: number }
   | { success: false; error: string }
 > {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
 

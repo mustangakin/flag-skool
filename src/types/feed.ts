@@ -1,6 +1,7 @@
 /** Serializable view models passed from server actions to feed UI components. */
 
 import type { PostMediaItem } from '@/lib/post-media'
+import type { CommunityRole } from '@/lib/community-roles'
 
 export type AuthorView = {
   id: string
@@ -8,7 +9,8 @@ export type AuthorView = {
   handle: string | null
   avatarUrl: string | null
   level: number
-  isAdmin: boolean
+  /** Staff role in the community the content belongs to; null for members. */
+  role: CommunityRole | null
 }
 
 export type CategoryView = {

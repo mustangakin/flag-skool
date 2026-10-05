@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getViewerProfile, getCommunityBySlug, getCommunityAdminRole } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 import { getEventById, getEventsForMonth, type EventView } from '@/actions/events'
 import { EventCreateButton } from '@/components/calendar/event-create-button'
 import { EventDialog } from '@/components/calendar/event-dialog'
@@ -52,7 +53,7 @@ export default async function CalendarPage({ params, searchParams }: PageProps) 
   const community = await getCommunityBySlug(communitySlug)
   if (!viewer || !community) return null
   const tz = viewer.timezone
-  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const isAdmin = hasRole(await getCommunityAdminRole(community, viewer.id), 'admin')
 
   const sp = await searchParams
   const view: View = sp.view === 'list' ? 'list' : 'grid'

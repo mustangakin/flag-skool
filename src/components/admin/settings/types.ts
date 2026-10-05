@@ -41,12 +41,15 @@ export type CommunitySettings = {
   ownerEmail: string | null
   /** This admin's per-community notification toggles (null = never set). */
   notifPrefs: Record<string, boolean> | null
+  /** The viewer's own id, so the Team tab can tell "you" apart. */
+  viewerId: string
 }
 
 export type SettingsTabKey =
   | 'dashboard'
   | 'discovery'
   | 'invite'
+  | 'team'
   | 'general'
   | 'payouts'
   | 'pricing'
@@ -65,16 +68,18 @@ export const TOGGLEABLE_TABS: { key: string; label: string }[] = [
   { key: 'leaderboards', label: 'Leaderboards' },
 ]
 
-export const SETTINGS_TABS: { key: SettingsTabKey; label: string; badge?: string }[] = [
+/** `ownerOnly` tabs (money) are hidden from admins; the actions enforce it too. */
+export const SETTINGS_TABS: { key: SettingsTabKey; label: string; ownerOnly?: boolean }[] = [
   { key: 'dashboard', label: 'Dashboard' },
-  { key: 'discovery', label: 'Discovery', badge: 'Unlisted' },
+  { key: 'discovery', label: 'Discovery' },
   { key: 'invite', label: 'Invite' },
+  { key: 'team', label: 'Team' },
   { key: 'general', label: 'General' },
-  { key: 'payouts', label: 'Payouts' },
-  { key: 'pricing', label: 'Pricing' },
-  { key: 'affiliates', label: 'Affiliates' },
+  { key: 'payouts', label: 'Payouts', ownerOnly: true },
+  { key: 'pricing', label: 'Pricing', ownerOnly: true },
+  { key: 'affiliates', label: 'Affiliates', ownerOnly: true },
   { key: 'plugins', label: 'Plugins' },
   { key: 'community', label: 'Community' },
   { key: 'notifications', label: 'Notifications' },
-  { key: 'billing', label: 'Billing' },
+  { key: 'billing', label: 'Billing', ownerOnly: true },
 ]

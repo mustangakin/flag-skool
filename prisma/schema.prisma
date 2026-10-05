@@ -16,6 +16,13 @@ enum Role {
   admin
 }
 
+/// Per-community staff role. Owner is exactly `Community.owner_id`; members have no row.
+enum CommunityRole {
+  owner
+  admin
+  moderator
+}
+
 enum CourseStatus {
   draft
   published
@@ -180,7 +187,7 @@ model CommunityAdmin {
   id           String   @id @default(uuid()) @db.Uuid
   community_id String   @db.Uuid
   user_id      String   @db.Uuid
-  role         String   @default("admin") // owner|admin|moderator
+  role         CommunityRole @default(admin)
   notif_prefs  Json? // per-group admin notification toggles
   created_at   DateTime @default(now()) @db.Timestamptz
 

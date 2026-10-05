@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { computeLevel } from '@/lib/gamification'
 import { isCommunitySlugSegment } from '@/lib/community-slugs'
 import type { Community, Membership } from '@prisma/client'
+import type { CommunityRole } from '@/lib/community-roles'
 
 /** Request header the middleware sets to the resolved community slug (if any). */
 export const COMMUNITY_SLUG_HEADER = 'x-community-slug'
@@ -18,7 +19,6 @@ export type ViewerProfile = {
   avatarUrl: string | null
   level: number
   points: number
-  isAdmin: boolean
   timezone: string
 }
 
@@ -32,7 +32,7 @@ export async function getViewerProfile(): Promise<ViewerProfile | null> {
 
   const profile = await prisma.profile.findUnique({
     where: { id: user.id },
-    select: { full_name: true, handle: true, avatar_url: true, points: true, role: true, timezone: true },
+    select: { full_name: true, handle: true, avatar_url: true, points: true, timezone: true },
   })
   if (!profile) return null
 
@@ -43,7 +43,6 @@ export async function getViewerProfile(): Promise<ViewerProfile | null> {
     avatarUrl: profile.avatar_url,
     level: computeLevel(profile.points),
     points: profile.points,
-    isAdmin: profile.role === 'admin' || profile.role === 'creator',
     timezone: profile.timezone,
   }
 }
@@ -101,11 +100,11 @@ function communitySlugFromReferer(referer: string | null): string | null {
   }
 }
 
-/** The caller's admin role on a specific community (owner|admin|moderator), or null. */
+/** The user's staff role on a specific community (owner|admin|moderator), or null for members. */
 export async function getCommunityAdminRole(
   community: Pick<Community, 'id' | 'owner_id'>,
   userId: string,
-): Promise<string | null> {
+): Promise<CommunityRole | null> {
   if (community.owner_id === userId) return 'owner'
   const admin = await prisma.communityAdmin.findUnique({
     where: { community_id_user_id: { community_id: community.id, user_id: userId } },
@@ -218,13 +217,7 @@ export async function getCommunityStats(communityId: string): Promise<CommunityS
         user: { online_visible: true, last_seen_at: { gte: fiveMinutesAgo } },
       },
     }),
-    prisma.membership.count({
-      where: {
-        community_id: communityId,
-        status: 'active',
-        user: { role: { in: ['creator', 'admin'] } },
-      },
-    }),
+    prisma.communityAdmin.count({ where: { community_id: communityId, role: { in: ['owner', 'admin'] } } }),
   ])
 
   return { memberCount, onlineCount, adminCount }

@@ -19,6 +19,9 @@ import { MemberAdminBar } from '@/components/community/member-admin-bar'
 import { InviteButton } from '@/components/community/invite-button'
 import { ChatButton } from '@/components/chat/chat-button'
 import { relativeTime } from '@/lib/time'
+import { hasRole } from '@/lib/community-roles'
+import { RoleBadge } from '@/components/community/role-badge'
+import { MemberRoleMenu } from '@/components/community/member-role-menu'
 
 export const metadata: Metadata = { title: 'Members' }
 
@@ -38,7 +41,8 @@ export default async function MembersPage({ params, searchParams }: PageProps) {
   const viewer = await getViewerProfile()
   if (!community) return null
 
-  const isAdmin = viewer ? (await getCommunityAdminRole(community, viewer.id)) !== null : false
+  const viewerRole = viewer ? await getCommunityAdminRole(community, viewer.id) : null
+  const isAdmin = hasRole(viewerRole, 'admin')
   const status: MemberStatus = MEMBER_STATUSES.includes(rawStatus as MemberStatus)
     ? (rawStatus as MemberStatus)
     : 'active'
@@ -82,6 +86,7 @@ export default async function MembersPage({ params, searchParams }: PageProps) {
                       <Link href={`/u/${m.handle ?? m.id}`} className="font-semibold text-fg hover:underline">
                         {m.name}
                       </Link>
+                      <RoleBadge role={m.role} className="self-center" />
                       {m.handle && <span className="text-caption text-fg-subtle">@{m.handle}</span>}
                       {isAdmin && m.status !== 'active' && (
                         <span className="inline-flex h-5 items-center rounded-md bg-surface-2 px-1.5 text-caption font-medium capitalize text-fg-muted">
@@ -108,8 +113,14 @@ export default async function MembersPage({ params, searchParams }: PageProps) {
                     </p>
                   </div>
                   {viewer && viewer.id !== m.id && (
-                    <div className="shrink-0">
+                    <div className="flex shrink-0 items-center gap-1">
                       <ChatButton memberId={m.id} />
+                      {isAdmin && (
+                        <MemberRoleMenu
+                          member={{ id: m.id, name: m.name, role: m.role }}
+                          actor={{ id: viewer.id, role: viewerRole }}
+                        />
+                      )}
                     </div>
                   )}
                 </li>

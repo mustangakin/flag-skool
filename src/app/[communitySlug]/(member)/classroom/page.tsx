@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getCommunityBySlug, getViewerProfile, getCommunityAdminRole } from '@/lib/community'
+import { can, hasRole } from '@/lib/community-roles'
 import { getClassroomCourses } from '@/lib/classroom'
 import { CourseCard } from '@/components/classroom/course-card'
 import { ClassroomAdminGrid } from '@/components/classroom/classroom-admin-grid'
@@ -19,7 +20,8 @@ export default async function ClassroomPage({
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
-  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const role = await getCommunityAdminRole(community, viewer.id)
+  const isAdmin = hasRole(role, 'admin')
   const courses = await getClassroomCourses(community.id, viewer.id, viewer.level, { isAdmin })
 
   const started = courses.filter((c) => c.progressPct > 0 && c.progressPct < 100).length
@@ -33,7 +35,7 @@ export default async function ClassroomPage({
       <PageHeader title="Classroom" description={description} />
       {isAdmin ? (
         // Admins always get the grid so the "New course" card is reachable, even at zero.
-        <ClassroomAdminGrid courses={courses} />
+        <ClassroomAdminGrid courses={courses} canSetPrices={can(role, 'manageMoney')} />
       ) : courses.length === 0 ? (
         <div className="rounded-card border border-dashed border-border-strong">
           <EmptyState

@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import type { Community } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
-import { requireCommunityAdmin } from '@/lib/guards'
+import { requireCommunityOwner } from '@/lib/guards'
 import { PLAN_IDS, PLAN_INTERVALS, toPlanId, transactionFeePct } from '@/lib/plans'
 import {
   isPaystackConfigured,
@@ -28,7 +28,7 @@ const NOT_CONFIGURED = 'Payments are not configured yet. Add your Paystack keys 
 
 /** Begin card capture: a small charge (refunded) that yields a reusable authorization. */
 export async function startCardSetup(): Promise<{ success: true; url: string } | { success: false; error: string }> {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   const { community } = ctx.value
@@ -102,7 +102,7 @@ async function ensureSubscription(community: Community): Promise<void> {
 
 /** Finalize card capture from the Paystack redirect, then start the subscription. */
 export async function finalizeCardSetup(reference: string, communityId?: string): Promise<Result> {
-  const ctx = await requireCommunityAdmin(communityId)
+  const ctx = await requireCommunityOwner(communityId)
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   const { community } = ctx.value
@@ -147,7 +147,7 @@ const changePlanSchema = z.object({
 
 /** Switch plan/interval; re-subscribes on the new plan and re-tiers the payout fee. */
 export async function changePlan(input: z.infer<typeof changePlanSchema>): Promise<Result> {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
 
@@ -194,7 +194,7 @@ export async function changePlan(input: z.infer<typeof changePlanSchema>): Promi
 
 /** Cancel the platform subscription. Access continues until the period ends. */
 export async function cancelSubscription(): Promise<Result> {
-  const ctx = await requireCommunityAdmin()
+  const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
 

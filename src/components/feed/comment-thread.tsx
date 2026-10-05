@@ -12,8 +12,9 @@ import { LikeButton } from '@/components/feed/like-button'
 import { CommentForm } from '@/components/feed/comment-form'
 import { deleteComment, togglePinComment } from '@/actions/comments'
 import { TimeAgo } from '@/components/ui/time-ago'
+import { RoleBadge } from '@/components/community/role-badge'
 
-type Viewer = { id: string; name: string; avatarUrl: string | null; level: number; isAdmin: boolean }
+type Viewer = { id: string; name: string; avatarUrl: string | null; level: number; canModerate: boolean }
 
 /** A reply plus the name of whoever it replies to (when deeper than the top comment). */
 type Reply = { comment: CommentView; replyingTo: string | null }
@@ -33,7 +34,7 @@ function AuthorLink({ author }: { author: CommentView['author'] }) {
   )
 }
 
-/** "..." menu on a comment: pin (admins, top-level only) and delete (author or admin). */
+/** "..." menu on a comment: pin (moderators+, top-level only) and delete (author or moderator+). */
 function CommentActions({ comment, viewer }: { comment: CommentView; viewer: Viewer }) {
   const [isPending, startTransition] = useTransition()
   const [isConfirming, setIsConfirming] = useState(false)
@@ -41,8 +42,8 @@ function CommentActions({ comment, viewer }: { comment: CommentView; viewer: Vie
   const [notice, setNotice] = useState<string | null>(null)
   const router = useRouter()
 
-  const canPin = viewer.isAdmin && !comment.parentId
-  const canDelete = comment.author.id === viewer.id || viewer.isAdmin
+  const canPin = viewer.canModerate && !comment.parentId
+  const canDelete = comment.author.id === viewer.id || viewer.canModerate
   if (!canPin && !canDelete) return null
 
   function pin() {
@@ -135,6 +136,7 @@ function CommentRow({
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm font-semibold text-fg">
               <AuthorLink author={comment.author} />
+              <RoleBadge role={comment.author.role} className="ml-1.5 align-middle" />
               {comment.isPinned && (
                 <span className="ml-2 inline-flex items-center gap-1 text-caption font-semibold text-fg-muted">
                   <Pin size={12} aria-hidden className="rotate-45" />

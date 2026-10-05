@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getCommunityAdminRole, getCommunityBySlug, getViewerProfile } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 import { getClassroomCourse, getCourseLockForViewer } from '@/lib/classroom'
 import { prisma } from '@/lib/prisma'
 import { getSignedResourceUrls, getSignedVideoUrl } from '@/lib/supabase/storage'
@@ -25,7 +26,7 @@ export async function CoursePlayerPage({ communitySlug, courseSlug, lessonId, vi
   const viewer = await getViewerProfile()
   if (!community || !viewer) return null
 
-  const isAdmin = (await getCommunityAdminRole(community, viewer.id)) !== null
+  const isAdmin = hasRole(await getCommunityAdminRole(community, viewer.id), 'admin')
   const course = await getClassroomCourse(courseSlug, community.id, { includeDrafts: isAdmin })
   if (!course) notFound()
 

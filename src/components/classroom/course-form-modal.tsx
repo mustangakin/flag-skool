@@ -51,9 +51,12 @@ const BLANK: CourseFormValues = {
 export function CourseFormModal({
   initial,
   onClose,
+  canSetPrices,
 }: {
   initial?: CourseFormValues
   onClose: () => void
+  /** Only the owner sets prices: admins can't make a course paid, free, or repriced. */
+  canSetPrices: boolean
 }) {
   const [values, setValues] = useState<CourseFormValues>(initial ?? BLANK)
   const [error, setError] = useState<string | null>(null)
@@ -62,6 +65,7 @@ export function CourseFormModal({
   const fileRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const isEdit = Boolean(initial?.id)
+  const isPaidLocked = !canSetPrices && initial?.accessType === 'buy'
 
   function set<K extends keyof CourseFormValues>(key: K, value: CourseFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }))
@@ -200,10 +204,14 @@ export function CourseFormModal({
                     description={meta.description}
                     selected={values.accessType === type}
                     onSelect={() => set('accessType', type)}
+                    disabled={!canSetPrices && (isPaidLocked ? type !== 'buy' : type === 'buy')}
                   />
                 )
               })}
             </div>
+            {!canSetPrices && (
+              <p className="mt-2 text-sm text-fg-subtle">Only the community owner can set or change course prices.</p>
+            )}
           </div>
 
           {values.accessType === 'level' && (
@@ -232,6 +240,7 @@ export function CourseFormModal({
                   inputMode="numeric"
                   value={values.priceNgn || ''}
                   onChange={(e) => set('priceNgn', Number(e.target.value.replace(/[^0-9]/g, '') || 0))}
+                  readOnly={!canSetPrices}
                   placeholder="0"
                   className={`${fieldAffixInputClasses} pr-3`}
                 />

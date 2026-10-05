@@ -92,7 +92,7 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
   if (!comment || comment.post.community_id !== ctx.value.community.id) {
     return { success: false, error: 'Comment not found.' }
   }
-  if (comment.author_id !== ctx.value.userId && !ctx.value.isAdmin) {
+  if (comment.author_id !== ctx.value.userId && !ctx.value.canModerate) {
     return { success: false, error: 'You can only delete your own comments.' }
   }
 
@@ -138,7 +138,7 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
 export async function togglePinComment(commentId: string): Promise<{ success: boolean; error?: string }> {
   const ctx = await requireMember()
   if (!ctx.ok) return { success: false, error: ctx.error }
-  if (!ctx.value.isAdmin) return { success: false, error: 'Only admins can pin comments.' }
+  if (!ctx.value.canModerate) return { success: false, error: 'Only admins and moderators can pin comments.' }
 
   const comment = await prisma.comment.findUnique({
     where: { id: commentId },
@@ -184,7 +184,16 @@ export async function getComments(postId: string, communityId?: string): Promise
       pinned_at: true,
       like_count: true,
       parent_id: true,
-      author: { select: { id: true, full_name: true, handle: true, avatar_url: true, points: true, role: true } },
+      author: {
+        select: {
+          id: true,
+          full_name: true,
+          handle: true,
+          avatar_url: true,
+          points: true,
+          community_admin_of: { where: { community_id: ctx.value.community.id }, select: { role: true } },
+        },
+      },
       likes: { where: { user_id: viewerId }, select: { id: true } },
     },
   })
@@ -203,7 +212,7 @@ export async function getComments(postId: string, communityId?: string): Promise
       handle: c.author.handle,
       avatarUrl: c.author.avatar_url,
       level: computeLevel(c.author.points),
-      isAdmin: c.author.role === 'admin' || c.author.role === 'creator',
+      role: c.author.community_admin_of[0]?.role ?? null,
     },
   }))
 }

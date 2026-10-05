@@ -101,13 +101,13 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
   const [iconUrl, setIconUrl] = useState(community.iconPath)
   const [coverUrl, setCoverUrl] = useState(community.coverImagePath)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
   function save() {
     setError(null)
-    setSaved(false)
+    setSaved(null)
     startTransition(async () => {
       const result = await updateCommunitySettings({
         name: name.trim(),
@@ -118,7 +118,7 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
         coverImagePath: coverUrl,
       })
       if (result.success) {
-        setSaved(true)
+        setSaved(result.notice ?? 'Saved.')
         router.refresh()
       } else {
         setError(result.error)
@@ -203,7 +203,7 @@ export function GeneralTab({ community }: { community: CommunitySettings }) {
       )}
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      {saved && <p role="status" className="text-sm text-success">Saved.</p>}
+      {saved && <p role="status" className="text-sm text-success">{saved}</p>}
 
       <div className="flex justify-end border-t border-border pt-4">
         <Button onClick={save} isLoading={isPending}>Save changes</Button>

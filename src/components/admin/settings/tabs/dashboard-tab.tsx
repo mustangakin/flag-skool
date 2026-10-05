@@ -89,8 +89,12 @@ export function DashboardTab({ community }: { community: CommunitySettings }) {
         <TileGrid>
           <Tile label="Members" value={stats.memberCount.toLocaleString()} />
           <Tile label="Online now" value={stats.onlineCount.toLocaleString()} hint="Active in the last 5 minutes" />
-          <Tile label="Admins" value={stats.adminCount.toLocaleString()} />
-          <Tile label="Total revenue" value={naira(stats.totalRevenueKobo)} hint="All successful payments" />
+          <Tile label="Owner & admins" value={stats.adminCount.toLocaleString()} />
+          <Tile
+            label="Total revenue"
+            value={stats.totalRevenueKobo === null ? '—' : naira(stats.totalRevenueKobo)}
+            hint={stats.totalRevenueKobo === null ? 'Visible to the owner' : 'All successful payments'}
+          />
         </TileGrid>
       </section>
 
@@ -100,7 +104,11 @@ export function DashboardTab({ community }: { community: CommunitySettings }) {
           <Tile label="New members today" value={stats.newMembersToday.toLocaleString()} />
           <Tile label="New members (7 days)" value={stats.newMembers7d.toLocaleString()} />
           <Tile label="New members (30 days)" value={stats.newMembers30d.toLocaleString()} />
-          <Tile label="Revenue (30 days)" value={naira(stats.revenue30dKobo)} />
+          <Tile
+            label="Revenue (30 days)"
+            value={stats.revenue30dKobo === null ? '—' : naira(stats.revenue30dKobo)}
+            hint={stats.revenue30dKobo === null ? 'Visible to the owner' : undefined}
+          />
           <Tile label="Posts (30 days)" value={stats.posts30d.toLocaleString()} />
           <Tile label="Comments (30 days)" value={stats.comments30d.toLocaleString()} />
           <Tile label="Cancelled / expired" value={stats.cancelledCount.toLocaleString()} hint="Memberships no longer active" />

@@ -6,6 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireCommunityAdmin } from '@/lib/guards'
 import { slugify } from '@/lib/utils'
+import { can } from '@/lib/community-roles'
+import { COURSE_PRICE_OWNER_ONLY, changesCoursePricing } from '@/lib/course-pricing-guard'
 import { adminCourseSchema, type AdminCourseInput } from '@/lib/validations/admin-course'
 
 type Result<T = undefined> =
@@ -30,8 +32,13 @@ export async function createCommunityCourse(input: AdminCourseInput): Promise<Re
 
   const ctx = await requireCommunityAdmin()
   if (!ctx.ok) return { success: false, error: ctx.error }
-  const { community, userId } = ctx.value
+  const { community, userId, role } = ctx.value
   const data = parsed.data
+
+  const fields = accessFields(data)
+  if (!can(role, 'manageMoney') && changesCoursePricing(null, { accessType: fields.access_type, priceKobo: fields.price_ngn })) {
+    return { success: false, error: COURSE_PRICE_OWNER_ONLY }
+  }
 
   // Course slugs are globally unique — disambiguate.
   const base = slugify(data.title)
@@ -60,7 +67,7 @@ export async function createCommunityCourse(input: AdminCourseInput): Promise<Re
         thumbnail_url: data.coverUrl ?? null,
         sort_order: (max._max.sort_order ?? -1) + 1,
         status: data.published ? 'published' : 'draft',
-        ...accessFields(data),
+        ...fields,
       },
     })
   } catch {
@@ -83,16 +90,25 @@ export async function updateCommunityCourse(id: string, input: AdminCourseInput)
   // Ownership check: the course must belong to this community.
   const course = await prisma.course.findFirst({
     where: { id, community_id: ctx.value.community.id },
-    select: { id: true },
+    select: { id: true, access_type: true, price_ngn: true },
   })
   if (!course) return { success: false, error: 'Course not found.' }
 
   const data = parsed.data
+  const fields = accessFields(data)
+  const repriced = changesCoursePricing(
+    { accessType: course.access_type, priceKobo: course.price_ngn },
+    { accessType: fields.access_type, priceKobo: fields.price_ngn },
+  )
+  if (repriced && !can(ctx.value.role, 'manageMoney')) {
+    return { success: false, error: COURSE_PRICE_OWNER_ONLY }
+  }
+
   const update: Prisma.CourseUpdateInput = {
     title: data.title,
     description: data.description,
     thumbnail_url: data.coverUrl ?? null,
-    ...accessFields(data),
+    ...fields,
     ...(data.published !== undefined && { status: data.published ? 'published' : 'draft' }),
   }
 

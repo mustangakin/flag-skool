@@ -6,7 +6,7 @@ import type { MemberCounts, MemberFilter } from '@/lib/members'
 
 const OPTIONS: { key: MemberFilter; label: string; count: (c: MemberCounts) => number }[] = [
   { key: 'all', label: 'Members', count: (c) => c.members },
-  { key: 'admins', label: 'Admins', count: (c) => c.admins },
+  { key: 'admins', label: 'Team', count: (c) => c.admins },
   { key: 'online', label: 'Online', count: (c) => c.online },
 ]
 

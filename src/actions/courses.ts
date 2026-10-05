@@ -7,7 +7,9 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { createCourseSchema, updateCourseSchema } from '@/lib/validations/course'
 import { slugify } from '@/lib/utils'
-import { getCommunity } from '@/lib/community'
+import { requireCommunityAdmin } from '@/lib/guards'
+import { canManageCourse } from '@/lib/course-permissions'
+import { COURSE_PRICE_OWNER_ONLY } from '@/lib/course-pricing-guard'
 
 type ActionState = { error?: Record<string, string[]> } | null
 
@@ -41,7 +43,13 @@ export async function createCourse(
 
   const { title, description, price_ngn, category, slug, unlock_level } = parsed.data
   const courseSlug = slug || slugify(title)
-  const community = await getCommunity()
+  // Attach the course to the community it's created from, and only for its admins.
+  const ctx = await requireCommunityAdmin()
+  if (!ctx.ok) return { error: { form: [ctx.error] } }
+  const community = ctx.value.community
+  if (price_ngn > 0 && ctx.value.role !== 'owner') {
+    return { error: { price_ngn: [COURSE_PRICE_OWNER_ONLY] } }
+  }
 
   // Handle optional thumbnail upload
   let thumbnailUrl: string | undefined
@@ -68,7 +76,7 @@ export async function createCourse(
     const course = await prisma.course.create({
       data: {
         creator_id: user.id,
-        community_id: community?.id ?? null,
+        community_id: community.id,
         title,
         slug: courseSlug,
         description,
@@ -97,7 +105,7 @@ export async function updateCourse(
   const user = await getAuthenticatedCreator()
 
   const existing = await prisma.course.findUnique({ where: { id } })
-  if (!existing || existing.creator_id !== user.id) {
+  if (!existing || !(await canManageCourse(id, user.id))) {
     return { error: { form: ['Course not found or access denied.'] } }
   }
 
@@ -118,6 +126,14 @@ export async function updateCourse(
   }
 
   const { title, description, price_ngn, category, slug, unlock_level } = parsed.data
+
+  // Prices are owner-only (owner == the course community's owner_id).
+  if (price_ngn !== undefined && price_ngn * 100 !== existing.price_ngn) {
+    const community = existing.community_id
+      ? await prisma.community.findUnique({ where: { id: existing.community_id }, select: { owner_id: true } })
+      : null
+    if (community?.owner_id !== user.id) return { error: { price_ngn: [COURSE_PRICE_OWNER_ONLY] } }
+  }
 
   let thumbnailUrl: string | undefined
   const thumbnailFile = formData.get('thumbnail') as File | null
@@ -176,7 +192,7 @@ export async function publishCourse(id: string): Promise<ActionState> {
     },
   })
 
-  if (!course || course.creator_id !== user.id) {
+  if (!course || !(await canManageCourse(id, user.id))) {
     return { error: { form: ['Course not found or access denied.'] } }
   }
 
@@ -199,7 +215,7 @@ export async function deleteCourse(id: string): Promise<void> {
   const user = await getAuthenticatedCreator()
 
   const course = await prisma.course.findUnique({ where: { id } })
-  if (!course || course.creator_id !== user.id) return
+  if (!course || !(await canManageCourse(id, user.id))) return
 
   await prisma.course.delete({ where: { id } })
   revalidatePath('/admin/courses')

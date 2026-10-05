@@ -4,28 +4,41 @@ import type { Community } from '@prisma/client'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentCommunity, getCommunityAdminRole } from '@/lib/community'
+import { hasRole, type CommunityRole } from '@/lib/community-roles'
 
 export type MemberContext = {
   userId: string
   community: Community
+  /** The caller's staff role in this community; null for plain members. */
+  role: CommunityRole | null
+  /** Admin or owner: settings, classroom, events, posting in admin-only categories. */
   isAdmin: boolean
+  /** Moderator and up: delete/pin others' posts and comments. */
+  canModerate: boolean
 }
 
 export type AdminContext = {
   userId: string
   community: Community
-  role: string // owner|admin|moderator
+  role: CommunityRole
 }
 
 type GuardResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
+const ROLE_REQUIRED_ERROR: Record<CommunityRole, string> = {
+  owner: 'Only the community owner can do that.',
+  admin: 'Admin access required.',
+  moderator: 'Moderator access required.',
+}
+
 /**
- * Per-community admin check (multi-tenant): a user is admin of a specific
- * community via a CommunityAdmin row, or by being its owner. This does NOT rely
- * on the global Profile.role — a user can be admin of one community and not
- * another. `communityId` defaults to the current community.
+ * Per-community role check (multi-tenant): a user's role comes from their
+ * CommunityAdmin row, or ownership. This does NOT rely on the global
+ * Profile.role — a user can be admin of one community and not another.
+ * `communityId` defaults to the current community.
  */
-export async function requireCommunityAdmin(
+export async function requireCommunityRole(
+  min: CommunityRole,
   communityId?: string,
 ): Promise<GuardResult<AdminContext>> {
   const supabase = await createClient()
@@ -39,17 +52,28 @@ export async function requireCommunityAdmin(
     : await getCurrentCommunity()
   if (!community) return { ok: false, error: 'Community not found.' }
 
-  if (community.owner_id === user.id) {
-    return { ok: true, value: { userId: user.id, community, role: 'owner' } }
-  }
+  const [role, membership] = await Promise.all([
+    getCommunityAdminRole(community, user.id),
+    prisma.membership.findUnique({
+      where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
+      select: { status: true },
+    }),
+  ])
+  // Staff powers lapse with membership; the owner keeps control regardless.
+  const isActiveStaff = role === 'owner' || membership?.status === 'active'
+  if (!role || !isActiveStaff || !hasRole(role, min)) return { ok: false, error: ROLE_REQUIRED_ERROR[min] }
 
-  const admin = await prisma.communityAdmin.findUnique({
-    where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
-    select: { role: true },
-  })
-  if (!admin) return { ok: false, error: 'Admin access required.' }
+  return { ok: true, value: { userId: user.id, community, role } }
+}
 
-  return { ok: true, value: { userId: user.id, community, role: admin.role } }
+/** Admin or owner of the community (moderators are not admins). */
+export function requireCommunityAdmin(communityId?: string): Promise<GuardResult<AdminContext>> {
+  return requireCommunityRole('admin', communityId)
+}
+
+/** Owner only: money (payouts, pricing, billing, affiliates) and ownership. */
+export function requireCommunityOwner(communityId?: string): Promise<GuardResult<AdminContext>> {
+  return requireCommunityRole('owner', communityId)
 }
 
 /**
@@ -72,7 +96,7 @@ export async function requireMember(communityId?: string): Promise<GuardResult<M
     : await getCurrentCommunity()
   if (!community) return { ok: false, error: 'Community not found.' }
 
-  const [membership, adminRole] = await Promise.all([
+  const [membership, role] = await Promise.all([
     prisma.membership.findUnique({
       where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
       select: { status: true },
@@ -84,8 +108,16 @@ export async function requireMember(communityId?: string): Promise<GuardResult<M
     return { ok: false, error: 'You must be a member to do that.' }
   }
 
-  // Admin status is per-community (owner or a CommunityAdmin row) — never the
+  // Roles are per-community (owner or a CommunityAdmin row) — never the
   // global Profile.role, which would grant powers across every tenant.
-  const isAdmin = adminRole !== null
-  return { ok: true, value: { userId: user.id, community, isAdmin } }
+  return {
+    ok: true,
+    value: {
+      userId: user.id,
+      community,
+      role,
+      isAdmin: hasRole(role, 'admin'),
+      canModerate: hasRole(role, 'moderator'),
+    },
+  }
 }

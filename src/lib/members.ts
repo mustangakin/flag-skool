@@ -3,6 +3,7 @@ import 'server-only'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
+import type { CommunityRole } from '@/lib/community-roles'
 
 import type { MemberFilter, MemberSort, MemberStatus } from '@/types/members'
 
@@ -19,6 +20,8 @@ export type MemberRow = {
   online: boolean
   joinedAt: string
   status: string
+  /** Staff role in this community; null for plain members. */
+  role: CommunityRole | null
 }
 
 export type MemberQuery = {
@@ -39,7 +42,7 @@ export async function getMemberCounts(communityId: string): Promise<MemberCounts
   const [members, admins, onlineCount] = await Promise.all([
     prisma.membership.count({ where: { community_id: communityId, status: 'active' } }),
     prisma.membership.count({
-      where: { community_id: communityId, status: 'active', user: { role: { in: ['creator', 'admin'] } } },
+      where: { community_id: communityId, status: 'active', user: staffOf(communityId) },
     }),
     prisma.membership.count({
       where: {
@@ -50,6 +53,11 @@ export async function getMemberCounts(communityId: string): Promise<MemberCounts
     }),
   ])
   return { members, admins, online: onlineCount }
+}
+
+/** Members with a staff role (owner, admin or moderator) in this community. */
+function staffOf(communityId: string): Prisma.ProfileWhereInput {
+  return { community_admin_of: { some: { community_id: communityId } } }
 }
 
 /** Sort clause for the members list. */
@@ -77,7 +85,7 @@ export async function getMembers(
 
   const userFilter: Prisma.ProfileWhereInput =
     filter === 'admins'
-      ? { role: { in: ['creator', 'admin'] } }
+      ? staffOf(communityId)
       : filter === 'online'
         ? { online_visible: true, last_seen_at: { gte: onlineSince } }
         : {}
@@ -105,6 +113,7 @@ export async function getMembers(
           points: true,
           last_seen_at: true,
           online_visible: true,
+          community_admin_of: { where: { community_id: communityId }, select: { role: true } },
         },
       },
     },
@@ -125,6 +134,7 @@ export async function getMembers(
       online,
       joinedAt: row.joined_at.toISOString(),
       status: row.status,
+      role: u.community_admin_of[0]?.role ?? null,
     }
   })
 }

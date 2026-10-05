@@ -8,51 +8,42 @@ import { Tag, Toggle } from '../settings-ui'
 import type { CommunitySettings } from '../types'
 import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
 import { Circle, CircleCheck } from 'lucide-react'
-
-const DISCOVERY_CATEGORIES = [
-  'Business',
-  'Money',
-  'Personal development',
-  'Health & fitness',
-  'Tech',
-  'Career',
-  'Content creation',
-  'Education',
-  'Relationships',
-  'Spirituality',
-  'Hobbies',
-]
+import { DISCOVER_CATEGORIES } from '@/lib/discover-categories'
+import { getListingChecklist } from '@/lib/discovery-listing'
 
 export function DiscoveryTab({ community }: { community: CommunitySettings }) {
   const [listed, setListed] = useState(community.discoveryListed)
   const [category, setCategory] = useState(community.discoveryCategory ?? '')
   const [keywords, setKeywords] = useState(community.keywords ?? '')
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
 
-  // Everything an admin should complete before the community is worth listing.
-  const checklist = [
-    { label: 'Add a community icon', done: Boolean(community.iconPath) },
-    { label: 'Add a cover image', done: Boolean(community.coverImagePath) },
-    { label: 'Write a description', done: Boolean(community.description && community.description.length >= 30) },
-    { label: 'Pick a category', done: Boolean(category) },
-    { label: 'Add search keywords', done: Boolean(keywords.trim()) },
-  ]
+  // Required before listing; the server enforces the same checklist.
+  const checklist = getListingChecklist({
+    iconPath: community.iconPath,
+    coverImagePath: community.coverImagePath,
+    description: community.description,
+    discoveryCategory: category,
+    keywords,
+  })
   const qualified = checklist.every((c) => c.done)
+  // Can't switch listing on until qualified; switching off is always allowed.
+  const canToggle = listed || qualified
 
   function save() {
     setError(null)
-    setSaved(false)
+    setSaved(null)
     startTransition(async () => {
       const res = await updateCommunitySettings({
-        discoveryListed: listed,
+        discoveryListed: listed && qualified,
         discoveryCategory: category || null,
         keywords: keywords.trim() || null,
       })
       if (res.success) {
-        setSaved(true)
+        setSaved(res.notice ?? (listed && qualified ? 'Saved. Your community is listed in Discover.' : 'Saved.'))
+        if (listed && !qualified) setListed(false)
         router.refresh()
       } else {
         setError(res.error)
@@ -65,12 +56,12 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
       <div>
         <div className="flex items-center gap-2">
           <h2 className="text-title-md text-fg">Discovery</h2>
-          {!listed && (
-            <Tag>Unlisted</Tag>
-          )}
+          <Tag tone={community.discoveryListed ? 'accent' : 'neutral'}>
+            {community.discoveryListed ? 'Listed' : 'Unlisted'}
+          </Tag>
         </div>
         <p className="mt-1 text-sm text-fg-muted">
-          Get found by new members when the platform-wide Discover page launches.
+          Get found by new members browsing the Discover page.
         </p>
       </div>
 
@@ -78,10 +69,12 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-fg">List in Discover</p>
           <p className="mt-0.5 text-sm text-fg-muted">
-            Show this community in the public Discover directory.
+            {canToggle
+              ? 'Show this community in the public Discover directory.'
+              : 'Finish the checklist below to list this community.'}
           </p>
         </div>
-        <Toggle checked={listed} onChange={setListed} label="List in Discover" />
+        <Toggle checked={listed} onChange={setListed} label="List in Discover" disabled={!canToggle} />
       </div>
 
       <label className="block">
@@ -92,7 +85,7 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
           className={`${fieldControlClasses} h-11 w-full px-3 md:text-sm`}
         >
           <option value="">Select a category…</option>
-          {DISCOVERY_CATEGORIES.map((c) => (
+          {DISCOVER_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
@@ -114,10 +107,10 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
       </label>
 
       <div className="rounded-card border border-border p-4">
-        <p className="text-sm font-semibold text-fg">{qualified ? 'Ready to be discovered' : 'Before you list'}</p>
+        <p className="text-sm font-semibold text-fg">{qualified ? 'Ready to be discovered' : 'Required before listing'}</p>
         <ul className="mt-3 space-y-2">
           {checklist.map((item) => (
-            <li key={item.label} className="flex items-center gap-2 text-sm">
+            <li key={item.key} className="flex items-center gap-2 text-sm">
               {item.done ? (
                 <CircleCheck size={18} className="shrink-0 text-success" aria-label="Done" />
               ) : (
@@ -131,7 +124,7 @@ export function DiscoveryTab({ community }: { community: CommunitySettings }) {
 
       <div className="flex items-center justify-end gap-4 border-t border-border pt-4">
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        {saved && <p role="status" className="text-sm text-success">Saved.</p>}
+        {saved && <p role="status" className="text-sm text-success">{saved}</p>}
         <Button onClick={save} isLoading={isPending}>
           Save changes
         </Button>

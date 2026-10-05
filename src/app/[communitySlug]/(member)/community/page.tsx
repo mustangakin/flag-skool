@@ -7,6 +7,7 @@ import {
   getViewerProfile,
   getCommunityAdminRole,
 } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 import Link from 'next/link'
 import { CalendarDays } from 'lucide-react'
 import { getFeed } from '@/actions/posts'
@@ -50,7 +51,8 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
     getMemberAvatars(community.id),
   ])
 
-  const isAdmin = viewer ? (await getCommunityAdminRole(community, viewer.id)) !== null : false
+  const role = viewer ? await getCommunityAdminRole(community, viewer.id) : null
+  const isAdmin = hasRole(role, 'admin')
 
   // Every step is derived from real data so the card retires itself.
   let setupSteps: SetupStep[] = []
@@ -143,7 +145,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
           initialPosts={feed.posts}
           initialCursor={feed.nextCursor}
           categorySlug={categorySlug}
-          viewer={viewer ? { id: viewer.id, isCommunityAdmin: isAdmin } : undefined}
+          viewer={viewer ? { id: viewer.id, canModerate: hasRole(role, 'moderator') } : undefined}
         />
       </div>
 

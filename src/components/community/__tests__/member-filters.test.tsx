@@ -23,7 +23,7 @@ describe('MemberFilters', () => {
   test('stays inside the current community when switching filters', () => {
     render(<MemberFilters counts={counts} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Admins 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Team 2' }))
     expect(push).toHaveBeenLastCalledWith('/flag-skool/members?filter=admins')
 
     fireEvent.click(screen.getByRole('button', { name: 'Online 3' }))

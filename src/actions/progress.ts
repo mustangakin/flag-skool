@@ -6,6 +6,7 @@ import { progressSchema } from '@/lib/validations/progress'
 import { computeLevel } from '@/lib/gamification'
 import { getCourseLockForViewer } from '@/lib/classroom'
 import { getCommunityAdminRole } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
 
 type ProgressResult = { success: true } | { error: string }
 
@@ -61,7 +62,7 @@ export async function saveProgress(
 
     if (membership?.status !== 'active') return { error: 'Not a member.' }
 
-    const isAdmin = (await getCommunityAdminRole(community, user.id)) !== null
+    const isAdmin = hasRole(await getCommunityAdminRole(community, user.id), 'admin')
     const lock = await getCourseLockForViewer(
       course,
       community_id,

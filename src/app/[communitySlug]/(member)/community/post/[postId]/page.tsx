@@ -4,6 +4,8 @@ import type { Metadata } from 'next'
 import { getPost } from '@/actions/posts'
 import { getComments } from '@/actions/comments'
 import { getViewerProfile, getCommunityBySlug, getCommunityAdminRole } from '@/lib/community'
+import { hasRole } from '@/lib/community-roles'
+import { RoleBadge } from '@/components/community/role-badge'
 import { Avatar } from '@/components/ui/avatar'
 import { ChevronLeft, MessageCircle } from 'lucide-react'
 import { LikeButton } from '@/components/feed/like-button'
@@ -32,9 +34,9 @@ export default async function PostDetailPage({ params }: PageProps) {
     getComments(postId, community.id),
     getCommunityAdminRole(community, viewer.id),
   ])
-  // Moderation rights come from this community's admin roster, not the global profile role.
-  const isCommunityAdmin = adminRole !== null
-  const canDelete = post.author.id === viewer.id || isCommunityAdmin
+  // Moderation rights come from this community's staff roster, not the global profile role.
+  const canModerate = hasRole(adminRole, 'moderator')
+  const canDelete = post.author.id === viewer.id || canModerate
 
   return (
     <div className="mx-auto max-w-[720px]">
@@ -51,10 +53,11 @@ export default async function PostDetailPage({ params }: PageProps) {
           <div className="flex items-center gap-3">
             <Avatar src={post.author.avatarUrl} name={post.author.name} size="md" level={post.author.level} />
             <div>
-              <p className="text-sm font-semibold text-fg">
+              <p className="flex items-center gap-1 text-sm font-semibold text-fg">
                 <Link href={`/u/${post.author.handle ?? post.author.id}`} className="hover:underline">
                   {post.author.name}
                 </Link>
+                <RoleBadge role={post.author.role} />
               </p>
               <p className="text-caption text-fg-subtle">
                 <TimeAgo iso={post.createdAt} />
@@ -71,7 +74,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           <PostActions
             postId={post.id}
             isPinned={post.isPinned}
-            canPin={isCommunityAdmin}
+            canPin={canModerate}
             canDelete={canDelete}
             redirectOnDelete
           />
@@ -102,7 +105,7 @@ export default async function PostDetailPage({ params }: PageProps) {
       </div>
 
       <div className="mt-6">
-        <CommentThread postId={post.id} comments={comments} viewer={{ ...viewer, isAdmin: isCommunityAdmin }} />
+        <CommentThread postId={post.id} comments={comments} viewer={{ ...viewer, canModerate }} />
       </div>
     </div>
   )

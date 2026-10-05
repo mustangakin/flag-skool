@@ -21,6 +21,7 @@ import { videoExtension } from '@/lib/video'
 import { toPollView } from '@/lib/poll'
 import { createPostSchema, pinLimitError, updatePostSchema, votePollSchema } from '@/lib/validations/post'
 import type { FeedCursor, FeedPage, PollView, PostView } from '@/types/feed'
+import type { CommunityRole } from '@/lib/community-roles'
 
 const FEED_PAGE_SIZE = 20
 
@@ -29,7 +30,17 @@ const MEDIA_CACHE_SECONDS = String(60 * 60 * 24 * 365)
 
 // Shared shape used by the mapper below.
 const postInclude = {
-  author: { select: { id: true, full_name: true, handle: true, avatar_url: true, points: true, role: true } },
+  author: {
+    select: {
+      id: true,
+      full_name: true,
+      handle: true,
+      avatar_url: true,
+      points: true,
+      // Staff rows are few per user; toPostView picks the post's community.
+      community_admin_of: { select: { community_id: true, role: true } },
+    },
+  },
   category: { select: { id: true, name: true, emoji: true } },
   comments: {
     take: 4,
@@ -50,6 +61,7 @@ const postInclude = {
 
 type PostWithIncludes = {
   id: string
+  community_id: string
   title: string | null
   body: string
   attachment_path: string | null
@@ -60,7 +72,14 @@ type PostWithIncludes = {
   comment_count: number
   created_at: Date
   last_activity_at: Date
-  author: { id: string; full_name: string | null; handle: string | null; avatar_url: string | null; points: number; role: string }
+  author: {
+    id: string
+    full_name: string | null
+    handle: string | null
+    avatar_url: string | null
+    points: number
+    community_admin_of: { community_id: string; role: CommunityRole }[]
+  }
   category: { id: string; name: string; emoji: string | null } | null
   comments: { author: { id: string; full_name: string | null; avatar_url: string | null } }[]
   poll: {
@@ -118,7 +137,7 @@ function toPostView(
       handle: post.author.handle,
       avatarUrl: post.author.avatar_url,
       level: computeLevel(post.author.points),
-      isAdmin: post.author.role === 'admin' || post.author.role === 'creator',
+      role: post.author.community_admin_of.find((a) => a.community_id === post.community_id)?.role ?? null,
     },
     category: post.category,
     recentCommenters,
@@ -494,7 +513,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
   if (!post || post.community_id !== ctx.value.community.id) {
     return { success: false, error: 'Post not found.' }
   }
-  if (post.author_id !== ctx.value.userId && !ctx.value.isAdmin) {
+  if (post.author_id !== ctx.value.userId && !ctx.value.canModerate) {
     return { success: false, error: 'You can only delete your own posts.' }
   }
 
@@ -533,7 +552,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
 export async function togglePin(postId: string): Promise<{ success: boolean; error?: string }> {
   const ctx = await requireMember()
   if (!ctx.ok) return { success: false, error: ctx.error }
-  if (!ctx.value.isAdmin) return { success: false, error: 'Only admins can pin posts.' }
+  if (!ctx.value.canModerate) return { success: false, error: 'Only admins and moderators can pin posts.' }
 
   const post = await prisma.post.findUnique({
     where: { id: postId },

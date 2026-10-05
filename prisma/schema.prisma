@@ -57,10 +57,10 @@ enum PostAttachmentKind {
 // ------------------------------------------------------------------
 
 model Profile {
-  id         String   @id @db.Uuid
+  id         String  @id @db.Uuid
   full_name  String?
   avatar_url String?
-  role       Role     @default(student)
+  role       Role    @default(student)
 
   // Skool-style community profile fields
   handle         String?   @unique
@@ -93,42 +93,42 @@ model Profile {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  courses          Course[]
-  enrollments      Enrollment[]
-  payments         Payment[]
-  progress         LessonProgress[]
-  owned_communities Community[]  @relation("CommunityOwner")
-  memberships      Membership[]
-  posts            Post[]
-  comments         Comment[]
-  likes            Like[]
-  notifications    Notification[] @relation("NotificationRecipient")
-  sent_notifications Notification[] @relation("NotificationActor")
-  events_created   Event[]
-  following        Follow[]       @relation("Following")
-  followers        Follow[]       @relation("Followers")
-  chat_threads_a   ChatThread[]   @relation("ChatA")
-  chat_threads_b   ChatThread[]   @relation("ChatB")
-  chat_messages    ChatMessage[]  @relation("ChatSender")
+  courses            Course[]
+  enrollments        Enrollment[]
+  payments           Payment[]
+  progress           LessonProgress[]
+  owned_communities  Community[]      @relation("CommunityOwner")
+  memberships        Membership[]
+  posts              Post[]
+  comments           Comment[]
+  likes              Like[]
+  notifications      Notification[]   @relation("NotificationRecipient")
+  sent_notifications Notification[]   @relation("NotificationActor")
+  events_created     Event[]
+  following          Follow[]         @relation("Following")
+  followers          Follow[]         @relation("Followers")
+  chat_threads_a     ChatThread[]     @relation("ChatA")
+  chat_threads_b     ChatThread[]     @relation("ChatB")
+  chat_messages      ChatMessage[]    @relation("ChatSender")
   community_admin_of CommunityAdmin[] @relation("CommunityAdminUser")
-  poll_votes       PollVote[]
+  poll_votes         PollVote[]
 
   @@index([archived_at])
   @@map("profiles")
 }
 
 model Community {
-  id               String   @id @default(uuid()) @db.Uuid
-  slug             String   @unique
+  id               String  @id @default(uuid()) @db.Uuid
+  slug             String  @unique
   name             String
   description      String?
   about_json       Json? // rich About-page content
   cover_image_path String?
   gallery_media    Json? // About-page media carousel: [{ kind, path, thumb }]
-  price_kobo       Int      @default(0) // 0 = free to join
-  currency         String   @default("NGN")
-  is_private       Boolean  @default(true)
-  owner_id         String   @db.Uuid
+  price_kobo       Int     @default(0) // 0 = free to join
+  currency         String  @default("NGN")
+  is_private       Boolean @default(true)
+  owner_id         String  @db.Uuid
   links            Json? // [{ label, url }]
 
   // Admin-configurable settings (per tenant)
@@ -161,8 +161,8 @@ model Community {
   payout_account_name      String?
   payout_business_name     String?
 
-  created_at       DateTime @default(now()) @db.Timestamptz
-  updated_at       DateTime @updatedAt @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @updatedAt @db.Timestamptz
 
   owner           Profile          @relation("CommunityOwner", fields: [owner_id], references: [id])
   memberships     Membership[]
@@ -259,13 +259,15 @@ model Post {
 }
 
 model Comment {
-  id         String   @id @default(uuid()) @db.Uuid
-  post_id    String   @db.Uuid
-  author_id  String   @db.Uuid
-  parent_id  String?  @db.Uuid
+  id         String    @id @default(uuid()) @db.Uuid
+  post_id    String    @db.Uuid
+  author_id  String    @db.Uuid
+  parent_id  String?   @db.Uuid
   body       String
-  like_count Int      @default(0)
-  created_at DateTime @default(now()) @db.Timestamptz
+  like_count Int       @default(0)
+  /// Set when an admin pins this (top-level) comment; at most one per post (partial unique index in SQL).
+  pinned_at  DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
 
   post    Post      @relation(fields: [post_id], references: [id], onDelete: Cascade)
   author  Profile   @relation(fields: [author_id], references: [id])
@@ -379,22 +381,22 @@ model ChatMessage {
 }
 
 model Course {
-  id            String       @id @default(uuid()) @db.Uuid
-  creator_id    String       @db.Uuid
-  community_id  String?      @db.Uuid
-  title         String
-  slug          String       @unique
-  description   String
-  thumbnail_url String?
-  price_ngn     Int
-  unlock_level  Int          @default(1) // level-gating: member must be >= this level
-  access_type   String       @default("open") // open|level|buy|time|private
+  id                String       @id @default(uuid()) @db.Uuid
+  creator_id        String       @db.Uuid
+  community_id      String?      @db.Uuid
+  title             String
+  slug              String       @unique
+  description       String
+  thumbnail_url     String?
+  price_ngn         Int
+  unlock_level      Int          @default(1) // level-gating: member must be >= this level
+  access_type       String       @default("open") // open|level|buy|time|private
   unlock_after_days Int? // Time-unlock: available N days after joining
-  sort_order    Int          @default(0)
-  status        CourseStatus @default(draft)
-  category      String?
-  created_at    DateTime     @default(now()) @db.Timestamptz
-  updated_at    DateTime     @updatedAt @db.Timestamptz
+  sort_order        Int          @default(0)
+  status            CourseStatus @default(draft)
+  category          String?
+  created_at        DateTime     @default(now()) @db.Timestamptz
+  updated_at        DateTime     @updatedAt @db.Timestamptz
 
   creator     Profile      @relation(fields: [creator_id], references: [id])
   community   Community?   @relation(fields: [community_id], references: [id])
@@ -518,9 +520,9 @@ model LessonProgress {
 }
 
 model Poll {
-  id         String       @id @default(uuid()) @db.Uuid
-  post_id    String       @unique @db.Uuid
-  created_at DateTime     @default(now()) @db.Timestamptz
+  id         String   @id @default(uuid()) @db.Uuid
+  post_id    String   @unique @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
 
   post    Post         @relation(fields: [post_id], references: [id], onDelete: Cascade)
   options PollOption[]
@@ -530,10 +532,10 @@ model Poll {
 }
 
 model PollOption {
-  id         String     @id @default(uuid()) @db.Uuid
-  poll_id    String     @db.Uuid
+  id         String @id @default(uuid()) @db.Uuid
+  poll_id    String @db.Uuid
   text       String
-  sort_order Int        @default(0)
+  sort_order Int    @default(0)
 
   poll  Poll       @relation(fields: [poll_id], references: [id], onDelete: Cascade)
   votes PollVote[]

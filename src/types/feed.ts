@@ -55,6 +55,8 @@ export type CommentView = {
   likeCount: number
   likedByMe: boolean
   parentId: string | null
+  /** Admin-pinned to the top of the thread (top-level comments only, one per post). */
+  isPinned: boolean
   author: AuthorView
 }
 

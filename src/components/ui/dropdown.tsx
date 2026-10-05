@@ -71,10 +71,12 @@ type DropdownItemProps = {
   children: ReactNode
   onSelect?: () => void
   href?: string
+  /** Destructive action (delete): tinted with the danger token. */
+  danger?: boolean
 }
 
 /** A single row in a dropdown menu. Use inside <Dropdown>. */
-export function DropdownItem({ children, onSelect }: DropdownItemProps) {
+export function DropdownItem({ children, onSelect, danger = false }: DropdownItemProps) {
   const close = useDropdownClose()
   return (
     <button
@@ -84,7 +86,9 @@ export function DropdownItem({ children, onSelect }: DropdownItemProps) {
         onSelect?.()
         close()
       }}
-      className="flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-fg transition-colors hover:bg-surface-2"
+      className={`flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm transition-colors ${
+        danger ? 'text-danger hover:bg-danger/10' : 'text-fg hover:bg-surface-2'
+      }`}
     >
       {children}
     </button>

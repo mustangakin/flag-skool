@@ -19,7 +19,7 @@ import {
 } from '@/lib/post-media'
 import { videoExtension } from '@/lib/video'
 import { toPollView } from '@/lib/poll'
-import { createPostSchema, updatePostSchema, votePollSchema } from '@/lib/validations/post'
+import { createPostSchema, pinLimitError, updatePostSchema, votePollSchema } from '@/lib/validations/post'
 import type { FeedCursor, FeedPage, PollView, PostView } from '@/types/feed'
 
 const FEED_PAGE_SIZE = 20
@@ -512,6 +512,8 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
         data: { level: computeLevel(Math.max(0, author.points)) },
       })
     }
+    // Notifications hold a bare post_id (no FK), so they don't cascade.
+    await tx.notification.deleteMany({ where: { post_id: postId } })
     await tx.post.delete({ where: { id: postId } })
   })
 
@@ -524,6 +526,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
   }
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true }
 }
 
@@ -541,11 +544,20 @@ export async function togglePin(postId: string): Promise<{ success: boolean; err
   }
 
   const nextPinned = !post.is_pinned
+  if (nextPinned) {
+    const pinnedCount = await prisma.post.count({
+      where: { community_id: post.community_id, is_pinned: true },
+    })
+    const limitError = pinLimitError(pinnedCount)
+    if (limitError) return { success: false, error: limitError }
+  }
+
   await prisma.post.update({
     where: { id: postId },
     data: { is_pinned: nextPinned, pinned_at: nextPinned ? new Date() : null },
   })
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true }
 }

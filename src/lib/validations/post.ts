@@ -64,3 +64,13 @@ export const createCommentSchema = z.object({
 })
 
 export type CreateCommentInput = z.infer<typeof createCommentSchema>
+
+/** Most posts an admin can pin to the top of one community's feed at once. */
+export const MAX_PINNED_POSTS = 3
+
+/** Error for pinning one more post, or null when there's room. */
+export function pinLimitError(pinnedCount: number): string | null {
+  return pinnedCount >= MAX_PINNED_POSTS
+    ? `You can pin up to ${MAX_PINNED_POSTS} posts. Unpin one first.`
+    : null
+}

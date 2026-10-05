@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { getFeed } from '@/actions/posts'
-import { PostCard } from '@/components/feed/post-card'
+import { PostCard, type FeedViewer } from '@/components/feed/post-card'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -14,9 +14,10 @@ type FeedListProps = {
   initialPosts: PostView[]
   initialCursor: FeedCursor | null
   categorySlug: string | null
+  viewer?: FeedViewer
 }
 
-export function FeedList({ pinned, initialPosts, initialCursor, categorySlug }: FeedListProps) {
+export function FeedList({ pinned, initialPosts, initialCursor, categorySlug, viewer }: FeedListProps) {
   const [posts, setPosts] = useState<PostView[]>(initialPosts)
   const [cursor, setCursor] = useState<FeedCursor | null>(initialCursor)
   // useState only reads its initial value once, so a router.refresh() after
@@ -58,10 +59,10 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug }: 
       {/* One surface, posts as rows split by hairlines: a feed, not a stack of cards. */}
       <div className="-mx-4 divide-y divide-border border-y border-border bg-surface sm:mx-0 sm:overflow-hidden sm:rounded-card sm:border-x">
         {pinned.map((post) => (
-          <PostCard key={post.id} post={post} slug={slug} />
+          <PostCard key={post.id} post={post} slug={slug} viewer={viewer} />
         ))}
         {posts.map((post) => (
-          <PostCard key={post.id} post={post} slug={slug} />
+          <PostCard key={post.id} post={post} slug={slug} viewer={viewer} />
         ))}
       </div>
 

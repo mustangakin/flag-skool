@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { createCommentSchema, createPostSchema } from '../post'
+import { describe, expect, it, test } from 'vitest'
+import { createCommentSchema, createPostSchema, MAX_PINNED_POSTS, pinLimitError } from '../post'
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000'
 
@@ -88,5 +88,17 @@ describe('createPostSchema with polls', () => {
       poll: { options: ['Option 1', '   '] },
     })
     expect(result.success).toBe(false)
+  })
+})
+
+describe('pinLimitError', () => {
+  it('allows pinning while under the cap', () => {
+    expect(pinLimitError(0)).toBeNull()
+    expect(pinLimitError(MAX_PINNED_POSTS - 1)).toBeNull()
+  })
+
+  it('blocks pinning at the cap', () => {
+    expect(pinLimitError(MAX_PINNED_POSTS)).toMatch(/up to 3 posts/)
+    expect(pinLimitError(MAX_PINNED_POSTS + 2)).not.toBeNull()
   })
 })

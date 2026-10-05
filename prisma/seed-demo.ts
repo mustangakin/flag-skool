@@ -98,9 +98,10 @@ async function main() {
       ],
       description:
         'Learn to build and grow with African creators. Courses, community, and live sessions in one place — from first idea to first paying customer.',
+      // Community-relative paths (src/lib/community-links.ts); flagschool.com is a parked domain.
       links: [
-        { emoji: '📣', label: 'Start Here', url: 'https://flagschool.com/start' },
-        { emoji: '⚡', label: 'Fast-Track Your Success', url: 'https://flagschool.com/fast-track' },
+        { emoji: '📣', label: 'Start Here', url: '/about' },
+        { emoji: '⚡', label: 'Fast-Track Your Success', url: '/classroom' },
       ],
     },
   })

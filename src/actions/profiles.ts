@@ -1,13 +1,22 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
 import { computeLevel } from '@/lib/gamification'
 import { dayKeyInTz } from '@/lib/dates'
 import { WEEKS } from '@/lib/activity-grid'
-import { accountSchema, updateProfileSchema } from '@/lib/validations/profile'
+import {
+  accountSchema,
+  deleteAccountSchema,
+  deletedHandle,
+  DELETED_MEMBER_NAME,
+  updateProfileSchema,
+} from '@/lib/validations/profile'
+import { optimizeImageUpload } from '@/lib/image-upload'
+import { AVATAR_BUCKET, avatarPathsToRemove } from '@/lib/avatar'
 
 export type ProfileView = {
   id: string
@@ -174,13 +183,25 @@ export async function updateProfile(input: unknown): Promise<SaveResult> {
   return { success: true }
 }
 
-const AVATAR_BUCKET = 'avatars'
 /**
  * 2 MB, not the 4 MB the image buckets allow: this file is POSTed to a Server
  * Action, so it also has to clear the platform's request body limit.
  */
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024
-const AVATAR_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif']
+
+/** Best effort: remove a user's avatar files except `keepPath`. A leftover file is harmless. */
+async function removeAvatarFiles(userId: string, keepPath: string | null): Promise<void> {
+  const bucket = createAdminClient().storage.from(AVATAR_BUCKET)
+  const { data: files, error: listError } = await bucket.list(userId)
+  if (listError) {
+    console.error('[avatar] could not list files', userId, listError)
+    return
+  }
+  const paths = avatarPathsToRemove(userId, (files ?? []).map((f) => f.name), keepPath)
+  if (paths.length === 0) return
+  const { error } = await bucket.remove(paths)
+  if (error) console.error('[avatar] could not remove files', userId, error)
+}
 
 /**
  * Set the signed-in member's profile picture. Until this existed `avatar_url` was
@@ -199,16 +220,21 @@ export async function uploadAvatar(file: File): Promise<SaveResult> {
     return { success: false, error: 'Image must be under 2 MB. Try a smaller crop.' }
   }
 
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
-  const safeExt = AVATAR_EXTENSIONS.includes(ext) ? ext : 'png'
+  // Square-crop to 256px WebP: avatars never render bigger than that.
+  let image: Awaited<ReturnType<typeof optimizeImageUpload>>
+  try {
+    image = await optimizeImageUpload(Buffer.from(await file.arrayBuffer()), 'icon')
+  } catch {
+    return { success: false, error: 'That file is not an image we can read.' }
+  }
   // Timestamped so the CDN and next/image serve the new picture immediately
   // instead of a cached copy of the old one at the same key.
-  const path = `${user.id}/avatar-${Date.now()}.${safeExt}`
+  const path = `${user.id}/avatar-${Date.now()}.${image.ext}`
 
   const admin = createAdminClient()
   const { error: uploadError } = await admin.storage
     .from(AVATAR_BUCKET)
-    .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: true })
+    .upload(path, image.buffer, { contentType: image.contentType, upsert: true })
   if (uploadError) {
     return { success: false, error: `Upload failed: ${uploadError.message}` }
   }
@@ -220,10 +246,102 @@ export async function uploadAvatar(file: File): Promise<SaveResult> {
     data: { avatar_url: data.publicUrl },
     select: { handle: true },
   })
+  await removeAvatarFiles(user.id, path)
 
   revalidatePath('/settings/profile')
+  revalidatePath('/[communitySlug]', 'layout')
   if (profile.handle) revalidatePath(`/u/${profile.handle}`)
   return { success: true }
+}
+
+/** Remove the signed-in member's profile picture; their initials show instead. */
+export async function removeAvatar(): Promise<SaveResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'Not signed in.' }
+
+  const profile = await prisma.profile.update({
+    where: { id: user.id },
+    data: { avatar_url: null },
+    select: { handle: true },
+  })
+  await removeAvatarFiles(user.id, null)
+
+  revalidatePath('/settings/profile')
+  revalidatePath('/[communitySlug]', 'layout')
+  if (profile.handle) revalidatePath(`/u/${profile.handle}`)
+  return { success: true }
+}
+
+/**
+ * Permanently delete the signed-in member's account. Their posts and comments stay
+ * (so threads still read) but show as "Deleted member": the profile is anonymised,
+ * the saved card is forgotten, the picture is removed and the login is deleted.
+ * Payment and enrollment rows are kept for the books. Community owners must hand
+ * over or close their community first, since it carries a subscription and payouts.
+ */
+export async function deleteAccount(input: unknown): Promise<SaveResult> {
+  const parsed = deleteAccountSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Confirm to continue.' }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'Not signed in.' }
+
+  const ownedCount = await prisma.community.count({ where: { owner_id: user.id } })
+  if (ownedCount > 0) {
+    return {
+      success: false,
+      error: 'You own a community. Transfer or close it before deleting your account.',
+    }
+  }
+
+  await prisma.profile.update({
+    where: { id: user.id },
+    data: {
+      full_name: DELETED_MEMBER_NAME,
+      handle: deletedHandle(user.id),
+      avatar_url: null,
+      role: 'student',
+      bio: null,
+      location: null,
+      website_url: null,
+      twitter_url: null,
+      instagram_url: null,
+      youtube_url: null,
+      linkedin_url: null,
+      online_visible: false,
+      paystack_authorization_code: null,
+      card_last4: null,
+      card_brand: null,
+    },
+  })
+  await removeAvatarFiles(user.id, null)
+
+  const { error: deleteError } = await createAdminClient().auth.admin.deleteUser(user.id)
+  if (deleteError) {
+    console.error('[deleteAccount] could not delete auth user', user.id, deleteError)
+    return { success: false, error: 'We couldn’t delete your account. Try again, or contact support.' }
+  }
+
+  // The on_auth_user_deleted trigger does this too; repeat it here so the app never
+  // depends on a hand-applied trigger. Every statement is idempotent.
+  await prisma.$transaction([
+    prisma.profile.update({ where: { id: user.id }, data: { archived_at: new Date() } }),
+    prisma.membership.updateMany({
+      where: { user_id: user.id, status: 'active' },
+      data: { status: 'canceled' },
+    }),
+    prisma.communityAdmin.deleteMany({ where: { user_id: user.id } }),
+  ])
+
+  // The login is gone; clear this browser's session cookies too.
+  await supabase.auth.signOut().catch(() => undefined)
+  redirect('/')
 }
 
 /** Update account preferences: timezone and online visibility. */

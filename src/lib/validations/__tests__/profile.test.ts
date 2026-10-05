@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { updateProfileSchema, RESERVED_HANDLES } from '../profile'
+import { describe, expect, it, test } from 'vitest'
+import { deleteAccountSchema, deletedHandle, updateProfileSchema, RESERVED_HANDLES } from '../profile'
 
 const base = { fullName: 'Ada Lovelace' }
 
@@ -40,5 +40,26 @@ describe('updateProfileSchema social links', () => {
 
   test('requires a non-empty name', () => {
     expect(updateProfileSchema.safeParse({ fullName: '' }).success).toBe(false)
+  })
+})
+
+describe('deleteAccountSchema', () => {
+  it('accepts the exact confirm word', () => {
+    expect(deleteAccountSchema.safeParse({ confirm: 'DELETE' }).success).toBe(true)
+    expect(deleteAccountSchema.safeParse({ confirm: '  DELETE ' }).success).toBe(true)
+  })
+
+  it('rejects anything else', () => {
+    expect(deleteAccountSchema.safeParse({ confirm: 'delete' }).success).toBe(false)
+    expect(deleteAccountSchema.safeParse({ confirm: '' }).success).toBe(false)
+    expect(deleteAccountSchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe('deletedHandle', () => {
+  it('is a valid handle that does not expose the name', () => {
+    const handle = deletedHandle('550e8400-e29b-41d4-a716-446655440000')
+    expect(handle).toBe('deleted-550e8400e29b')
+    expect(handle).toMatch(/^[a-z0-9-]{3,30}$/)
   })
 })

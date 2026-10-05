@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { uploadAvatar } from '@/actions/profiles'
+import { removeAvatar, uploadAvatar } from '@/actions/profiles'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
@@ -20,6 +20,7 @@ export function AvatarUploader({ currentUrl, name }: AvatarUploaderProps) {
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const [isRemoving, startRemoving] = useTransition()
   const router = useRouter()
 
   function pick(file: File | undefined) {
@@ -58,6 +59,21 @@ export function AvatarUploader({ currentUrl, name }: AvatarUploaderProps) {
     })
   }
 
+  function remove() {
+    setError(null)
+    setSaved(false)
+    startRemoving(async () => {
+      const result = await removeAvatar()
+      if (result.success) {
+        setPreview(null)
+        if (fileRef.current) fileRef.current.value = ''
+        router.refresh()
+      } else {
+        setError(result.error)
+      }
+    })
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-card border border-border p-4">
       <Avatar src={preview ?? currentUrl} name={name} size="xl" />
@@ -78,6 +94,11 @@ export function AvatarUploader({ currentUrl, name }: AvatarUploaderProps) {
           <Button type="button" variant="secondary" size="sm" isLoading={isPending} onClick={submit}>
             {preview ? 'Save picture' : 'Upload'}
           </Button>
+          {currentUrl && !preview && (
+            <Button type="button" variant="ghost" size="sm" isLoading={isRemoving} onClick={remove}>
+              Remove picture
+            </Button>
+          )}
           {saved && (
             <span role="status" className="flex items-center gap-1 text-sm text-success">
               <Check size={14} aria-hidden />

@@ -20,6 +20,7 @@ import { TrialBanner } from '@/components/community/trial-banner'
 import { PresencePing } from '@/components/community/presence-ping'
 import { SettingsModal } from '@/components/admin/settings/settings-modal'
 import { TOGGLEABLE_TABS, type CommunitySettings } from '@/components/admin/settings/types'
+import { parseCommunityLinks } from '@/lib/community-links'
 
 // Login-gated pages: keep them out of search results.
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -101,6 +102,7 @@ export default async function CommunityLayout({
     isPrivate: community.is_private,
     iconPath: community.icon_path,
     coverImagePath: community.cover_image_path,
+    links: parseCommunityLinks(community.links),
     rules: community.rules,
     keywords: community.keywords,
     doorsOpen: community.doors_open,

@@ -6,12 +6,18 @@ import { LikeButton } from '@/components/feed/like-button'
 import { TimeAgo } from '@/components/ui/time-ago'
 import { MediaThumb } from '@/components/feed/media-thumb'
 import { PollCard } from '@/components/feed/poll-card'
+import { PostActions } from '@/components/feed/post-actions'
+
+/** Who is looking at the feed: decides which post actions show. */
+export type FeedViewer = { id: string; isCommunityAdmin: boolean }
 
 /** One post row in the feed. Body truncates; clicking opens the detail page. */
-export function PostCard({ post, slug }: { post: PostView; slug: string }) {
+export function PostCard({ post, slug, viewer }: { post: PostView; slug: string; viewer?: FeedViewer }) {
   const first = post.media[0]
   const moreMedia = post.media.length - 1
   const postHref = `/${slug}/community/post/${post.id}`
+  const canPin = viewer?.isCommunityAdmin ?? false
+  const canDelete = viewer ? post.author.id === viewer.id || viewer.isCommunityAdmin : false
 
   return (
     <article className="transition-colors hover:bg-surface-2/40">
@@ -40,12 +46,15 @@ export function PostCard({ post, slug }: { post: PostView; slug: string }) {
               </p>
             </div>
           </div>
-          {post.isPinned && (
-            <span className="flex shrink-0 items-center gap-1 text-caption font-semibold text-fg-muted">
-              <Pin size={14} aria-hidden className="rotate-45" />
-              Pinned
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {post.isPinned && (
+              <span className="flex items-center gap-1 text-caption font-semibold text-fg-muted">
+                <Pin size={14} aria-hidden className="rotate-45" />
+                Pinned
+              </span>
+            )}
+            <PostActions postId={post.id} isPinned={post.isPinned} canPin={canPin} canDelete={canDelete} />
+          </div>
         </header>
 
         <Link href={postHref} className="mt-3 block">

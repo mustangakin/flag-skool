@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { requireMember } from '@/lib/guards'
 import { computeLevel } from '@/lib/gamification'
 import { createCommentSchema } from '@/lib/validations/post'
+import { commentSubtree, likePointsByAuthor } from '@/lib/comment-tree'
 import type { CommentView } from '@/types/feed'
 
 type CommentResult = { success: true; commentId: string } | { success: false; error: string }
@@ -86,7 +87,7 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
 
   const comment = await prisma.comment.findUnique({
     where: { id: commentId },
-    select: { author_id: true, post_id: true, like_count: true, post: { select: { community_id: true } } },
+    select: { author_id: true, post_id: true, post: { select: { community_id: true } } },
   })
   if (!comment || comment.post.community_id !== ctx.value.community.id) {
     return { success: false, error: 'Comment not found.' }
@@ -96,25 +97,72 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
   }
 
   await prisma.$transaction(async (tx) => {
-    if (comment.like_count > 0) {
+    // Deleting a comment cascades to its whole reply subtree, so the post's count,
+    // the reply authors' like points and the notifications must all cover the subtree.
+    const siblings = await tx.comment.findMany({
+      where: { post_id: comment.post_id },
+      select: { id: true, parent_id: true, author_id: true, like_count: true },
+    })
+    const removed = commentSubtree(siblings, commentId)
+    const removedIds = removed.map((c) => c.id)
+
+    for (const [authorId, points] of likePointsByAuthor(removed)) {
       const author = await tx.profile.update({
-        where: { id: comment.author_id },
-        data: { points: { decrement: comment.like_count } },
+        where: { id: authorId },
+        data: { points: { decrement: points } },
         select: { points: true },
       })
       await tx.profile.update({
-        where: { id: comment.author_id },
+        where: { id: authorId },
         data: { level: computeLevel(Math.max(0, author.points)) },
       })
     }
+
+    await tx.notification.deleteMany({ where: { comment_id: { in: removedIds } } })
     await tx.comment.delete({ where: { id: commentId } })
     await tx.post.update({
       where: { id: comment.post_id },
-      data: { comment_count: { decrement: 1 } },
+      data: { comment_count: { decrement: removedIds.length } },
     })
   })
 
   revalidatePath('/[communitySlug]/community', 'page')
+  revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
+  return { success: true }
+}
+
+/**
+ * Pin or unpin a top-level comment (admins only). A post has at most one pinned
+ * comment, so pinning a new one replaces the old one in the same transaction.
+ */
+export async function togglePinComment(commentId: string): Promise<{ success: boolean; error?: string }> {
+  const ctx = await requireMember()
+  if (!ctx.ok) return { success: false, error: ctx.error }
+  if (!ctx.value.isAdmin) return { success: false, error: 'Only admins can pin comments.' }
+
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { post_id: true, parent_id: true, pinned_at: true, post: { select: { community_id: true } } },
+  })
+  if (!comment || comment.post.community_id !== ctx.value.community.id) {
+    return { success: false, error: 'Comment not found.' }
+  }
+  if (comment.parent_id) return { success: false, error: 'Only top-level comments can be pinned.' }
+
+  const isPinning = comment.pinned_at === null
+  await prisma.$transaction(async (tx) => {
+    if (isPinning) {
+      await tx.comment.updateMany({
+        where: { post_id: comment.post_id, pinned_at: { not: null } },
+        data: { pinned_at: null },
+      })
+    }
+    await tx.comment.update({
+      where: { id: commentId },
+      data: { pinned_at: isPinning ? new Date() : null },
+    })
+  })
+
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   return { success: true }
 }
@@ -125,13 +173,15 @@ export async function getComments(postId: string, communityId?: string): Promise
   if (!ctx.ok) return []
   const viewerId = ctx.value.userId
 
+  // Scope to the caller's community: a post id from another community reads as empty.
   const comments = await prisma.comment.findMany({
-    where: { post_id: postId },
+    where: { post_id: postId, post: { community_id: ctx.value.community.id } },
     orderBy: { created_at: 'asc' },
     select: {
       id: true,
       body: true,
       created_at: true,
+      pinned_at: true,
       like_count: true,
       parent_id: true,
       author: { select: { id: true, full_name: true, handle: true, avatar_url: true, points: true, role: true } },
@@ -146,6 +196,7 @@ export async function getComments(postId: string, communityId?: string): Promise
     likeCount: c.like_count,
     likedByMe: c.likes.length > 0,
     parentId: c.parent_id,
+    isPinned: c.pinned_at !== null,
     author: {
       id: c.author.id,
       name: c.author.full_name ?? 'Member',

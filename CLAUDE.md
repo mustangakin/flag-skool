@@ -53,6 +53,7 @@ npx prisma studio        # Database GUI
 - `src/lib/` — Utilities, clients, validators
 - `src/hooks/` — Client-side React hooks
 - `src/types/` — TypeScript type definitions
+- `src/server/` — server-only domain code that takes an explicit `Principal` instead of reading cookies/headers: `principal.ts`, `services/` (post/comment writes), `agent/` (Co-Host harness: queue, tools, policy, knowledge). Every file imports `server-only`.
 
 ## Key Files
 
@@ -65,6 +66,8 @@ npx prisma studio        # Database GUI
 | `src/lib/paystack.ts` | Paystack API helpers |
 | `src/lib/prisma.ts` | Prisma client singleton |
 | `prisma/schema.prisma` | Database schema |
+| `src/server/principal.ts` | Who is acting, for web, agent and MCP front doors |
+| `src/server/agent/` | Co-Host AI assistant harness (see `docs/cohost.md`) |
 
 ## ECC Skills (from Everything Claude Code repo)
 

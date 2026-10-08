@@ -3,39 +3,11 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateCommunitySettings } from '@/actions/admin/community-settings'
-import { levelName } from '@/lib/gamification'
 import { Button } from '@/components/ui/button'
 import { CircleHelp, Clapperboard, ChartColumn, Mail, MessageCircle, PenLine, Video } from 'lucide-react'
-import { LockedRow, SettingGroup, SettingRow } from '../settings-ui'
+import { LevelSelect, LockedRow, SettingGroup, SettingRow } from '../settings-ui'
+import { CohostSettings } from './cohost-settings'
 import type { CommunitySettings } from '../types'
-import { fieldControlClasses } from '@/components/ui/field'
-
-const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-
-function LevelSelect({
-  value,
-  onChange,
-  label,
-}: {
-  value: number
-  onChange: (n: number) => void
-  label: string
-}) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className={`${fieldControlClasses} h-9 w-auto shrink-0 px-2 md:text-sm`}
-    >
-      {LEVELS.map((l) => (
-        <option key={l} value={l}>
-          Level {l} · {levelName(l)}
-        </option>
-      ))}
-    </select>
-  )
-}
 
 export function PluginsTab({ community }: { community: CommunitySettings }) {
   const [chatLevel, setChatLevel] = useState(community.chatUnlockLevel)
@@ -94,6 +66,8 @@ export function PluginsTab({ community }: { community: CommunitySettings }) {
           Save changes
         </Button>
       </div>
+
+      <CohostSettings />
 
       <SettingGroup label="More plugins">
         <LockedRow icon={CircleHelp} title="Membership questions" description="Ask questions when members request to join." />

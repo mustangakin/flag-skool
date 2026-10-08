@@ -1,5 +1,6 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
 import { revalidatePath } from 'next/cache'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -138,6 +139,7 @@ export async function setCourseStatus(id: string, published: boolean): Promise<R
   })
 
   revalidatePath('/[communitySlug]/classroom', 'page')
+  await requestIndex({ kind: 'course', refId: id, communityId: ctx.value.community.id })
   return { success: true }
 }
 
@@ -161,6 +163,7 @@ export async function deleteCommunityCourse(id: string): Promise<Result> {
 
   await prisma.course.delete({ where: { id } })
   revalidatePath('/[communitySlug]/classroom', 'page')
+  await requestIndex({ kind: 'course', refId: id, communityId: ctx.value.community.id })
   return { success: true }
 }
 

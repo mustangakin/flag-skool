@@ -16,6 +16,7 @@ import { getNextUpcomingEvent } from '@/actions/events'
 import { CommunityInfoCard } from '@/components/community/community-info-card'
 import { LeaderboardBoard } from '@/components/community/leaderboard-board'
 import { PostComposer } from '@/components/feed/post-composer'
+import { getCohostConfig } from '@/actions/agent'
 import { CategoryPills } from '@/components/feed/category-pills'
 import { FeedList } from '@/components/feed/feed-list'
 import { SetupChecklist, type SetupStep } from '@/components/community/setup-checklist'
@@ -37,7 +38,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
   const community = await getCommunityBySlug(communitySlug)
   if (!community) return null
 
-  const [stats, viewer, categories, feed, leaderboard, nextEvent, memberAvatars] = await Promise.all([
+  const [stats, viewer, categories, feed, leaderboard, nextEvent, memberAvatars, cohost] = await Promise.all([
     getCommunityStats(community.id),
     getViewerProfile(),
     prisma.postCategory.findMany({
@@ -49,6 +50,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
     getLeaderboard('30d', community.id),
     getNextUpcomingEvent(community.id),
     getMemberAvatars(community.id),
+    getCohostConfig(community.id),
   ])
 
   const role = viewer ? await getCommunityAdminRole(community, viewer.id) : null
@@ -122,6 +124,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
               adminOnly: c.admin_only_posting,
             }))}
             canPostAdminOnly={isAdmin}
+            cohost={cohost}
           />
         )}
 

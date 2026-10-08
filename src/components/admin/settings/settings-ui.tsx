@@ -3,6 +3,8 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { buttonClasses } from '@/components/ui/button-classes'
+import { fieldControlClasses } from '@/components/ui/field'
+import { levelName } from '@/lib/gamification'
 
 /** Skool-style pill switch used across settings tabs. */
 export function Toggle({
@@ -131,5 +133,33 @@ export function LockedRow({
     <SettingRow icon={icon} title={title} description={description} muted>
       <Tag>{badge}</Tag>
     </SettingRow>
+  )
+}
+
+/** Level picker (1–9 with level names) for gamification gates. */
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+export function LevelSelect({
+  value,
+  onChange,
+  label,
+}: {
+  value: number
+  onChange: (n: number) => void
+  label: string
+}) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className={`${fieldControlClasses} h-9 w-auto shrink-0 px-2 md:text-sm`}
+    >
+      {LEVELS.map((l) => (
+        <option key={l} value={l}>
+          Level {l} · {levelName(l)}
+        </option>
+      ))}
+    </select>
   )
 }

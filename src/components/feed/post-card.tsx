@@ -1,3 +1,4 @@
+import { CohostMark } from '@/components/agent/cohost-mark'
 import Link from 'next/link'
 import { MessageCircle, Pin } from 'lucide-react'
 import type { PostView } from '@/types/feed'
@@ -89,6 +90,16 @@ export function PostCard({ post, slug, viewer }: { post: PostView; slug: string;
             <MessageCircle size={18} aria-hidden />
             <span>{post.commentCount.toLocaleString()}</span>
           </Link>
+
+          {post.cohostAnswered && (
+            <Link
+              href={postHref}
+              className="-mx-1 inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-caption font-medium text-fg-muted transition-colors hover:text-fg"
+            >
+              <CohostMark size="xs" />
+              Co-Host answered
+            </Link>
+          )}
 
           {post.commentCount > 0 && post.recentCommenters.length > 0 && (
             <div className="ml-auto flex items-center gap-2">

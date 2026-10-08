@@ -1,84 +1,30 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
+import { principalFromSession } from '@/lib/guards'
+import { createComment as createCommentService } from '@/server/services/comments'
+import type { ContentOptions } from '@/server/services/content-events'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { requireMember } from '@/lib/guards'
 import { computeLevel } from '@/lib/gamification'
-import { createCommentSchema } from '@/lib/validations/post'
 import { commentSubtree, likePointsByAuthor } from '@/lib/comment-tree'
 import type { CommentView } from '@/types/feed'
 
 type CommentResult = { success: true; commentId: string } | { success: false; error: string }
 
-/**
- * Add a comment (or one-level reply). One transaction: inserts the comment,
- * bumps the post's comment_count and last_activity_at (so it rises in the feed),
- * and notifies the post author (unless they commented on their own post).
- */
-export async function createComment(input: {
-  postId: string
-  parentId?: string | null
-  body: string
-}): Promise<CommentResult> {
-  const parsed = createCommentSchema.safeParse(input)
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid comment.' }
-  }
-
-  const ctx = await requireMember()
-  if (!ctx.ok) return { success: false, error: ctx.error }
-  const { userId, community } = ctx.value
-
-  const post = await prisma.post.findUnique({
-    where: { id: parsed.data.postId },
-    select: { id: true, author_id: true, community_id: true },
-  })
-  if (!post || post.community_id !== community.id) {
-    return { success: false, error: 'Post not found.' }
-  }
-
-  // If replying, the parent must belong to the same post.
-  if (parsed.data.parentId) {
-    const parent = await prisma.comment.findUnique({
-      where: { id: parsed.data.parentId },
-      select: { post_id: true },
-    })
-    if (!parent || parent.post_id !== post.id) {
-      return { success: false, error: 'Parent comment not found.' }
-    }
-  }
-
-  const comment = await prisma.$transaction(async (tx) => {
-    const created = await tx.comment.create({
-      data: {
-        post_id: post.id,
-        author_id: userId,
-        parent_id: parsed.data.parentId ?? null,
-        body: parsed.data.body,
-      },
-      select: { id: true },
-    })
-    await tx.post.update({
-      where: { id: post.id },
-      data: { comment_count: { increment: 1 }, last_activity_at: new Date() },
-    })
-    if (post.author_id !== userId) {
-      await tx.notification.create({
-        data: {
-          user_id: post.author_id,
-          actor_id: userId,
-          kind: parsed.data.parentId ? 'reply' : 'comment',
-          post_id: post.id,
-          comment_id: created.id,
-        },
-      })
-    }
-    return created
-  })
-
+/** Add a comment or reply. Thin adapter: session → principal → comments service. */
+export async function createComment(
+  input: { postId: string; parentId?: string | null; body: string },
+  options: ContentOptions = {},
+): Promise<CommentResult> {
+  const principal = await principalFromSession()
+  if (!principal.ok) return { success: false, error: principal.error }
+  const result = await createCommentService(principal.value, input, options)
+  if (!result.ok) return { success: false, error: result.error }
   revalidatePath('/[communitySlug]/community', 'page')
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
-  return { success: true, commentId: comment.id }
+  return { success: true, commentId: result.commentId }
 }
 
 export async function deleteComment(commentId: string): Promise<{ success: boolean; error?: string }> {
@@ -128,6 +74,8 @@ export async function deleteComment(commentId: string): Promise<{ success: boole
 
   revalidatePath('/[communitySlug]/community', 'page')
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
+  // Staff replies are part of the post's indexed answer; re-index without them.
+  await requestIndex({ kind: 'post', refId: comment.post_id, communityId: ctx.value.community.id })
   return { success: true }
 }
 

@@ -17,4 +17,11 @@ describe('safeRedirectPath', () => {
     expect(safeRedirectPath(null)).toBe('/discover')
     expect(safeRedirectPath(undefined, '/login')).toBe('/login')
   })
+
+  it('rejects control characters and backslashes that browsers turn into //host', () => {
+    expect(safeRedirectPath('/\t/evil.com')).toBe('/discover')
+    expect(safeRedirectPath('/\n/evil.com')).toBe('/discover')
+    expect(safeRedirectPath('/\\evil.com')).toBe('/discover')
+    expect(safeRedirectPath('/oauth/consent?authorization_id=abc')).toBe('/oauth/consent?authorization_id=abc')
+  })
 })

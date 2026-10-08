@@ -337,6 +337,10 @@ export async function deleteAccount(input: unknown): Promise<SaveResult> {
       data: { status: 'canceled' },
     }),
     prisma.communityAdmin.deleteMany({ where: { user_id: user.id } }),
+    // Co-Host: drop their private answers and redact what they asked. Shared
+    // (public) answers stay, like their comments, under "Deleted member".
+    prisma.agentReply.deleteMany({ where: { asker_id: user.id, visibility: 'private' } }),
+    prisma.agentRun.updateMany({ where: { principal_id: user.id }, data: { input_text: '[deleted]', tool_trace: [] } }),
   ])
 
   // The login is gone; clear this browser's session cookies too.

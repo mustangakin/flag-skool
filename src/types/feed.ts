@@ -48,6 +48,8 @@ export type PostView = {
   author: AuthorView
   category: CategoryView | null
   recentCommenters: Pick<AuthorView, 'id' | 'name' | 'avatarUrl'>[]
+  /** A public Co-Host answer is attached to this post or one of its comments. */
+  cohostAnswered?: boolean
 }
 
 export type CommentView = {

@@ -1,5 +1,6 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
@@ -81,6 +82,8 @@ export async function deleteModule(id: string): Promise<ActionState> {
   }
 
   await prisma.module.delete({ where: { id } })
+  // The folder's lessons are gone; drop them from Co-Host's index.
+  await requestIndex({ kind: 'course', refId: mod.course_id, communityId: mod.course.community_id ?? undefined })
   revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
   return null

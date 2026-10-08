@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPost } from '@/actions/posts'
 import { getComments } from '@/actions/comments'
+import { getCohostConfig, getPostBubbles } from '@/actions/agent'
+import { PostBubbles } from '@/components/agent/post-bubbles'
+import { AgentThreadProvider } from '@/components/agent/agent-thread-context'
 import { getViewerProfile, getCommunityBySlug, getCommunityAdminRole } from '@/lib/community'
 import { hasRole } from '@/lib/community-roles'
 import { RoleBadge } from '@/components/community/role-badge'
@@ -30,9 +33,11 @@ export default async function PostDetailPage({ params }: PageProps) {
   const [post, viewer] = await Promise.all([getPost(postId, community.id), getViewerProfile()])
   if (!post || !viewer) notFound()
 
-  const [comments, adminRole] = await Promise.all([
+  const [comments, adminRole, bubbles, cohost] = await Promise.all([
     getComments(postId, community.id),
     getCommunityAdminRole(community, viewer.id),
+    getPostBubbles(postId, community.id),
+    getCohostConfig(community.id),
   ])
   // Moderation rights come from this community's staff roster, not the global profile role.
   const canModerate = hasRole(adminRole, 'moderator')
@@ -88,6 +93,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         )}
         <PostMediaGrid media={post.media} title={post.title ?? `${post.author.name}’s post`} />
         {post.poll && <PollCard poll={post.poll} />}
+        <PostBubbles bubbles={bubbles} displayName={cohost.displayName} canModerate={canModerate} />
 
         <div className="mt-5 flex items-center gap-4 border-t border-border pt-4">
           <LikeButton target={{ postId: post.id }} initialLiked={post.likedByMe} initialCount={post.likeCount} />
@@ -101,11 +107,13 @@ export default async function PostDetailPage({ params }: PageProps) {
 
       <h2 className="mb-3 mt-8 text-title-sm font-semibold text-fg">Comments</h2>
       <div>
-        <CommentForm postId={post.id} author={viewer} />
+        <CommentForm postId={post.id} author={viewer} cohost={cohost} />
       </div>
 
       <div className="mt-6">
-        <CommentThread postId={post.id} comments={comments} viewer={{ ...viewer, canModerate }} />
+        <AgentThreadProvider bubbles={bubbles} cohost={cohost} canModerate={canModerate}>
+          <CommentThread postId={post.id} comments={comments} viewer={{ ...viewer, canModerate }} />
+        </AgentThreadProvider>
       </div>
     </div>
   )

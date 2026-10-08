@@ -1,5 +1,6 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
 import { revalidatePath } from 'next/cache'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -115,6 +116,9 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
   revalidatePath('/[communitySlug]', 'page')
   revalidatePath('/discover')
   revalidatePath('/')
+  if (p.description !== undefined || p.rules !== undefined || p.name !== undefined) {
+    await requestIndex({ kind: 'about', refId: community.id, communityId: community.id })
+  }
   return autoUnlist
     ? {
         success: true,

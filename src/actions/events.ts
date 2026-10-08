@@ -1,5 +1,6 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
 import { revalidatePath } from 'next/cache'
 import type { Event } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -107,6 +108,7 @@ export async function createEvent(input: EventInput): Promise<MutationResult> {
   })
 
   revalidateEventPages()
+  await requestIndex({ kind: 'event', refId: event.id, communityId: admin.ctx.community.id })
   return { success: true, eventId: event.id }
 }
 
@@ -136,6 +138,7 @@ export async function updateEvent(eventId: string, input: EventInput): Promise<M
   })
 
   revalidateEventPages()
+  await requestIndex({ kind: 'event', refId: eventId, communityId: admin.ctx.community.id })
   return { success: true, eventId }
 }
 
@@ -150,6 +153,7 @@ export async function deleteEvent(eventId: string): Promise<{ success: boolean; 
 
   await prisma.event.delete({ where: { id: eventId } })
   revalidateEventPages()
+  await requestIndex({ kind: 'event', refId: eventId, communityId: admin.ctx.community.id })
   return { success: true }
 }
 

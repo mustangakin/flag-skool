@@ -1,5 +1,6 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
 import { randomUUID } from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
@@ -230,6 +231,7 @@ export async function saveLessonPage(
 
     revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
     revalidatePath('/[communitySlug]/classroom/[courseSlug]/[lessonId]', 'page')
+    await requestIndex({ kind: 'lesson', refId: lessonId })
     return { success: true, contentHtml, resources: resources ?? [] }
   } catch (err) {
     console.error('[saveLessonPage]', err)
@@ -379,6 +381,7 @@ export async function deleteLesson(id: string): Promise<ActionState> {
   await prisma.lesson.delete({ where: { id } })
   revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
+  await requestIndex({ kind: 'lesson', refId: id })
   return null
 }
 
@@ -528,6 +531,7 @@ export async function setLessonPublished(lessonId: string, published: boolean): 
     const found = await getManageableLesson(lessonId)
     if (!found.ok) return { success: false, error: found.error }
     await prisma.lesson.update({ where: { id: lessonId }, data: { published } })
+    await requestIndex({ kind: 'lesson', refId: lessonId })
     revalidateClassroom()
     return { success: true }
   } catch (err) {

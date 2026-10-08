@@ -1,6 +1,9 @@
 'use client'
 
 import { useRef, useState, useTransition } from 'react'
+import { CohostVisibility } from '@/components/agent/cohost-visibility'
+import type { CohostClientConfig } from '@/actions/agent'
+import { MentionTextarea } from '@/components/feed/mention-textarea'
 import Image from 'next/image'
 import { Plus, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -44,9 +47,12 @@ type PostComposerProps = {
   author: { name: string; avatarUrl: string | null; level: number }
   categories: ComposerCategory[]
   canPostAdminOnly: boolean
+  /** Co-Host settings; undefined or disabled hides the answer control. */
+  cohost?: CohostClientConfig
 }
 
-export function PostComposer({ author, categories, canPostAdminOnly }: PostComposerProps) {
+export function PostComposer({ author, categories, canPostAdminOnly, cohost }: PostComposerProps) {
+  const [cohostVisibility, setCohostVisibility] = useState<'private' | 'public'>(cohost?.defaultVisibility ?? 'private')
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -235,7 +241,7 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
         categoryId: categoryId || null,
         media: ready,
         poll: pollPayload,
-      })
+      }, { cohostVisibility })
       if (result.success) {
         reset()
         setOpen(false)
@@ -271,15 +277,16 @@ export function PostComposer({ author, categories, canPostAdminOnly }: PostCompo
             placeholder="Title (optional)"
             className="mb-3 w-full bg-transparent text-lg font-semibold text-fg placeholder:text-fg-subtle focus:outline-none"
           />
-          <textarea
+          <MentionTextarea
             ref={bodyRef}
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onValueChange={setBody}
             maxLength={POST_BODY_MAX}
             placeholder="Write something..."
             rows={6}
             className="w-full resize-y bg-transparent text-sm text-fg placeholder:text-fg-subtle focus:outline-none"
           />
+          <CohostVisibility cohost={cohost} text={`${title}\n${body}`} value={cohostVisibility} onChange={setCohostVisibility} />
 
           {attachments.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Attachments">

@@ -1,5 +1,9 @@
 'use server'
 
+import { requestIndex } from '@/server/agent/jobs'
+import { principalFromSession } from '@/lib/guards'
+import { createPost as createPostService } from '@/server/services/posts'
+import type { ContentOptions } from '@/server/services/content-events'
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import type { Prisma } from '@prisma/client'
@@ -15,11 +19,10 @@ import {
   POST_VIDEO_BUCKET,
   postImagePrefix,
   postVideoPrefix,
-  toPostMedia,
 } from '@/lib/post-media'
 import { videoExtension } from '@/lib/video'
 import { toPollView } from '@/lib/poll'
-import { createPostSchema, pinLimitError, updatePostSchema, votePollSchema } from '@/lib/validations/post'
+import { pinLimitError, updatePostSchema, votePollSchema } from '@/lib/validations/post'
 import type { FeedCursor, FeedPage, PollView, PostView } from '@/types/feed'
 import type { CommunityRole } from '@/lib/community-roles'
 
@@ -144,6 +147,17 @@ function toPostView(
   }
 }
 
+/** Posts in this list that carry a public, visible Co-Host answer (for the feed-card pill). */
+async function cohostAnsweredSet(postIds: string[]): Promise<Set<string>> {
+  if (postIds.length === 0) return new Set()
+  const rows = await prisma.agentReply.findMany({
+    where: { anchor_post_id: { in: postIds }, visibility: 'public', outcome: 'answer', state: { not: 'hidden' } },
+    select: { anchor_post_id: true },
+    distinct: ['anchor_post_id'],
+  })
+  return new Set(rows.flatMap((r) => (r.anchor_post_id ? [r.anchor_post_id] : [])))
+}
+
 async function likedPostIdSet(userId: string, postIds: string[]): Promise<Set<string>> {
   if (postIds.length === 0) return new Set()
   const likes = await prisma.like.findMany({
@@ -213,18 +227,20 @@ export async function getFeed(
 
   const allRows = [...pinned, ...pageRows]
   const pollIds = allRows.flatMap((p) => (p.poll ? [p.poll.id] : []))
-  const [liked, pollVotes] = await Promise.all([
+  const [liked, pollVotes, answered] = await Promise.all([
     likedPostIdSet(userId, allRows.map((p) => p.id)),
     userPollVotesMap(userId, pollIds),
+    cohostAnsweredSet(allRows.map((p) => p.id)),
   ])
+  const view = (p: (typeof allRows)[number]) => ({ ...toPostView(p, liked, pollVotes), cohostAnswered: answered.has(p.id) })
 
   const last = pageRows[pageRows.length - 1]
   const nextCursor: FeedCursor | null =
     hasMore && last ? { lastActivityAt: last.last_activity_at.toISOString(), id: last.id } : null
 
   return {
-    posts: pageRows.map((p) => toPostView(p, liked, pollVotes)),
-    pinned: pinned.map((p) => toPostView(p, liked, pollVotes)),
+    posts: pageRows.map(view),
+    pinned: pinned.map(view),
     nextCursor,
   }
 }
@@ -340,74 +356,23 @@ function uploadedPaths(media: Prisma.JsonValue, communityId: string): Record<str
   return byBucket
 }
 
-export async function createPost(input: {
-  title?: string
-  body: string
-  categoryId?: string | null
-  media?: unknown[]
-  poll?: { options: string[] } | null
-}): Promise<MutationResult> {
-  const parsed = createPostSchema.safeParse(input)
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid post.' }
-  }
-
-  const ctx = await requireMember()
-  if (!ctx.ok) return { success: false, error: ctx.error }
-  const { community, userId, isAdmin } = ctx.value
-
-  // Posting can be gated behind a level (admins always bypass).
-  if (!isAdmin && community.post_min_level > 1) {
-    const author = await prisma.profile.findUnique({ where: { id: userId }, select: { points: true } })
-    if (computeLevel(author?.points ?? 0) < community.post_min_level) {
-      return { success: false, error: `Posting unlocks at level ${community.post_min_level}.` }
-    }
-  }
-
-  const media = toPostMedia(parsed.data.media, community.id)
-  if (!media.ok) return { success: false, error: media.error }
-
-  const categoryId = parsed.data.categoryId ?? null
-  if (categoryId) {
-    const category = await prisma.postCategory.findFirst({
-      where: { id: categoryId, community_id: community.id },
-      select: { admin_only_posting: true },
-    })
-    if (!category) return { success: false, error: 'Category not found.' }
-    if (category.admin_only_posting && !isAdmin) {
-      return { success: false, error: 'Only admins can post in this category.' }
-    }
-  }
-
-  const pollData = parsed.data.poll
-    ? {
-        create: {
-          options: {
-            create: parsed.data.poll.options.map((text, idx) => ({
-              text,
-              sort_order: idx,
-            })),
-          },
-        },
-      }
-    : undefined
-
-  const post = await prisma.post.create({
-    data: {
-      community_id: community.id,
-      author_id: userId,
-      category_id: categoryId,
-      title: parsed.data.title ?? null,
-      body: parsed.data.body,
-      media: media.media,
-      last_activity_at: new Date(),
-      ...(pollData ? { poll: pollData } : {}),
-    },
-    select: { id: true },
-  })
-
+/** Create a feed post. Thin adapter: session → principal → posts service. */
+export async function createPost(
+  input: {
+    title?: string
+    body: string
+    categoryId?: string | null
+    media?: unknown[]
+    poll?: { options: string[] } | null
+  },
+  options: ContentOptions = {},
+): Promise<MutationResult> {
+  const principal = await principalFromSession()
+  if (!principal.ok) return { success: false, error: principal.error }
+  const result = await createPostService(principal.value, input, options)
+  if (!result.ok) return { success: false, error: result.error }
   revalidatePath('/[communitySlug]/community', 'page')
-  return { success: true, postId: post.id }
+  return { success: true, postId: result.postId }
 }
 
 /** Record or change the member's vote on a poll option. */
@@ -499,6 +464,7 @@ export async function updatePost(input: {
 
   revalidatePath('/[communitySlug]/community', 'page')
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
+  await requestIndex({ kind: 'post', refId: parsed.data.postId, communityId: ctx.value.community.id })
   return { success: true, postId: parsed.data.postId }
 }
 
@@ -546,6 +512,7 @@ export async function deletePost(postId: string): Promise<{ success: boolean; er
 
   revalidatePath('/[communitySlug]/community', 'page')
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
+  await requestIndex({ kind: 'post', refId: postId, communityId: ctx.value.community.id })
   return { success: true }
 }
 

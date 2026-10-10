@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { fieldControlClasses } from '@/components/ui/field'
 import { MentionTextarea } from '@/components/feed/mention-textarea'
 import { CohostVisibility } from '@/components/agent/cohost-visibility'
+import { AvatarUploader } from '@/components/settings/avatar-uploader'
 import type { CohostClientConfig } from '@/actions/agent'
 
 type CommentFormProps = {
@@ -49,6 +50,15 @@ export function CommentForm({
         setError(result.error)
       }
     })
+  }
+
+  if (!author.avatarUrl) {
+    return (
+      <div className="flex-1 space-y-2">
+        <p className="text-sm text-fg-muted">Add a profile picture before you comment.</p>
+        <AvatarUploader currentUrl={null} name={author.name} />
+      </div>
+    )
   }
 
   return (

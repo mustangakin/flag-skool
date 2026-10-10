@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { getFeed } from '@/actions/posts'
 import { PostCard, type FeedViewer } from '@/components/feed/post-card'
+import { BackToTopButton } from '@/components/feed/back-to-top-button'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,29 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug, vi
     })
   }
 
+  // Keep the latest cursor/pending state reachable from the observer's
+  // callback without recreating the observer on every render.
+  const cursorRef = useRef(cursor)
+  const isPendingRef = useRef(isPending)
+  useEffect(() => {
+    cursorRef.current = cursor
+    isPendingRef.current = isPending
+  })
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && cursorRef.current && !isPendingRef.current) loadMore()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+    // Re-subscribes only when the sentinel (un)mounts (cursor going null<->non-null);
+    // the callback itself reads live cursor/pending values via refs, not this closure.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(cursor)])
+
   const isEmpty = pinned.length === 0 && posts.length === 0
 
   if (isEmpty) {
@@ -68,11 +92,14 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug, vi
 
       {cursor && (
         <div className="text-center">
+          <div ref={sentinelRef} aria-hidden className="h-px" />
           <Button variant="secondary" onClick={loadMore} isLoading={isPending}>
             Load more
           </Button>
         </div>
       )}
+
+      <BackToTopButton />
     </div>
   )
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { requireMember } from '@/lib/guards'
+import { createClient } from '@/lib/supabase/server'
 import { computeLevel } from '@/lib/gamification'
 
 export type ThreadSummary = {
@@ -98,6 +99,28 @@ export async function getThreads(communityId?: string): Promise<ThreadSummary[]>
     }),
   )
   return summaries
+}
+
+/**
+ * Total unread messages across all of the caller's threads. Chat has no
+ * community scope (ChatThread isn't tied to a community_id), so this only
+ * needs the viewer to be signed in — not an active member of any particular
+ * community, which `requireMember` would wrongly require.
+ */
+export async function getUnreadChatCount(): Promise<number> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return 0
+
+  return prisma.chatMessage.count({
+    where: {
+      sender_id: { not: user.id },
+      read_at: null,
+      thread: { OR: [{ a_id: user.id }, { b_id: user.id }] },
+    },
+  })
 }
 
 async function assertParticipant(threadId: string, userId: string): Promise<boolean> {

@@ -47,7 +47,7 @@ export default async function ChatPage({ params, searchParams }: PageProps) {
   return (
     <div className="space-y-5">
       <PageHeader title="Chat" description="Direct messages with members of this community." />
-      <ChatView threads={threads} initialThreadId={thread ?? null} />
+      <ChatView threads={threads} initialThreadId={thread ?? null} timeZone={viewer.timezone} />
     </div>
   )
 }

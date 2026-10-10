@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { ChevronLeft, MessageCircle, SendHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { relativeTime } from '@/lib/time'
+import { dayKeyInTz, formatDayDivider, formatTimeInTz } from '@/lib/dates'
 import { fieldControlClasses } from '@/components/ui/field'
 
 const POLL_MS = 5000
@@ -14,9 +14,10 @@ const POLL_MS = 5000
 type ChatViewProps = {
   threads: ThreadSummary[]
   initialThreadId: string | null
+  timeZone: string
 }
 
-export function ChatView({ threads, initialThreadId }: ChatViewProps) {
+export function ChatView({ threads, initialThreadId, timeZone }: ChatViewProps) {
   const [activeId, setActiveId] = useState<string | null>(initialThreadId ?? threads[0]?.id ?? null)
   const [messages, setMessages] = useState<ChatMessageView[]>([])
   // Phones show one pane at a time: the list, or the open conversation.
@@ -119,20 +120,34 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
             </header>
 
             <div className="flex-1 space-y-2 overflow-y-auto p-4">
-              {messages.map((m) => (
-                <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
-                      m.mine ? 'rounded-br-md bg-fg text-bg' : 'rounded-bl-md bg-surface-2 text-fg'
-                    }`}
-                  >
-                    <p className="whitespace-pre-line">{m.body}</p>
-                    <p className={`mt-0.5 text-[0.6875rem] ${m.mine ? 'text-bg/70' : 'text-fg-subtle'}`}>
-                      {relativeTime(m.createdAt)}
-                    </p>
+              {messages.map((m, i) => {
+                const dayKey = dayKeyInTz(new Date(m.createdAt), timeZone)
+                const prevDayKey = i > 0 ? dayKeyInTz(new Date(messages[i - 1].createdAt), timeZone) : null
+                const showDivider = dayKey !== prevDayKey
+                return (
+                  <div key={m.id}>
+                    {showDivider && (
+                      <div className="flex justify-center py-2">
+                        <span className="rounded-full bg-surface-2 px-3 py-1 text-xs text-fg-subtle">
+                          {formatDayDivider(new Date(m.createdAt), timeZone)}
+                        </span>
+                      </div>
+                    )}
+                    <div className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
+                      <div
+                        className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
+                          m.mine ? 'rounded-br-md bg-fg text-bg' : 'rounded-bl-md bg-surface-2 text-fg'
+                        }`}
+                      >
+                        <p className="whitespace-pre-line">{m.body}</p>
+                        <p className={`mt-0.5 text-[0.6875rem] ${m.mine ? 'text-bg/70' : 'text-fg-subtle'}`}>
+                          {formatTimeInTz(new Date(m.createdAt), timeZone)}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
               <div ref={endRef} />
             </div>
 

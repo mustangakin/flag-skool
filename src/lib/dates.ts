@@ -26,6 +26,26 @@ export function formatEventWhen(date: Date, timeZone: string): string {
   return `${day} · ${formatTimeInTz(date, timeZone)}`
 }
 
+/** WhatsApp-style chat date divider: "Today" / "Yesterday" / "Wednesday, July 22[, 2025]". */
+export function formatDayDivider(date: Date, timeZone: string): string {
+  const key = dayKeyInTz(date, timeZone)
+  const now = new Date()
+  if (key === dayKeyInTz(now, timeZone)) return 'Today'
+
+  const yesterday = new Date(now)
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+  if (key === dayKeyInTz(yesterday, timeZone)) return 'Yesterday'
+
+  const sameYear = key.slice(0, 4) === dayKeyInTz(now, timeZone).slice(0, 4)
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+  }).format(date)
+}
+
 export type CalendarCell = { key: string; date: Date; dayOfMonth: number; inMonth: boolean }
 
 /**

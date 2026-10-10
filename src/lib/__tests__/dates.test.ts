@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
-import { dayKeyInTz, monthGrid, dayKeyUtc } from '../dates'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { dayKeyInTz, monthGrid, dayKeyUtc, formatDayDivider } from '../dates'
 
 describe('dayKeyInTz', () => {
   test('buckets a late-night UTC time into the next day in a positive-offset zone', () => {
@@ -35,5 +35,40 @@ describe('monthGrid', () => {
     const july1 = cells.find((c) => c.inMonth && c.dayOfMonth === 1)
     expect(july1?.key).toBe('2026-07-01')
     expect(dayKeyUtc(july1!.date)).toBe('2026-07-01')
+  })
+})
+
+describe('formatDayDivider', () => {
+  const tz = 'UTC'
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-09-23T12:00:00.000Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('labels a message from today as "Today"', () => {
+    expect(formatDayDivider(new Date('2026-09-23T05:00:00.000Z'), tz)).toBe('Today')
+  })
+
+  test('labels a message from yesterday as "Yesterday"', () => {
+    expect(formatDayDivider(new Date('2026-09-22T23:00:00.000Z'), tz)).toBe('Yesterday')
+  })
+
+  test('older messages in the current year get a weekday + month + day, no year', () => {
+    expect(formatDayDivider(new Date('2026-07-22T12:00:00.000Z'), tz)).toBe('Wednesday, July 22')
+  })
+
+  test('older messages from a past year include the year', () => {
+    expect(formatDayDivider(new Date('2025-07-22T12:00:00.000Z'), tz)).toBe('Tuesday, July 22, 2025')
+  })
+
+  test('buckets by the given timezone, not UTC', () => {
+    // 2026-09-23 23:30 UTC is already 2026-09-24 in a +1 zone — "today" there, not "yesterday".
+    vi.setSystemTime(new Date('2026-09-24T00:30:00.000Z'))
+    expect(formatDayDivider(new Date('2026-09-23T23:30:00.000Z'), 'Africa/Lagos')).toBe('Today')
   })
 })

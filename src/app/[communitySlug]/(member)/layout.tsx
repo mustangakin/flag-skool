@@ -149,22 +149,24 @@ export default async function CommunityLayout({
     <div className={`min-h-screen bg-bg ${hasRail ? 'lg:pl-16' : ''}`}>
       <PresencePing />
       {hasRail && <CommunityRail communities={railCommunities} activeSlug={community.slug} />}
-      <CommunityTopNav
-        user={{
-          id: user.id,
-          name: profile?.full_name ?? 'Member',
-          handle: profile?.handle ?? null,
-          avatarUrl: profile?.avatar_url ?? null,
-          level: computeLevel(profile?.points ?? 0),
-          isAdmin,
-        }}
-        community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
-        memberCommunities={memberOf}
-      />
-      {showTrialBanner && trialDaysLeft !== null && (
-        <TrialBanner slug={community.slug} daysLeft={trialDaysLeft} />
-      )}
-      <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
+      <div className="sticky top-0 z-40">
+        <CommunityTopNav
+          user={{
+            id: user.id,
+            name: profile?.full_name ?? 'Member',
+            handle: profile?.handle ?? null,
+            avatarUrl: profile?.avatar_url ?? null,
+            level: computeLevel(profile?.points ?? 0),
+            isAdmin,
+          }}
+          community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
+          memberCommunities={memberOf}
+        />
+        {showTrialBanner && trialDaysLeft !== null && (
+          <TrialBanner slug={community.slug} daysLeft={trialDaysLeft} />
+        )}
+        <CommunityTabs slug={community.slug} hiddenKeys={hiddenTabKeys} />
+      </div>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">{children}</main>
       <MobileTabBar slug={community.slug} hiddenKeys={hiddenTabKeys} />
       {isAdmin && adminRole && <SettingsModal community={settings} role={adminRole} />}

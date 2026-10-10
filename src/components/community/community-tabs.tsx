@@ -48,7 +48,10 @@ export function CommunityTabs({ slug, hiddenKeys = [] }: { slug: string; hiddenK
   const visibleTabs = getVisibleTabs(hiddenKeys)
 
   return (
-    <nav aria-label="Community sections" className="hidden border-b border-border md:block">
+    <nav
+      aria-label="Community sections"
+      className="hidden border-b border-border bg-bg/90 backdrop-blur-md md:block"
+    >
       <div className="scrollbar-none mx-auto flex max-w-6xl gap-7 overflow-x-auto px-4 sm:px-6">
         {visibleTabs.map((tab) => {
           const href = `/${slug}/${tab.sub}`

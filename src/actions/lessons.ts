@@ -20,6 +20,7 @@ import { LESSON_IMAGE_BUCKET, LESSON_RESOURCE_BUCKET, MAX_RESOURCE_BYTES } from 
 import { videoExtension, DEFAULT_VIDEO_EXTENSION } from '@/lib/video'
 import { optimizeImageUpload } from '@/lib/image-upload'
 import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
+import { notifyClassroomUpdate } from '@/lib/notifications'
 
 type ActionState = { error?: Record<string, string[]> } | null
 
@@ -70,6 +71,8 @@ export async function createLesson(
       sort_order: (maxOrder._max.sort_order ?? -1) + 1,
     },
   })
+
+  await notifyLessonAdded(mod.course_id, user.id)
 
   revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
   revalidatePath('/[communitySlug]/classroom/[courseSlug]/edit', 'page')
@@ -227,6 +230,16 @@ export async function saveLessonPage(
         select: { id: true, title: true, file_storage_path: true, file_type: true },
       })
     })
+
+    // Members hear about a page once it's visible AND has something in it:
+    // either it just went draft → published, or a blank published page (fresh
+    // from createLessonPage) got its first content. Later edits stay quiet.
+    const visible = data.published ?? lesson.published
+    const wasBlank = !lesson.content_html && !lesson.video_storage_path
+    const hasContent = Boolean(contentHtml || video)
+    if (visible && hasContent && (!lesson.published || wasBlank)) {
+      await notifyLessonAdded(lesson.module.course_id, user.id)
+    }
 
     revalidatePath('/[communitySlug]/classroom/[courseSlug]', 'page')
     revalidatePath('/[communitySlug]/classroom/[courseSlug]/[lessonId]', 'page')
@@ -416,7 +429,22 @@ async function getManageableLesson(lessonId: string) {
   if (!lesson) return { ok: false as const, error: 'Lesson not found.' }
   const allowed = await canManageCourse(lesson.module.course_id, user.id)
   if (!allowed) return { ok: false as const, error: 'Access denied.' }
-  return { ok: true as const, lesson }
+  return { ok: true as const, lesson, userId: user.id }
+}
+
+/**
+ * Tell members a page became visible in a live community course. Callers
+ * decide WHEN (new content / draft → published); this checks the course is
+ * published and belongs to a community, then fans out (see lib/notifications).
+ */
+async function notifyLessonAdded(courseId: string, actorId: string): Promise<void> {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { status: true, community_id: true },
+  })
+  if (course?.status === 'published' && course.community_id) {
+    await notifyClassroomUpdate({ communityId: course.community_id, actorId, courseId, kind: 'lesson_added' })
+  }
 }
 
 function revalidateClassroom() {
@@ -528,6 +556,9 @@ export async function setLessonPublished(lessonId: string, published: boolean): 
     const found = await getManageableLesson(lessonId)
     if (!found.ok) return { success: false, error: found.error }
     await prisma.lesson.update({ where: { id: lessonId }, data: { published } })
+    if (published && !found.lesson.published) {
+      await notifyLessonAdded(found.lesson.module.course_id, found.userId)
+    }
     revalidateClassroom()
     return { success: true }
   } catch (err) {

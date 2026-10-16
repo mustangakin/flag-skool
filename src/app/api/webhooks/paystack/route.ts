@@ -32,8 +32,48 @@ async function handleChargeSuccess(data: Record<string, unknown>): Promise<void>
 
   const channel = typeof data.channel === 'string' ? data.channel : null
   const paidAt = typeof data.paid_at === 'string' ? new Date(data.paid_at) : new Date()
+  const processingFeeKobo = typeof data.fees === 'number' ? data.fees : null
 
-  await grantAccessForPayment(payment, { channel, paidAt })
+  await grantAccessForPayment(payment, { channel, paidAt, processingFeeKobo })
+}
+
+/**
+ * Final state of an owner payout (Transfers API). Matched by OUR reference.
+ * failed/reversed payouts stop counting against the owner's balance, so the
+ * money becomes available to disburse again automatically.
+ */
+async function handleTransferEvent(
+  data: Record<string, unknown>,
+  status: 'success' | 'failed' | 'reversed',
+): Promise<void> {
+  const reference = typeof data.reference === 'string' ? data.reference : null
+  if (!reference) return
+
+  const payout = await prisma.payout.findUnique({ where: { reference } })
+  if (!payout) return
+  // Terminal states are final — ignore out-of-order or replayed events, except
+  // a reversal, which can legitimately follow a success.
+  if (payout.status === 'failed' || payout.status === 'reversed') return
+  if (payout.status === 'success' && status !== 'reversed') return
+
+  const reason =
+    status === 'success'
+      ? null
+      : typeof data.reason === 'string'
+        ? data.reason
+        : typeof data.gateway_response === 'string'
+          ? data.gateway_response
+          : `Transfer ${status}`
+
+  await prisma.payout.update({
+    where: { id: payout.id },
+    data: {
+      status,
+      completed_at: new Date(),
+      failure_reason: reason,
+      ...(typeof data.transfer_code === 'string' && { transfer_code: data.transfer_code }),
+    },
+  })
 }
 
 /** Move a community's subscription to a new status by its subscription code. */
@@ -79,6 +119,15 @@ export async function POST(request: Request) {
       case 'subscription.disable':
       case 'subscription.not_renew':
         await setSubscriptionStatus(data, 'canceled')
+        break
+      case 'transfer.success':
+        await handleTransferEvent(data, 'success')
+        break
+      case 'transfer.failed':
+        await handleTransferEvent(data, 'failed')
+        break
+      case 'transfer.reversed':
+        await handleTransferEvent(data, 'reversed')
         break
       default:
         break

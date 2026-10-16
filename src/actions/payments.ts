@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { initializeTransaction } from '@/lib/paystack'
 import { transactionFeePct } from '@/lib/plans'
+import { platformFeeKobo } from '@/lib/payouts/ledger'
+import { canAcceptNewMembers } from '@/lib/community-status'
 import { checkEnrollment } from '@/actions/enrollments'
 import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/community'
 import { appUrl } from '@/lib/app-url'
@@ -15,6 +17,11 @@ type PaymentActionResult = { url: string } | { error: string }
  * Start Paystack checkout to join the community (Skool membership model). The
  * webhook is the source of truth: it creates the Membership only after
  * charge.success. Free communities never reach here (see joinFree).
+ *
+ * Collect-then-disburse: the full amount lands in the platform's Paystack
+ * balance (no split). The owner's share accrues to their payout ledger and is
+ * disbursed by staff after the hold window, so a flagged community's money can
+ * be frozen. The owner doesn't need a bank connected to start taking payments.
  */
 export async function initializeMembershipPayment(): Promise<PaymentActionResult> {
   try {
@@ -27,20 +34,17 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
 
     const community = await getCurrentCommunity()
     if (!community) return { error: 'Community not found.' }
-    if (!community.doors_open) return { error: 'This community is not accepting new members right now.' }
-    if (community.price_kobo <= 0) return { error: 'This community is free to join.' }
-    // The owner must have connected a payout bank (subaccount) so their share
-    // can be split out; otherwise there's nowhere to settle their money.
-    if (!community.paystack_subaccount_code) {
-      return { error: "This community isn't accepting payments yet. Please check back soon." }
+    if (!canAcceptNewMembers(community)) {
+      return { error: 'This community is not accepting new members right now.' }
     }
+    if (community.price_kobo <= 0) return { error: 'This community is free to join.' }
 
     const membership = await getMembership(user.id)
     if (isActiveMember(membership)) return { error: 'You are already a member.' }
 
-    // Record the platform's cut for reporting; Paystack enforces the actual
-    // split via the subaccount's percentage_charge.
-    const platformFeeKobo = Math.round((community.price_kobo * transactionFeePct(community.plan)) / 100)
+    // The platform's plan fee, fixed at checkout time (a later plan change
+    // doesn't re-price payments already taken).
+    const feeKobo = platformFeeKobo(community.price_kobo, transactionFeePct(community.plan))
 
     const payment = await prisma.payment.create({
       data: {
@@ -48,7 +52,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
         community_id: community.id,
         kind: 'membership',
         amount_kobo: community.price_kobo,
-        platform_fee_kobo: platformFeeKobo,
+        platform_fee_kobo: feeKobo,
         currency: 'NGN',
         paystack_reference: `fs-mem-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,
         paystack_status: 'pending',
@@ -60,8 +64,6 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
       amount: community.price_kobo,
       reference: payment.paystack_reference,
       callback_url: `${appUrl()}/api/payment/callback?slug=${community.slug}`,
-      subaccount: community.paystack_subaccount_code,
-      bearer: 'subaccount', // owner bears Paystack processing; platform's fee stays clean margin
       metadata: { kind: 'membership', community_id: community.id, user_id: user.id, payment_id: payment.id },
     })
 
@@ -84,13 +86,23 @@ export async function initializePayment(courseId: string): Promise<PaymentAction
 
     const course = await prisma.course.findUnique({
       where: { id: courseId, status: 'published' },
+      include: { community: { select: { id: true, status: true, plan: true } } },
     })
     if (!course) return { error: 'Course not found.' }
+    // A community course pays its owner (minus the plan fee), and can't be
+    // bought while the community is under review or removed.
+    if (course.community && course.community.status !== 'active') {
+      return { error: 'This course is not available for purchase right now.' }
+    }
 
     const payment = await prisma.payment.create({
       data: {
         user_id: user.id,
         course_id: course.id,
+        ...(course.community && {
+          community_id: course.community.id,
+          platform_fee_kobo: platformFeeKobo(course.price_ngn, transactionFeePct(course.community.plan)),
+        }),
         amount_kobo: course.price_ngn,
         currency: 'NGN',
         paystack_reference: `fs-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,

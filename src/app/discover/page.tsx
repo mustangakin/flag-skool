@@ -45,7 +45,7 @@ export default async function DiscoverPage({ searchParams }: PageProps) {
 
   const [navUser, communities, yourCommunities] = await Promise.all([
     user ? getNavUser(user.id) : Promise.resolve(null),
-    getDiscoverCommunities({ category, query }),
+    getDiscoverCommunities({ category, query, viewerId: user?.id ?? null }),
     user
       ? getUserCommunities(user.id).then(mergeUserCommunities)
       : Promise.resolve([] as SwitcherCommunity[]),

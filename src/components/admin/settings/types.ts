@@ -24,7 +24,9 @@ export type CommunitySettings = {
   affiliatePct: number
   /** Platform plan: 'basic' | 'pro'. Gates custom URL + affiliates. */
   plan: string
-  /** Payouts: whether a Paystack payout subaccount is connected + its display info. */
+  /** Run by Flag School (creators' network): no billing or payouts. */
+  isPlatformOwned: boolean
+  /** Payouts: whether a payout bank (Paystack transfer recipient) is connected + its display info. */
   payoutConnected: boolean
   payoutBusinessName: string | null
   payoutAccountName: string | null

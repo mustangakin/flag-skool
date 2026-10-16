@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCommunity, getUserCommunities, isActiveMember } from '@/lib/community'
+import { getCommunity, getUserCommunities } from '@/lib/community'
 import { computeLevel } from '@/lib/gamification'
 import { CommunityTopNav } from '@/components/community/community-top-nav'
 import { SettingsNav } from '@/components/settings/settings-nav'
@@ -18,19 +18,22 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }))
   if (!user) redirect('/login')
 
-  const community = await getCommunity()
-  if (!community) redirect('/')
-
-  const [profile, membership] = await Promise.all([
+  // Settings are account-level: any signed-in user may open them. The top nav
+  // shows one of the user's own communities (falling back to the primary one),
+  // rather than requiring membership of the primary community.
+  const [profile, groups, primary] = await Promise.all([
     prisma.profile.findUnique({ where: { id: user.id } }),
-    prisma.membership.findUnique({
-      where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
-    }),
+    getUserCommunities(user.id),
+    getCommunity(),
   ])
-  if (!isActiveMember(membership)) redirect('/discover')
+  const { memberOf } = groups
+  const navCommunity =
+    memberOf[0] ??
+    groups.owned[0] ??
+    (primary ? { slug: primary.slug, name: primary.name, iconPath: primary.icon_path } : null)
+  if (!navCommunity) redirect('/discover')
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'creator'
-  const { memberOf } = await getUserCommunities(user.id)
 
   return (
     <div className="min-h-screen bg-bg">
@@ -43,7 +46,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
           level: computeLevel(profile?.points ?? 0),
           isAdmin,
         }}
-        community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
+        community={{ name: navCommunity.name, slug: navCommunity.slug, iconPath: navCommunity.iconPath }}
         memberCommunities={memberOf}
       />
       <div className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[200px_1fr]">

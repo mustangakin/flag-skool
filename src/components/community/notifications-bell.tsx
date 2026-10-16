@@ -20,7 +20,7 @@ export function NotificationsBell({ slug }: { slug: string }) {
   useEffect(() => {
     let active = true
     async function run() {
-      const { items: next, unread: u } = await getNotifications()
+      const { items: next, unread: u } = await getNotifications(slug)
       if (!active) return
       setItems(next)
       setUnread(u)
@@ -33,13 +33,13 @@ export function NotificationsBell({ slug }: { slug: string }) {
       clearTimeout(first)
       clearInterval(id)
     }
-  }, [])
+  }, [slug])
 
   async function toggle() {
     const next = !open
     setOpen(next)
     if (next && unread > 0) {
-      await markNotificationsRead()
+      await markNotificationsRead(slug)
       setUnread(0)
       setItems((prev) => prev.map((n) => ({ ...n, read: true })))
     }
@@ -85,8 +85,8 @@ export function NotificationsBell({ slug }: { slug: string }) {
                     </div>
                   </div>
                 )
-                return n.postId ? (
-                  <Link key={n.id} href={`/${slug}/community/post/${n.postId}`} onClick={() => setOpen(false)}>
+                return n.href ? (
+                  <Link key={n.id} href={n.href} onClick={() => setOpen(false)}>
                     {inner}
                   </Link>
                 ) : (

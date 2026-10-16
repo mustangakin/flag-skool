@@ -61,14 +61,14 @@ export async function getCommunityDashboard(): Promise<Result> {
     prisma.communityAdmin.count({ where: { community_id: communityId, role: { in: ['owner', 'admin'] } } }),
     prisma.payment.aggregate({
       _sum: { amount_kobo: true },
-      where: { community_id: communityId, paystack_status: 'success' },
+      where: { community_id: communityId, paystack_status: 'success', is_test: false },
     }),
     prisma.membership.count({ where: { ...activeIn, joined_at: { gte: startOfToday } } }),
     prisma.membership.count({ where: { ...activeIn, joined_at: { gte: sevenDaysAgo } } }),
     prisma.membership.count({ where: { ...activeIn, joined_at: { gte: thirtyDaysAgo } } }),
     prisma.payment.aggregate({
       _sum: { amount_kobo: true },
-      where: { community_id: communityId, paystack_status: 'success', paid_at: { gte: thirtyDaysAgo } },
+      where: { community_id: communityId, paystack_status: 'success', is_test: false, paid_at: { gte: thirtyDaysAgo } },
     }),
     prisma.post.count({ where: { community_id: communityId, created_at: { gte: thirtyDaysAgo } } }),
     prisma.comment.count({

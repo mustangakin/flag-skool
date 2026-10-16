@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isCommunitySlugSegment } from '@/lib/community-slugs'
 
 /** Explicit-auth non-community routes (community member pages gate themselves in-layout). */
-const PROTECTED_PATHS = ['/dashboard', '/learn', '/settings', '/u', '/chat', '/admin']
+const PROTECTED_PATHS = ['/dashboard', '/learn', '/settings', '/u', '/chat', '/admin', '/platform']
 
 const COMMUNITY_SLUG_HEADER = 'x-community-slug'
 

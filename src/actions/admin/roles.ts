@@ -6,6 +6,7 @@ import { requireCommunityAdmin, requireCommunityOwner } from '@/lib/guards'
 import { canAssignRole, type CommunityRole } from '@/lib/community-roles'
 import { memberSearchSchema, setMemberRoleSchema, transferOwnershipSchema } from '@/lib/validations/roles'
 import type { SetMemberRoleInput, TransferOwnershipInput } from '@/lib/validations/roles'
+import { syncCreatorsNetworkMembership } from '@/lib/creators-network-sync'
 
 type Result = { success: true } | { success: false; error: string }
 
@@ -33,6 +34,20 @@ function revalidateRoleViews() {
   revalidatePath('/[communitySlug]/community', 'page')
   revalidatePath('/[communitySlug]/community/post/[postId]', 'page')
   revalidatePath('/[communitySlug]', 'layout')
+}
+
+/**
+ * Community owners belong to the private creators' network, so an ownership
+ * transfer can add or remove someone. Best effort — never fails the transfer.
+ */
+async function syncNetwork(userIds: string[]): Promise<void> {
+  for (const userId of userIds) {
+    try {
+      await syncCreatorsNetworkMembership(prisma, userId)
+    } catch (err) {
+      console.error('[roles] creators network sync failed', userId, err)
+    }
+  }
 }
 
 async function hasActiveMembership(communityId: string, userId: string): Promise<boolean> {
@@ -136,6 +151,7 @@ export async function transferOwnership(input: TransferOwnershipInput): Promise<
     return { success: false, error: 'Could not transfer ownership. Try again.' }
   }
 
+  await syncNetwork([targetId, ownerId])
   revalidateRoleViews()
   return { success: true }
 }

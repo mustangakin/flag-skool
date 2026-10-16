@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentCommunity, getCommunityAdminRole } from '@/lib/community'
 import { hasRole, type CommunityRole } from '@/lib/community-roles'
+import { isCommunityRemoved } from '@/lib/community-status'
 
 export type MemberContext = {
   userId: string
@@ -50,7 +51,8 @@ export async function requireCommunityRole(
   const community = communityId
     ? await prisma.community.findUnique({ where: { id: communityId } })
     : await getCurrentCommunity()
-  if (!community) return { ok: false, error: 'Community not found.' }
+  // Soft-deleted (removed) communities behave as if they don't exist.
+  if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
 
   const [role, membership] = await Promise.all([
     getCommunityAdminRole(community, user.id),
@@ -76,6 +78,29 @@ export function requireCommunityOwner(communityId?: string): Promise<GuardResult
   return requireCommunityRole('owner', communityId)
 }
 
+export type PlatformAdminContext = { userId: string; name: string }
+
+/**
+ * Flag School staff gate for the /platform console and every platform action.
+ * Uses the dedicated `is_platform_admin` flag — never `Profile.role`, which
+ * creators also carry.
+ */
+export async function requirePlatformAdmin(): Promise<GuardResult<PlatformAdminContext>> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { ok: false, error: 'You must be signed in.' }
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: user.id },
+    select: { is_platform_admin: true, full_name: true },
+  })
+  if (!profile?.is_platform_admin) return { ok: false, error: 'Platform admin access required.' }
+
+  return { ok: true, value: { userId: user.id, name: profile.full_name ?? 'Admin' } }
+}
+
 /**
  * Server-action gate: ensures the caller is signed in AND an active member of
  * the community. This is the primary authorization check for all community
@@ -94,7 +119,8 @@ export async function requireMember(communityId?: string): Promise<GuardResult<M
   const community = communityId
     ? await prisma.community.findUnique({ where: { id: communityId } })
     : await getCurrentCommunity()
-  if (!community) return { ok: false, error: 'Community not found.' }
+  // Soft-deleted (removed) communities behave as if they don't exist.
+  if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
 
   const [membership, role] = await Promise.all([
     prisma.membership.findUnique({

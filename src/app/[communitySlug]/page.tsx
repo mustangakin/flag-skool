@@ -85,14 +85,20 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
         Sign up to join
       </Button>
     </Link>
+  ) : community.status === 'flagged' ? (
+    <p role="status" className="rounded-lg bg-danger/10 p-3 text-center text-sm text-danger">
+      This community is under review by Flag Skool and isn&apos;t accepting new members.
+    </p>
+  ) : !community.doors_open ? (
+    <p className="rounded-lg bg-surface-2 p-3 text-center text-sm text-fg-muted">
+      This community isn&apos;t accepting new members right now.
+    </p>
   ) : isFree ? (
     <JoinFreeButton />
-  ) : community.paystack_subaccount_code ? (
-    <JoinPaidButton priceLabel={priceLabel(community)} />
   ) : (
-    <p className="rounded-lg bg-surface-2 p-3 text-center text-sm text-fg-muted">
-      This community isn&apos;t accepting payments yet. Check back soon.
-    </p>
+    // Collect-then-disburse: payments land in Flag Skool's balance, so paid
+    // joins no longer wait for the owner to connect a bank.
+    <JoinPaidButton priceLabel={priceLabel(community)} />
   )
 
   return (

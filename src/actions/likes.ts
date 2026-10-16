@@ -115,6 +115,7 @@ export async function toggleLike(target: Target): Promise<ToggleLikeResult> {
           user_id: targetAuthorId,
           actor_id: userId,
           kind: 'like',
+          community_id: community.id,
           post_id: isPost ? targetId : null,
           comment_id: isPost ? null : targetId,
         },

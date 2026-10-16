@@ -50,9 +50,14 @@ export async function getViewerProfile(): Promise<ViewerProfile | null> {
 /** The original single-tenant community. Still the fallback when no slug is in context. */
 export const PRIMARY_COMMUNITY_SLUG = 'flag-skool'
 
-/** Look up a community by its URL slug. Cached per request. */
+/**
+ * Look up a community by its URL slug. Cached per request. Soft-deleted
+ * (`removed`) communities resolve to null, so every page and action that goes
+ * through here 404s / refuses for them without a separate check.
+ */
 export const getCommunityBySlug = cache(async (slug: string): Promise<Community | null> => {
-  return prisma.community.findUnique({ where: { slug } })
+  const community = await prisma.community.findUnique({ where: { slug } })
+  return community && community.status !== 'removed' ? community : null
 })
 
 /**
@@ -129,14 +134,14 @@ export async function getUserCommunities(
 ): Promise<{ memberOf: SwitcherCommunity[]; owned: SwitcherCommunity[] }> {
   const [memberships, owned] = await Promise.all([
     prisma.membership.findMany({
-      where: { user_id: userId, status: 'active' },
+      where: { user_id: userId, status: 'active', community: { status: { not: 'removed' } } },
       orderBy: { community: { name: 'asc' } },
       select: {
         community: { select: { id: true, slug: true, name: true, icon_path: true } },
       },
     }),
     prisma.community.findMany({
-      where: { owner_id: userId },
+      where: { owner_id: userId, status: { not: 'removed' } },
       orderBy: { created_at: 'asc' },
       select: { id: true, slug: true, name: true, icon_path: true },
     }),

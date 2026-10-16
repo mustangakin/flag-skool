@@ -7,16 +7,18 @@ import {
   resolveBankAccount,
   connectPayoutAccount,
   getPayoutSummary,
+  type PayoutSummary,
 } from '@/actions/admin/payouts'
 import { transactionFeePct } from '@/lib/plans'
 import { formatNaira } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Stat } from '@/components/ui/stat'
+import { Badge } from '@/components/ui/badge'
 import type { CommunitySettings } from '../types'
 import { fieldControlClasses, fieldLabelClasses } from '@/components/ui/field'
 import { CircleCheck } from 'lucide-react'
 
 type Bank = { name: string; code: string }
-type Summary = { netEarnedKobo: number; platformFeesKobo: number; payingMembers: number }
 
 function maskAccount(n: string | null): string {
   if (!n) return ''
@@ -143,70 +145,100 @@ function ConnectForm({
   )
 }
 
+const PAYOUT_STATUS: Record<string, { label: string; variant: 'published' | 'archived' | 'default' }> = {
+  pending: { label: 'Starting', variant: 'default' },
+  processing: { label: 'Sending', variant: 'default' },
+  success: { label: 'Paid', variant: 'published' },
+  failed: { label: 'Failed', variant: 'archived' },
+  reversed: { label: 'Reversed', variant: 'archived' },
+}
+
 export function PayoutsTab({ community }: { community: CommunitySettings }) {
   const feePct = transactionFeePct(community.plan)
   const keepPct = Math.round((100 - feePct) * 10) / 10
   const [editing, setEditing] = useState(!community.payoutConnected)
-  const [summary, setSummary] = useState<Summary | null>(null)
+  const [summary, setSummary] = useState<PayoutSummary | null>(null)
 
   useEffect(() => {
-    if (community.payoutConnected) {
-      getPayoutSummary().then((res) => {
-        if (res.success) setSummary({ netEarnedKobo: res.netEarnedKobo, platformFeesKobo: res.platformFeesKobo, payingMembers: res.payingMembers })
-      })
-    }
+    // Earnings accrue even before a bank is connected, so always load them.
+    getPayoutSummary().then((res) => {
+      if (res.success) setSummary(res.value)
+    })
   }, [community.payoutConnected])
+
+  const holdDays = summary?.holdDays ?? 7
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-title-md text-fg">Payouts</h2>
         <p className="mt-1 text-sm text-fg-muted">
-          Connect a bank account to get paid when members join. You keep{' '}
-          <span className="font-semibold text-fg">{keepPct}%</span> of every payment — Flag Skool&apos;s
-          fee is {feePct}% on your {community.plan === 'pro' ? 'Pro' : 'Basic'} plan.
+          Members pay Flag Skool, and we send your share to your bank. You keep{' '}
+          <span className="font-semibold text-fg">{keepPct}%</span> of every payment minus Paystack&apos;s
+          processing fee. Flag Skool&apos;s fee is {feePct}% on your {community.plan === 'pro' ? 'Pro' : 'Basic'}{' '}
+          plan. A payment can be paid out {holdDays} days after it clears.
         </p>
       </div>
+
+      {summary?.frozen && (
+        <p role="status" className="rounded-card bg-danger/10 p-4 text-sm text-danger">
+          Payouts are paused while Flag Skool reviews this community. Your balance is safe and is released
+          if the review clears.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
+        <Stat className="bg-surface p-4" value={formatNaira(summary?.availableKobo ?? 0)} label="Ready to pay out" />
+        <Stat className="bg-surface p-4" value={formatNaira(summary?.onHoldKobo ?? 0)} label={`On hold (${holdDays} days)`} />
+        <Stat className="bg-surface p-4" value={formatNaira(summary?.paidOutKobo ?? 0)} label="Paid out" />
+        <Stat className="bg-surface p-4" value={summary?.payingMembers ?? 0} label="Paying members" />
+      </div>
+      {(summary?.inFlightKobo ?? 0) > 0 && (
+        <p className="text-caption text-fg-subtle">
+          <span className="tabular-nums">{formatNaira(summary?.inFlightKobo ?? 0)}</span> is on its way to your bank.
+        </p>
+      )}
 
       {editing ? (
         <ConnectForm community={community} onDone={() => setEditing(false)} />
       ) : (
-        <div className="space-y-5">
-          <div className="rounded-card border border-border bg-surface-2 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 font-semibold text-fg">
-                  <span className="text-success">●</span> Bank connected
-                </p>
-                <p className="mt-1 text-sm text-fg">{community.payoutAccountName}</p>
-                <p className="text-xs text-fg-subtle">
-                  {community.payoutBusinessName} · {maskAccount(community.payoutAccountNumber)}
-                </p>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
-                Edit
-              </Button>
+        <div className="rounded-card border border-border bg-surface-2 p-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-semibold text-fg">
+                <CircleCheck size={16} className="text-success" aria-hidden /> Bank connected
+              </p>
+              <p className="mt-1 text-sm text-fg">{community.payoutAccountName}</p>
+              <p className="text-caption text-fg-subtle">
+                {community.payoutBusinessName} · {maskAccount(community.payoutAccountNumber)}
+              </p>
             </div>
-            <p className="mt-3 border-t border-border pt-3 text-xs text-fg-subtle">
-              Payments settle to this account automatically via Paystack, minus the {feePct}% platform fee.
-            </p>
+            <Button variant="secondary" size="sm" onClick={() => setEditing(true)} disabled={summary?.frozen}>
+              Edit
+            </Button>
           </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-card border border-border bg-surface p-4">
-              <p className="text-xs text-fg-subtle">Net earned</p>
-              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.netEarnedKobo ?? 0)}</p>
-            </div>
-            <div className="rounded-card border border-border bg-surface p-4">
-              <p className="text-xs text-fg-subtle">Platform fees</p>
-              <p className="stat mt-1 text-title-lg text-fg">{formatNaira(summary?.platformFeesKobo ?? 0)}</p>
-            </div>
-            <div className="rounded-card border border-border bg-surface p-4">
-              <p className="text-xs text-fg-subtle">Paying members</p>
-              <p className="stat mt-1 text-title-lg text-fg">{summary?.payingMembers ?? 0}</p>
-            </div>
-          </div>
+          <p className="mt-3 border-t border-border pt-3 text-caption text-fg-subtle">
+            Flag Skool sends your available balance to this account. Changing it only affects future payouts.
+          </p>
         </div>
+      )}
+
+      {summary && summary.payouts.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-semibold text-fg-muted">Recent payouts</h3>
+          <ul className="divide-y divide-border rounded-card border border-border">
+            {summary.payouts.map((p) => {
+              const status = PAYOUT_STATUS[p.status] ?? { label: p.status, variant: 'default' as const }
+              return (
+                <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <span className="text-fg-muted">{new Date(p.createdAt).toLocaleDateString('en-NG')}</span>
+                  <span className="font-semibold tabular-nums text-fg">{formatNaira(p.amountKobo)}</span>
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
     </div>
   )

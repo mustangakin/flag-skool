@@ -18,11 +18,13 @@ const NOTIFICATION_OPTIONS: { key: string; title: string; description: string }[
   { key: 'weekly_digest', title: 'Weekly digest', description: 'A summary of activity every week.' },
 ]
 
+/** Email digests are opt-in everywhere, so this one starts off. */
+const OFF_BY_DEFAULT = new Set(['weekly_digest'])
+
 function initialState(prefs: Record<string, boolean> | null): Record<string, boolean> {
   const state: Record<string, boolean> = {}
   for (const opt of NOTIFICATION_OPTIONS) {
-    // Default every notification on until the admin turns one off.
-    state[opt.key] = prefs?.[opt.key] ?? true
+    state[opt.key] = prefs?.[opt.key] ?? !OFF_BY_DEFAULT.has(opt.key)
   }
   return state
 }
@@ -53,6 +55,10 @@ export function NotificationsTab({ community }: { community: CommunitySettings }
       <div>
         <h2 className="text-title-md text-fg">Notifications</h2>
         <p className="mt-1 text-sm text-fg-muted">Choose what you get notified about as an admin.</p>
+        <p className="mt-1 text-xs text-fg-subtle">
+          Your choices are saved now; admin alerts start arriving in a later release. Your personal email
+          digest lives in Settings → Notifications.
+        </p>
       </div>
 
       <ul className="space-y-2">

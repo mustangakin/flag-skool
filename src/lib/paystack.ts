@@ -107,6 +107,8 @@ export interface VerifyTransactionResult {
   customer: { email: string; id: number; customer_code: string }
   authorization?: PaystackAuthorization
   plan?: string | null
+  /** Paystack's processing fee for this charge, in kobo. */
+  fees?: number | null
 }
 
 export async function verifyTransaction(reference: string): Promise<VerifyTransactionResult> {
@@ -144,7 +146,60 @@ export async function resolveAccountNumber(
 }
 
 // ---------------------------------------------------------------------------
-// Subaccounts (owner payout splits)
+// Transfers (collect-then-disburse owner payouts)
+// ---------------------------------------------------------------------------
+
+export interface TransferRecipientResult {
+  recipient_code: string
+  name: string
+  details: { account_number: string; account_name: string | null; bank_code: string; bank_name: string }
+}
+
+/** Register an owner's bank account as a transfer recipient (NUBAN, NGN). */
+export async function createTransferRecipient(input: {
+  name: string
+  account_number: string
+  bank_code: string
+}): Promise<TransferRecipientResult> {
+  return paystackRequest<TransferRecipientResult>('/transferrecipient', {
+    method: 'POST',
+    body: JSON.stringify({ type: 'nuban', currency: 'NGN', ...input }),
+  })
+}
+
+export interface TransferResult {
+  transfer_code: string
+  reference: string
+  amount: number
+  /** 'success' | 'pending' | 'otp' | 'failed' | ... — final state arrives via webhook. */
+  status: string
+}
+
+/**
+ * Send money from the platform's Paystack balance to a recipient. `reference`
+ * is our idempotency key: Paystack rejects a duplicate reference, so a retried
+ * request can never pay twice. Requires transfer OTP to be DISABLED on the
+ * Paystack account (Settings → Preferences), otherwise status comes back 'otp'.
+ */
+export async function initiateTransfer(input: {
+  amount: number
+  recipient: string
+  reference: string
+  reason: string
+}): Promise<TransferResult> {
+  return paystackRequest<TransferResult>('/transfer', {
+    method: 'POST',
+    body: JSON.stringify({ source: 'balance', ...input }),
+  })
+}
+
+/** The platform's Paystack balance(s), in kobo. */
+export async function getPaystackBalance(): Promise<{ currency: string; balance: number }[]> {
+  return paystackRequest<{ currency: string; balance: number }[]>('/balance')
+}
+
+// ---------------------------------------------------------------------------
+// Subaccounts (LEGACY split payments — no longer used for new payments)
 // ---------------------------------------------------------------------------
 
 export interface CreateSubaccountInput {

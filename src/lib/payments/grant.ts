@@ -11,7 +11,7 @@ import { prisma } from '@/lib/prisma'
  */
 export async function grantAccessForPayment(
   payment: Payment,
-  opts?: { channel?: string | null; paidAt?: Date },
+  opts?: { channel?: string | null; paidAt?: Date; processingFeeKobo?: number | null },
 ): Promise<void> {
   await prisma.$transaction(async (tx) => {
     await tx.payment.updateMany({
@@ -20,6 +20,8 @@ export async function grantAccessForPayment(
         paystack_status: 'success',
         channel: opts?.channel ?? payment.channel,
         paid_at: opts?.paidAt ?? payment.paid_at ?? new Date(),
+        // Paystack's fee comes off the owner's share (collect-then-disburse).
+        processing_fee_kobo: opts?.processingFeeKobo ?? payment.processing_fee_kobo,
       },
     })
 

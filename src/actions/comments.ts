@@ -38,14 +38,16 @@ export async function createComment(input: {
   }
 
   // If replying, the parent must belong to the same post.
+  let parentAuthorId: string | null = null
   if (parsed.data.parentId) {
     const parent = await prisma.comment.findUnique({
       where: { id: parsed.data.parentId },
-      select: { post_id: true },
+      select: { post_id: true, author_id: true },
     })
     if (!parent || parent.post_id !== post.id) {
       return { success: false, error: 'Parent comment not found.' }
     }
+    parentAuthorId = parent.author_id
   }
 
   const comment = await prisma.$transaction(async (tx) => {
@@ -62,15 +64,22 @@ export async function createComment(input: {
       where: { id: post.id },
       data: { comment_count: { increment: 1 }, last_activity_at: new Date() },
     })
-    if (post.author_id !== userId) {
-      await tx.notification.create({
-        data: {
-          user_id: post.author_id,
+    // A reply notifies the comment's author ('reply'); the post author hears
+    // about any new comment on their post ('comment'). Nobody is notified twice
+    // or about their own activity.
+    const recipients = new Map<string, 'reply' | 'comment'>()
+    if (parentAuthorId && parentAuthorId !== userId) recipients.set(parentAuthorId, 'reply')
+    if (post.author_id !== userId && !recipients.has(post.author_id)) recipients.set(post.author_id, 'comment')
+    if (recipients.size > 0) {
+      await tx.notification.createMany({
+        data: Array.from(recipients, ([recipientId, kind]) => ({
+          user_id: recipientId,
           actor_id: userId,
-          kind: parsed.data.parentId ? 'reply' : 'comment',
+          kind,
+          community_id: community.id,
           post_id: post.id,
           comment_id: created.id,
-        },
+        })),
       })
     }
     return created

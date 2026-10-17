@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getCommunityBySlug, isActiveMember } from '@/lib/community'
+import { getCommunityAdminRole, getCommunityBySlug, isActiveMember } from '@/lib/community'
 import { prisma } from '@/lib/prisma'
 import { JoinFreeButton } from '@/components/community/join-free-button'
 import { JoinPaidButton } from '@/components/community/join-paid-button'
@@ -16,7 +16,7 @@ import { BASE_OPEN_GRAPH, BRAND_NAME, metaDescription } from '@/lib/seo'
 
 type PageProps = {
   params: Promise<{ communitySlug: string }>
-  searchParams: Promise<{ payment?: string }>
+  searchParams: Promise<{ payment?: string; preview?: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -58,7 +58,7 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
   const community = await getCommunityBySlug(communitySlug)
   if (!community) notFound()
 
-  const { payment } = await searchParams
+  const { payment, preview } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -73,8 +73,13 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
     user ? getNavUser(user.id) : null,
   ])
 
+  // Admins can open `?preview=1` (Pricing tab → "View as a visitor") to see the
+  // join card a visitor sees; everyone else who's a member skips straight in.
+  const isPreview =
+    preview === '1' && user !== null && (await getCommunityAdminRole(community, user.id)) !== null
+
   // Members skip the landing and go straight into the community.
-  if (isActiveMember(membership)) redirect(`/${community.slug}/community`)
+  if (isActiveMember(membership) && !isPreview) redirect(`/${community.slug}/community`)
 
   const isFree = community.price_kobo === 0
   const awaitingPayment = payment === 'success'
@@ -106,7 +111,14 @@ export default async function CommunityAboutPage({ params, searchParams }: PageP
         isPublic
         cardAction={joinAction}
         notice={
-          awaitingPayment && (
+          isPreview ? (
+            <div role="status" className="rounded-card border border-border bg-surface p-4 text-sm text-fg-muted">
+              <p className="font-semibold text-fg">You&apos;re previewing this page as a visitor.</p>
+              <p className="mt-1">
+                The join card below is what new people see. You&apos;re already a member, so it won&apos;t charge you.
+              </p>
+            </div>
+          ) : awaitingPayment && (
             <div role="status" className="rounded-card border border-border bg-surface p-4 text-sm text-fg-muted">
               <p className="font-semibold text-fg">We&apos;re confirming your payment.</p>
               <p className="mt-1">This can take a few minutes. Refresh this page shortly and you&apos;ll be in.</p>

@@ -53,6 +53,17 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
     if (taken) return { success: false, error: 'That URL is already taken.' }
   }
 
+  // Payout gate: a paid price with no payout bank leaves visitors facing "isn't
+  // accepting payments yet" and no checkout, so refuse it here instead. Only the
+  // price field triggers it — going free, or saving other settings on a community
+  // that was priced before this gate existed, always goes through.
+  if (p.priceKobo !== undefined && p.priceKobo > 0 && !community.paystack_subaccount_code) {
+    return {
+      success: false,
+      error: 'Connect a payout bank first (Settings → Payouts) so members have somewhere to pay.',
+    }
+  }
+
   // Discover gate: listing only sticks once the checklist is complete, judged on
   // the community as it will be after this save. Unlisting is always allowed.
   if (p.discoveryListed === true) {

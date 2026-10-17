@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { updateCommunitySettings } from '@/actions/admin/community-settings'
-import { CreditCard, DoorClosed, DoorOpen, Gift, Layers, Repeat, Sparkles, type LucideIcon } from 'lucide-react'
+import { CreditCard, DoorClosed, DoorOpen, ExternalLink, Gift, Landmark, Layers, Repeat, Sparkles, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChoiceCard } from '@/components/ui/choice-card'
 import { fieldAffixClasses, fieldAffixInputClasses, fieldLabelClasses } from '@/components/ui/field'
@@ -32,9 +33,13 @@ export function PricingTab({ community }: { community: CommunitySettings }) {
   const [saved, setSaved] = useState(false)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
+  const pathname = usePathname()
 
   const selected = PRICING_OPTIONS.find((o) => o.value === pricingType)
   const isPaid = selected?.paid ?? false
+  // Paid joins split each sale to the owner's payout bank, so without one there is
+  // nowhere to settle and visitors get no checkout. The action enforces this too.
+  const needsPayout = isPaid && !community.payoutConnected
 
   function save() {
     setError(null)
@@ -111,11 +116,40 @@ export function PricingTab({ community }: { community: CommunitySettings }) {
         <Toggle checked={doorsOpen} onChange={setDoorsOpen} label="Doors open" />
       </div>
 
+      {needsPayout && (
+        <div className="flex items-start gap-3 rounded-card border border-border bg-surface-2 p-4">
+          <Landmark size={16} aria-hidden className="mt-0.5 shrink-0 text-fg-muted" />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold text-fg">Connect a payout bank to charge members</p>
+            <p className="mt-0.5 text-fg-muted">
+              Paystack sends your share of every sale to this bank. Until it&apos;s connected, visitors can&apos;t pay to join.
+            </p>
+            <Link
+              href={`${pathname}?settings=payouts`}
+              replace
+              scroll={false}
+              className="mt-2 inline-block font-semibold text-accent hover:underline"
+            >
+              Go to Payouts
+            </Link>
+          </div>
+        </div>
+      )}
+
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {saved && <p role="status" className="text-sm text-success">Saved.</p>}
 
-      <div className="flex justify-end border-t border-border pt-4">
-        <Button onClick={save} isLoading={isPending}>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+        <a
+          href={`/${community.slug}?preview=1`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg-muted hover:text-fg"
+        >
+          View as a visitor
+          <ExternalLink size={14} aria-hidden />
+        </a>
+        <Button onClick={save} isLoading={isPending} disabled={needsPayout}>
           Save changes
         </Button>
       </div>

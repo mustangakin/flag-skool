@@ -7,14 +7,21 @@ import { initializeTransaction } from '@/lib/paystack'
 import { transactionFeePct } from '@/lib/plans'
 import { checkEnrollment } from '@/actions/enrollments'
 import { getCurrentCommunity, getMembership, isActiveMember } from '@/lib/community'
+import { confirmPaymentByReference, type ConfirmResult } from '@/lib/payments/confirm'
 import { appUrl } from '@/lib/app-url'
 
-type PaymentActionResult = { url: string } | { error: string }
+type PaymentActionResult = { accessCode: string; reference: string } | { error: string }
 
 /**
- * Start Paystack checkout to join the community (Skool membership model). The
- * webhook is the source of truth: it creates the Membership only after
- * charge.success. Free communities never reach here (see joinFree).
+ * Start Paystack checkout to join the community (Skool membership model).
+ *
+ * Returns an access code, which the client hands to InlineJS
+ * `resumeTransaction` so the member pays without leaving the page. The amount
+ * and the split stay server-side — only the access code crosses to the browser.
+ *
+ * The webhook is the source of truth: the Membership is created on
+ * charge.success (or by confirmPayment, which re-verifies with Paystack).
+ * Free communities never reach here (see joinFree).
  */
 export async function initializeMembershipPayment(): Promise<PaymentActionResult> {
   try {
@@ -65,7 +72,7 @@ export async function initializeMembershipPayment(): Promise<PaymentActionResult
       metadata: { kind: 'membership', community_id: community.id, user_id: user.id, payment_id: payment.id },
     })
 
-    return { url: result.authorization_url }
+    return { accessCode: result.access_code, reference: result.reference }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Payment initialization failed.'
     return { error: message }
@@ -106,9 +113,32 @@ export async function initializePayment(courseId: string): Promise<PaymentAction
       metadata: { course_id: course.id, user_id: user.id, payment_id: payment.id },
     })
 
-    return { url: result.authorization_url }
+    return { accessCode: result.access_code, reference: result.reference }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Payment initialization failed.'
     return { error: message }
   }
+}
+
+/**
+ * Re-verify a reference with Paystack after InlineJS reports success, so access
+ * is granted without waiting on the webhook.
+ *
+ * InlineJS's onSuccess runs in the browser and cannot be trusted: a member can
+ * call it with any reference. This action never takes an amount or a status from
+ * the client — it looks the reference up and asks Paystack directly, and the
+ * grant is idempotent, so racing the webhook is harmless.
+ */
+export async function confirmPayment(reference: string): Promise<ConfirmResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { status: 'rejected', reason: 'You must be signed in.' }
+
+  if (typeof reference !== 'string' || !reference.startsWith('fs-')) {
+    return { status: 'rejected', reason: 'Invalid payment reference.' }
+  }
+
+  return confirmPaymentByReference(reference, user.id)
 }

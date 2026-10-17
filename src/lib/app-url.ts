@@ -12,6 +12,17 @@ export const BRAND_HOST = 'flagskool.com'
 /** `next dev` serves on 3000 unless the port is taken. */
 const DEV_ORIGIN = 'http://localhost:3000'
 
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/** Whether a configured origin points at the local machine. */
+function isLocalOrigin(url: string): boolean {
+  try {
+    return LOCAL_HOSTNAMES.has(new URL(url).hostname)
+  } catch {
+    return false
+  }
+}
+
 /**
  * Absolute origin the app is served from, never with a trailing slash.
  *
@@ -27,10 +38,15 @@ const DEV_ORIGIN = 'http://localhost:3000'
  */
 export function appUrl(): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '')
-  if (configured) return configured
-
   const productionHost = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined
   const vercelHost = productionHost || process.env.VERCEL_URL
+
+  // A localhost value is always wrong on a deployment, and it is the specific
+  // misconfiguration production shipped with: Paystack callbacks, robots.txt and
+  // metadata all pointed at the tester's own machine. Prefer Vercel's own host
+  // over a configured localhost rather than trusting the env var blindly.
+  if (configured && !(vercelHost && isLocalOrigin(configured))) return configured
+
   if (vercelHost) return `https://${vercelHost}`
 
   return DEV_ORIGIN
@@ -44,8 +60,6 @@ export function appUrl(): string {
 export function authConfirmUrl(next: unknown): string {
   return `${appUrl()}/auth/confirm?next=${encodeURIComponent(safeRedirectPath(next))}`
 }
-
-const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 /**
  * Host shown in a community's URL line ("flagskool.com/{slug}"). Members never

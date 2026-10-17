@@ -1,40 +1,30 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import { isPaystackConfigured, verifyTransaction } from '@/lib/paystack'
-import { grantAccessForPayment } from '@/lib/payments/grant'
+import { confirmPaymentByReference } from '@/lib/payments/confirm'
 
 /**
- * Paystack redirects the buyer here after a membership payment. We verify the
- * transaction with Paystack server-side and grant access immediately — so joins
- * work locally without an inbound webhook. The webhook remains the production
- * source of truth (both use the same idempotent grant).
+ * Fallback path for a membership payment that still came back by redirect.
+ *
+ * The primary flow is now InlineJS (`resumeTransaction`), which keeps the member
+ * on the page and confirms through the `confirmPayment` server action — so this
+ * route only runs for channels that redirect anyway, or if the modal is blocked.
+ * The webhook remains the production source of truth; all three paths funnel
+ * into the same idempotent grant.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const slug = url.searchParams.get('slug')
   const reference = url.searchParams.get('reference') ?? url.searchParams.get('trxref')
 
-  const community = slug
-    ? new URL(`/${slug}`, url.origin)
-    : new URL('/discover', url.origin)
+  if (!slug) return NextResponse.redirect(new URL('/discover', url.origin))
+  if (!reference) return NextResponse.redirect(new URL(`/${slug}`, url.origin))
 
-  if (!slug || !reference || !isPaystackConfigured()) {
-    return NextResponse.redirect(community)
-  }
-
-  try {
-    const tx = await verifyTransaction(reference)
-    const payment = await prisma.payment.findUnique({ where: { paystack_reference: reference } })
-    if (tx.status === 'success' && payment && tx.amount === payment.amount_kobo) {
-      await grantAccessForPayment(payment, { channel: tx.channel ?? null })
-      return NextResponse.redirect(new URL(`/${slug}/community`, url.origin))
-    }
-  } catch {
-    /* fall through to the about page */
+  const result = await confirmPaymentByReference(reference)
+  if (result.status === 'granted') {
+    return NextResponse.redirect(new URL(`/${slug}/community`, url.origin))
   }
 
   // Not confirmed yet — send them to the about page, which polls for membership.
   const pending = new URL(`/${slug}`, url.origin)
-  pending.searchParams.set('payment', 'success')
+  pending.searchParams.set('payment', result.status === 'rejected' ? 'failed' : 'success')
   return NextResponse.redirect(pending)
 }

@@ -9,6 +9,7 @@ import { isProPlan } from '@/lib/plans'
 import { optimizeImageUpload, type UploadKind } from '@/lib/image-upload'
 import { MAX_UPLOAD_BYTES } from '@/lib/shrink-image'
 import { communitySettingsSchema, type CommunitySettingsInput } from '@/lib/validations/community'
+import { missingDiscoveryItems } from '@/lib/discovery-checklist'
 
 type Result = { success: true } | { success: false; error: string }
 
@@ -50,6 +51,21 @@ export async function updateCommunitySettings(input: CommunitySettingsInput): Pr
       select: { id: true },
     })
     if (taken) return { success: false, error: 'That URL is already taken.' }
+  }
+
+  // Discover gate: listing only sticks once the checklist is complete, judged on
+  // the community as it will be after this save. Unlisting is always allowed.
+  if (p.discoveryListed === true) {
+    const missing = missingDiscoveryItems({
+      iconPath: p.iconPath !== undefined ? p.iconPath : community.icon_path,
+      coverImagePath: p.coverImagePath !== undefined ? p.coverImagePath : community.cover_image_path,
+      description: p.description !== undefined ? p.description : community.description,
+      discoveryCategory: p.discoveryCategory !== undefined ? p.discoveryCategory : community.discovery_category,
+      keywords: p.keywords !== undefined ? p.keywords : community.keywords,
+    })
+    if (missing.length > 0) {
+      return { success: false, error: `Finish the checklist before listing: ${missing.join(', ')}.` }
+    }
   }
 
   const data: Prisma.CommunityUpdateInput = {

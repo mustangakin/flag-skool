@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { startCardSetup, changePlan, cancelSubscription } from '@/actions/admin/billing'
+import { startCardSetup, finalizeCardSetup, changePlan, cancelSubscription } from '@/actions/admin/billing'
+import { usePaystackCheckout, type ConfirmOutcome } from '@/hooks/use-paystack-checkout'
 import { PLATFORM_PLANS, planPriceKobo, toPlanId, type PlanInterval } from '@/lib/plans'
 import { formatNaira } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -32,12 +33,25 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
   const onTrial =
     community.subscriptionStatus === 'trialing' || (!community.hasCard && daysLeft !== null && daysLeft > 0)
 
+  // Card capture confirms differently from a member join: it stores the card
+  // authorization and starts the subscription instead of granting access.
+  const confirmCard = async (reference: string): Promise<ConfirmOutcome> => {
+    const res = await finalizeCardSetup(reference, community.id)
+    return res.success ? { status: 'granted' } : { status: 'rejected', reason: res.error }
+  }
+
+  const checkout = usePaystackCheckout({ onConfirm: confirmCard })
+
   function addCard() {
     setError(null)
+    checkout.clearError()
     startSaving(async () => {
       const res = await startCardSetup()
-      if (res.success) window.location.href = res.url
-      else setError(res.error)
+      if (!res.success) {
+        setError(res.error)
+        return
+      }
+      await checkout.open({ accessCode: res.accessCode, reference: res.reference })
     })
   }
 
@@ -131,7 +145,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
         ) : (
           <div className="flex items-center justify-between rounded-card border border-dashed border-border-strong bg-surface p-4">
             <p className="text-sm text-fg-muted">No card on file. Add one before your trial ends.</p>
-            <Button size="sm" onClick={addCard} isLoading={saving}>
+            <Button size="sm" onClick={addCard} isLoading={saving || checkout.isPaying}>
               Add payment method
             </Button>
           </div>
@@ -180,7 +194,7 @@ export function BillingTab({ community }: { community: CommunitySettings }) {
         </div>
       </div>
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {(error ?? checkout.error) && <p className="text-sm text-danger">{error ?? checkout.error}</p>}
 
       {community.subscriptionStatus === 'active' && (
         <div className="border-t border-border pt-4">

@@ -22,12 +22,20 @@ import { appUrl } from '@/lib/app-url'
 
 type Result = { success: true } | { success: false; error: string }
 
-/** Small refundable charge used only to capture a reusable card authorization. */
-const CARD_CAPTURE_KOBO = 5000 // ₦50
+/**
+ * Small refundable charge used only to capture a reusable card authorization.
+ *
+ * Must stay at or above Paystack's ₦100 minimum — below it,
+ * /transaction/initialize fails with "Amount cannot be less than 100" and the
+ * whole subscription setup dead-ends. Refunded immediately in finalizeCardSetup.
+ */
+const CARD_CAPTURE_KOBO = 10_000 // ₦100 — Paystack's minimum charge
 const NOT_CONFIGURED = 'Payments are not configured yet. Add your Paystack keys first.'
 
 /** Begin card capture: a small charge (refunded) that yields a reusable authorization. */
-export async function startCardSetup(): Promise<{ success: true; url: string } | { success: false; error: string }> {
+export async function startCardSetup(): Promise<
+  { success: true; accessCode: string; reference: string } | { success: false; error: string }
+> {
   const ctx = await requireCommunityAdmin()
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
@@ -49,7 +57,7 @@ export async function startCardSetup(): Promise<{ success: true; url: string } |
       channels: ['card'],
       metadata: { kind: 'billing_card', community_id: community.id, user_id: user.id },
     })
-    return { success: true, url: res.authorization_url }
+    return { success: true, accessCode: res.access_code, reference: res.reference }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Could not start card setup.' }
   }
@@ -105,12 +113,36 @@ export async function finalizeCardSetup(reference: string, communityId?: string)
   const ctx = await requireCommunityAdmin(communityId)
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
-  const { community } = ctx.value
+  const { community, userId } = ctx.value
 
   try {
     const tx = await verifyTransaction(reference)
     if (tx.status !== 'success' || !tx.authorization?.authorization_code) {
       return { success: false, error: 'Card could not be verified. Please try again.' }
+    }
+
+    // The reference arrives from the client (or a redirect query string), so it
+    // must be proven to be THIS admin's card-capture charge for THIS community
+    // before we store a card or — far worse — refund anything.
+    //
+    // Without this, any signed-in user could create a community of their own,
+    // pass the reference of a real membership or course purchase, and have
+    // refundTransaction() issue a FULL refund while keeping the access the
+    // payment bought. The metadata and amount are set in startCardSetup.
+    const meta = tx.metadata ?? {}
+    const isOwnCardCapture =
+      reference.startsWith('fs-card-') &&
+      meta.kind === 'billing_card' &&
+      meta.community_id === community.id &&
+      meta.user_id === userId &&
+      tx.amount === CARD_CAPTURE_KOBO
+    if (!isOwnCardCapture) {
+      console.error(`[billing] rejected card-setup finalize for foreign reference ${reference} by user ${userId}`)
+      return { success: false, error: 'That payment is not a card setup for this community.' }
+    }
+
+    if (!tx.authorization.reusable) {
+      return { success: false, error: 'That card cannot be saved for future billing. Please try another card.' }
     }
 
     await prisma.profile.update({

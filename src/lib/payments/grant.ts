@@ -14,7 +14,7 @@ export async function grantAccessForPayment(
   opts?: { channel?: string | null; paidAt?: Date },
 ): Promise<void> {
   await prisma.$transaction(async (tx) => {
-    await tx.payment.updateMany({
+    const settled = await tx.payment.updateMany({
       where: { id: payment.id, paystack_status: { not: 'success' } },
       data: {
         paystack_status: 'success',
@@ -22,6 +22,16 @@ export async function grantAccessForPayment(
         paid_at: opts?.paidAt ?? payment.paid_at ?? new Date(),
       },
     })
+
+    // Only grant on the pending → success transition.
+    //
+    // Two reasons this matters. Whichever of the webhook and the confirm action
+    // arrives second is a no-op rather than a redundant write. And, more
+    // importantly, replaying an old reference can no longer resurrect access
+    // that was later cancelled or refunded: a member who left could otherwise
+    // call confirmPayment with their original reference and be active again
+    // without paying anything.
+    if (settled.count === 0) return
 
     if (payment.kind === 'membership' && payment.community_id) {
       await tx.membership.upsert({

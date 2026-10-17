@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { formatNaira } from '@/lib/utils'
 import { DISCOVER_CATEGORIES } from '@/lib/discover-categories'
+import { isDiscoveryQualified } from '@/lib/discovery-checklist'
 
 export { DISCOVER_CATEGORIES }
 
@@ -26,7 +27,7 @@ function priceLabel(priceKobo: number): string {
 type DiscoverArgs = { category?: string | null; query?: string | null }
 
 /**
- * Publicly listed communities for the Discover directory. Batches member counts
+ * Publicly listed communities that pass the Discover checklist. Batches member counts
  * with a single groupBy (no N+1). Ordered by member count (trending first).
  */
 export async function getDiscoverCommunities({
@@ -47,7 +48,7 @@ export async function getDiscoverCommunities({
     ]
   }
 
-  const communities = await prisma.community.findMany({
+  const listed = await prisma.community.findMany({
     where,
     select: {
       id: true,
@@ -57,9 +58,21 @@ export async function getDiscoverCommunities({
       icon_path: true,
       cover_image_path: true,
       discovery_category: true,
+      keywords: true,
       price_kobo: true,
     },
   })
+
+  // The listing toggle is opt-in; a community also has to still pass the checklist.
+  const communities = listed.filter((c) =>
+    isDiscoveryQualified({
+      iconPath: c.icon_path,
+      coverImagePath: c.cover_image_path,
+      description: c.description,
+      discoveryCategory: c.discovery_category,
+      keywords: c.keywords,
+    }),
+  )
 
   if (communities.length === 0) return []
 

@@ -30,6 +30,30 @@ describe('appUrl', () => {
     expect(appUrl()).toBe('https://flagskool.com')
   })
 
+  test('ignores a localhost value on a Vercel deploy', () => {
+    // Regression: Production had NEXT_PUBLIC_APP_URL set to the literal
+    // http://localhost:3000, so robots.txt advertised localhost and Paystack
+    // callbacks sent real payers to their own machine. A localhost value is
+    // never right on a deployment, so Vercel's own host wins.
+    process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000'
+    process.env.VERCEL_ENV = 'production'
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'flagskool.com'
+    expect(appUrl()).toBe('https://flagskool.com')
+  })
+
+  test('ignores a 127.0.0.1 value on a Vercel preview deploy', () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'http://127.0.0.1:3000'
+    process.env.VERCEL_ENV = 'preview'
+    process.env.VERCEL_URL = 'flag-skool-abc123.vercel.app'
+    expect(appUrl()).toBe('https://flag-skool-abc123.vercel.app')
+  })
+
+  test('keeps a localhost value locally, where it is correct', () => {
+    // No Vercel host means this is a dev machine; localhost is what we want.
+    process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3001'
+    expect(appUrl()).toBe('http://localhost:3001')
+  })
+
   test('on a Vercel production deploy without the env var, uses the production domain', () => {
     // Regression: prod had no NEXT_PUBLIC_APP_URL, so robots.txt, metadata and
     // Paystack callbacks all pointed at http://localhost:3000.

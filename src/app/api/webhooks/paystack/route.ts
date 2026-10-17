@@ -13,6 +13,59 @@ function subscriptionCodeFrom(data: Record<string, unknown>): string | null {
   return null
 }
 
+/** The plan code on a charge, when the charge is a subscription invoice. */
+function planCodeFrom(data: Record<string, unknown>): string | null {
+  const plan = data.plan
+  if (typeof plan === 'string' && plan) return plan
+  if (plan && typeof plan === 'object') {
+    const code = (plan as Record<string, unknown>).plan_code
+    if (typeof code === 'string') return code
+  }
+  return null
+}
+
+/**
+ * Record a recurring subscription invoice.
+ *
+ * Renewals arrive as charge.success with a reference we never created, so there
+ * is no Payment row to match. Previously these were dropped entirely, leaving
+ * the platform with no record of any revenue after the first month.
+ */
+async function recordSubscriptionCharge(
+  data: Record<string, unknown>,
+  reference: string,
+  amount: number,
+): Promise<void> {
+  const subscriptionCode = subscriptionCodeFrom(data)
+  if (!subscriptionCode) return
+
+  const community = await prisma.community.findFirst({
+    where: { subscription_ref: subscriptionCode },
+    select: { id: true, owner_id: true },
+  })
+  if (!community) return
+
+  const channel = typeof data.channel === 'string' ? data.channel : null
+  const paidAt = typeof data.paid_at === 'string' ? new Date(data.paid_at) : new Date()
+
+  // Idempotent: the unique reference means a replayed event is a no-op.
+  await prisma.payment.upsert({
+    where: { paystack_reference: reference },
+    create: {
+      user_id: community.owner_id,
+      community_id: community.id,
+      kind: 'subscription',
+      amount_kobo: amount,
+      currency: 'NGN',
+      paystack_reference: reference,
+      paystack_status: 'success',
+      channel,
+      paid_at: paidAt,
+    },
+    update: { paystack_status: 'success', channel, paid_at: paidAt },
+  })
+}
+
 /** Grant access after a successful one-off charge (community membership or course). */
 async function handleChargeSuccess(data: Record<string, unknown>): Promise<void> {
   const reference = typeof data.reference === 'string' ? data.reference : null
@@ -20,9 +73,12 @@ async function handleChargeSuccess(data: Record<string, unknown>): Promise<void>
   if (!reference || amount === null) return
 
   const payment = await prisma.payment.findUnique({ where: { paystack_reference: reference } })
-  // No matching payment = a subscription renewal, the card-capture verify charge,
-  // or a foreign event. Nothing to grant here; status is handled elsewhere.
-  if (!payment) return
+  if (!payment) {
+    // A subscription renewal we didn't initialize — record the revenue. Anything
+    // else (the card-capture verify charge, a foreign event) has nothing to do.
+    if (planCodeFrom(data)) await recordSubscriptionCharge(data, reference, amount)
+    return
+  }
 
   // Guard against partial payments.
   if (amount !== payment.amount_kobo) {
@@ -84,9 +140,14 @@ export async function POST(request: Request) {
         break
     }
   } catch (err) {
-    // Log but still 200 so Paystack doesn't hammer the retry queue for a
-    // transient DB blip; the event can be replayed from the dashboard.
+    // Ask Paystack to retry. This used to return 200 to keep the retry queue
+    // quiet, but a transient DB error then silently lost the grant and the buyer
+    // depended on their own browser confirming the payment. Every handler here is
+    // idempotent (grantAccessForPayment gates on the pending → success
+    // transition, the renewal upsert keys on the unique reference), so a retry
+    // can only converge on the same state.
     console.error('[paystack-webhook] handler error:', err instanceof Error ? err.message : err)
+    return new Response('Handler error', { status: 500 })
   }
 
   return new Response('OK', { status: 200 })

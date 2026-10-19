@@ -24,6 +24,9 @@ export const NON_COMMUNITY_SEGMENTS = new Set([
   'admin',
   'about',
   'onboarding',
+  // OAuth consent for the MCP connector, and the MCP endpoint itself.
+  'oauth',
+  'mcp',
   // Metadata image routes (share cards, home-screen icon).
   'opengraph-image',
   'twitter-image',

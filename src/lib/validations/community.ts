@@ -12,6 +12,7 @@ export const RESERVED_COMMUNITY_SLUGS = new Set([
   'platform',
   // Platform-owned community (see lib/creators-network.ts) — no tenant may claim it.
   'creators-network',
+  'oauth', 'mcp',
 ])
 
 /** Partial community-settings patch. Every field is optional so tabs can save independently. */

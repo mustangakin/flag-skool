@@ -17,6 +17,8 @@ export async function collectDigestItems(userId: string, since: Date, appUrl: st
       kind: true,
       post_id: true,
       course_id: true,
+      comment_id: true,
+      actor_kind: true,
       community_id: true,
       actor: { select: { full_name: true } },
     },
@@ -28,7 +30,7 @@ export async function collectDigestItems(userId: string, since: Date, appUrl: st
   const [communities, courses] = await Promise.all([
     prisma.community.findMany({
       where: { id: { in: communityIds }, status: { not: 'removed' } },
-      select: { id: true, slug: true, name: true },
+      select: { id: true, slug: true, name: true, agent: { select: { display_name: true } } },
     }),
     courseIds.length
       ? prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, slug: true, title: true } })
@@ -46,8 +48,8 @@ export async function collectDigestItems(userId: string, since: Date, appUrl: st
     const href = notificationHref({ communitySlug: community.slug, postId: r.post_id, courseSlug: course?.slug ?? null })
     items.push({
       communityName: community.name,
-      actorName: r.actor.full_name ?? 'Someone',
-      text: notificationText(r.kind, course?.title),
+      actorName: r.actor_kind === 'agent' ? (community.agent?.display_name ?? 'Co-Host') : (r.actor?.full_name ?? 'Someone'),
+      text: notificationText(r.kind, course?.title ?? { onComment: r.comment_id !== null }),
       url: href ? `${appUrl}${href}` : null,
     })
   }

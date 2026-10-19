@@ -5,6 +5,8 @@ export const RESERVED_HANDLES = new Set([
   'admin', 'settings', 'community', 'classroom', 'calendar', 'members',
   'leaderboards', 'about', 'discover', 'login', 'signup', 'chat', 'u',
   'api', 'courses', 'learn', 'dashboard', 'flag-skool', 'support', 'help',
+  // The AI assistant is mentioned as @cohost; no member may take these.
+  'cohost', 'co-host', 'assistant', 'flagskool',
 ])
 
 const urlField = z

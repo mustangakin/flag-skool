@@ -36,7 +36,7 @@ export async function toggleLike(target: Target): Promise<ToggleLikeResult> {
     : (
         await prisma.comment.findUnique({
           where: { id: targetId },
-          select: { author_id: true, post: { select: { community_id: true } } },
+          select: { author_id: true, post_id: true, post: { select: { community_id: true } } },
         })
       )
 
@@ -116,7 +116,8 @@ export async function toggleLike(target: Target): Promise<ToggleLikeResult> {
           actor_id: userId,
           kind: 'like',
           community_id: community.id,
-          post_id: isPost ? targetId : null,
+          // Comment likes carry their post too, so the bell can open the thread.
+          post_id: isPost ? targetId : (authorId as { post_id: string }).post_id,
           comment_id: isPost ? null : targetId,
         },
       })

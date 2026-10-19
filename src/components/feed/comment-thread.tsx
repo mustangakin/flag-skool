@@ -12,6 +12,7 @@ import { LikeButton } from '@/components/feed/like-button'
 import { CommentForm } from '@/components/feed/comment-form'
 import { deleteComment, togglePinComment } from '@/actions/comments'
 import { TimeAgo } from '@/components/ui/time-ago'
+import { CommentBubbles, useAgentThread } from '@/components/agent/agent-thread-context'
 import { RoleBadge } from '@/components/community/role-badge'
 
 type Viewer = { id: string; name: string; avatarUrl: string | null; level: number; canModerate: boolean }
@@ -127,6 +128,7 @@ function CommentRow({
   replyingTo: string | null
 }) {
   const [replying, setReplying] = useState(false)
+  const agentThread = useAgentThread()
 
   return (
     <div className="flex gap-3">
@@ -155,6 +157,7 @@ function CommentRow({
           )}
           <p className="mt-0.5 whitespace-pre-line text-sm text-fg">{comment.body}</p>
         </div>
+        <CommentBubbles commentId={comment.id} />
         <div className="mt-1 flex items-center gap-4 pl-1 text-caption text-fg-subtle">
           <TimeAgo iso={comment.createdAt} />
           <LikeButton
@@ -175,6 +178,7 @@ function CommentRow({
               parentId={comment.id}
               author={viewer}
               placeholder={`Reply to ${comment.author.name}...`}
+              cohost={agentThread?.cohost}
               autoFocus
               onDone={() => setReplying(false)}
             />

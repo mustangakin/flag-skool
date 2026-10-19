@@ -5,6 +5,8 @@ import { computeLevel } from '@/lib/gamification'
 
 /** What the site header needs to render the signed-in account menu. */
 export type NavUser = {
+  /** Lets the account menu link to the profile even before a handle exists. */
+  id: string
   name: string
   handle: string | null
   avatarUrl: string | null
@@ -19,6 +21,7 @@ export async function getNavUser(userId: string): Promise<NavUser> {
   })
   if (!profile) return null
   return {
+    id: userId,
     name: profile.full_name ?? 'Member',
     handle: profile.handle,
     avatarUrl: profile.avatar_url,

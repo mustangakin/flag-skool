@@ -47,7 +47,11 @@ export async function getViewerProfile(): Promise<ViewerProfile | null> {
   }
 }
 
-/** The original single-tenant community. Still the fallback when no slug is in context. */
+/**
+ * The original single-tenant community. Still the fallback when no slug is in
+ * context, but its slug can be renamed away (it was), so callers must handle null.
+ * Account pages (profile, settings) use getNavCommunity instead.
+ */
 export const PRIMARY_COMMUNITY_SLUG = 'flag-skool'
 
 /**
@@ -174,6 +178,35 @@ export function mergeUserCommunities(groups: {
     if (!byId.has(c.id)) byId.set(c.id, c)
   }
   return Array.from(byId.values())
+}
+
+/**
+ * Which community's top nav to show on account pages (profile, settings). These
+ * pages belong to the person, not a community, so they never require one: the
+ * community they came from (Referer) when they belong to it, else their first
+ * owned or joined community, else null (render a plain site header).
+ */
+export async function getNavCommunity(
+  userId: string,
+  groups: { memberOf: SwitcherCommunity[]; owned: SwitcherCommunity[] },
+): Promise<Community | null> {
+  const refererSlug = communitySlugFromReferer((await headers()).get('referer'))
+  if (refererSlug) {
+    const community = await getCommunityBySlug(refererSlug)
+    if (community && (community.owner_id === userId || (await isMemberOf(community.id, userId)))) {
+      return community
+    }
+  }
+
+  const first = mergeUserCommunities(groups)[0]
+  return first ? getCommunityBySlug(first.slug) : null
+}
+
+async function isMemberOf(communityId: string, userId: string): Promise<boolean> {
+  const membership = await prisma.membership.findUnique({
+    where: { community_id_user_id: { community_id: communityId, user_id: userId } },
+  })
+  return isActiveMember(membership)
 }
 
 /** The user's membership in the CURRENT community (resolved from the request), or null. */

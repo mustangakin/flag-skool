@@ -3,9 +3,10 @@ import 'server-only'
 import type { Community } from '@prisma/client'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
-import { getCurrentCommunity, getCommunityAdminRole } from '@/lib/community'
+import { getCurrentCommunity } from '@/lib/community'
 import { hasRole, type CommunityRole } from '@/lib/community-roles'
 import { isCommunityRemoved } from '@/lib/community-status'
+import { resolvePrincipal, type Principal } from '@/server/principal'
 
 export type MemberContext = {
   userId: string
@@ -33,15 +34,12 @@ const ROLE_REQUIRED_ERROR: Record<CommunityRole, string> = {
 }
 
 /**
- * Per-community role check (multi-tenant): a user's role comes from their
- * CommunityAdmin row, or ownership. This does NOT rely on the global
- * Profile.role — a user can be admin of one community and not another.
- * `communityId` defaults to the current community.
+ * The browser-session front door. Reads the signed-in user from the Supabase
+ * cookie and the community from `communityId` (or the request), then defers
+ * every access rule to `resolvePrincipal` — the same rules background agent
+ * runs and MCP calls use.
  */
-export async function requireCommunityRole(
-  min: CommunityRole,
-  communityId?: string,
-): Promise<GuardResult<AdminContext>> {
+export async function principalFromSession(communityId?: string): Promise<GuardResult<Principal>> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -54,18 +52,24 @@ export async function requireCommunityRole(
   // Soft-deleted (removed) communities behave as if they don't exist.
   if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
 
-  const [role, membership] = await Promise.all([
-    getCommunityAdminRole(community, user.id),
-    prisma.membership.findUnique({
-      where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
-      select: { status: true },
-    }),
-  ])
-  // Staff powers lapse with membership; the owner keeps control regardless.
-  const isActiveStaff = role === 'owner' || membership?.status === 'active'
-  if (!role || !isActiveStaff || !hasRole(role, min)) return { ok: false, error: ROLE_REQUIRED_ERROR[min] }
+  return resolvePrincipal(user.id, community, 'web')
+}
 
-  return { ok: true, value: { userId: user.id, community, role } }
+/**
+ * Per-community role check (multi-tenant): a user's role comes from their
+ * CommunityAdmin row, or ownership — never the global Profile.role. Staff
+ * powers lapse with membership; the owner keeps control regardless.
+ * `communityId` defaults to the current community.
+ */
+export async function requireCommunityRole(
+  min: CommunityRole,
+  communityId?: string,
+): Promise<GuardResult<AdminContext>> {
+  const result = await principalFromSession(communityId)
+  if (!result.ok) return result
+  const { userId, community, role } = result.value
+  if (!role || !hasRole(role, min)) return { ok: false, error: ROLE_REQUIRED_ERROR[min] }
+  return { ok: true, value: { userId, community, role } }
 }
 
 /** Admin or owner of the community (moderators are not admins). */
@@ -110,40 +114,12 @@ export async function requirePlatformAdmin(): Promise<GuardResult<PlatformAdminC
  * to `getCurrentCommunity()` (which resolves from the request).
  */
 export async function requireMember(communityId?: string): Promise<GuardResult<MemberContext>> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return { ok: false, error: 'You must be signed in.' }
-
-  const community = communityId
-    ? await prisma.community.findUnique({ where: { id: communityId } })
-    : await getCurrentCommunity()
-  // Soft-deleted (removed) communities behave as if they don't exist.
-  if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
-
-  const [membership, role] = await Promise.all([
-    prisma.membership.findUnique({
-      where: { community_id_user_id: { community_id: community.id, user_id: user.id } },
-      select: { status: true },
-    }),
-    getCommunityAdminRole(community, user.id),
-  ])
-
-  if (membership?.status !== 'active') {
-    return { ok: false, error: 'You must be a member to do that.' }
-  }
-
-  // Roles are per-community (owner or a CommunityAdmin row) — never the
-  // global Profile.role, which would grant powers across every tenant.
+  const result = await principalFromSession(communityId)
+  if (!result.ok) return result
+  const p = result.value
+  if (!p.isMember) return { ok: false, error: 'You must be a member to do that.' }
   return {
     ok: true,
-    value: {
-      userId: user.id,
-      community,
-      role,
-      isAdmin: hasRole(role, 'admin'),
-      canModerate: hasRole(role, 'moderator'),
-    },
+    value: { userId: p.userId, community: p.community, role: p.role, isAdmin: p.isAdmin, canModerate: p.canModerate },
   }
 }

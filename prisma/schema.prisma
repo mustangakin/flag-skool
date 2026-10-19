@@ -112,23 +112,26 @@ model Profile {
   enrollments        Enrollment[]
   payments           Payment[]
   progress           LessonProgress[]
-  owned_communities  Community[]      @relation("CommunityOwner")
+  owned_communities  Community[]          @relation("CommunityOwner")
   memberships        Membership[]
   posts              Post[]
   comments           Comment[]
   likes              Like[]
-  notifications      Notification[]   @relation("NotificationRecipient")
-  sent_notifications Notification[]   @relation("NotificationActor")
+  notifications      Notification[]       @relation("NotificationRecipient")
+  sent_notifications Notification[]       @relation("NotificationActor")
   events_created     Event[]
-  following          Follow[]         @relation("Following")
-  followers          Follow[]         @relation("Followers")
-  chat_threads_a     ChatThread[]     @relation("ChatA")
-  chat_threads_b     ChatThread[]     @relation("ChatB")
-  chat_messages      ChatMessage[]    @relation("ChatSender")
-  community_admin_of CommunityAdmin[] @relation("CommunityAdminUser")
+  following          Follow[]             @relation("Following")
+  followers          Follow[]             @relation("Followers")
+  chat_threads_a     ChatThread[]         @relation("ChatA")
+  chat_threads_b     ChatThread[]         @relation("ChatB")
+  chat_messages      ChatMessage[]        @relation("ChatSender")
+  community_admin_of CommunityAdmin[]     @relation("CommunityAdminUser")
   poll_votes         PollVote[]
   audit_actions      PlatformAuditLog[] @relation("AuditActor")
   activity_days      UserActivityDay[]
+  agent_runs         AgentRun[]           @relation("AgentRunPrincipal")
+  agent_replies      AgentReply[]         @relation("AgentReplyAsker")
+  agent_feedback     AgentReplyFeedback[]
 
   @@index([archived_at])
   @@map("profiles")
@@ -193,28 +196,34 @@ model Community {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @updatedAt @db.Timestamptz
 
-  owner           Profile          @relation("CommunityOwner", fields: [owner_id], references: [id])
-  memberships     Membership[]
-  post_categories PostCategory[]
-  posts           Post[]
-  payments        Payment[]
-  courses         Course[]
-  events          Event[]
-  admins          CommunityAdmin[]
-  payouts         Payout[]
-  audit_logs      PlatformAuditLog[]
+  owner             Profile             @relation("CommunityOwner", fields: [owner_id], references: [id])
+  memberships       Membership[]
+  post_categories   PostCategory[]
+  posts             Post[]
+  payments          Payment[]
+  courses           Course[]
+  events            Event[]
+  admins            CommunityAdmin[]
+  payouts           Payout[]
+  audit_logs        PlatformAuditLog[]
+  notifications     Notification[]
+  agent             CommunityAgent?
+  agent_runs        AgentRun[]
+  agent_replies     AgentReply[]
+  agent_usage       AgentUsageMonthly[]
+  knowledge_sources KnowledgeSource[]
 
   @@index([status])
   @@map("communities")
 }
 
 model CommunityAdmin {
-  id           String   @id @default(uuid()) @db.Uuid
-  community_id String   @db.Uuid
-  user_id      String   @db.Uuid
+  id           String        @id @default(uuid()) @db.Uuid
+  community_id String        @db.Uuid
+  user_id      String        @db.Uuid
   role         CommunityRole @default(admin)
   notif_prefs  Json? // per-group admin notification toggles
-  created_at   DateTime @default(now()) @db.Timestamptz
+  created_at   DateTime      @default(now()) @db.Timestamptz
 
   community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
   user      Profile   @relation("CommunityAdminUser", fields: [user_id], references: [id], onDelete: Cascade)
@@ -277,12 +286,14 @@ model Post {
   created_at       DateTime            @default(now()) @db.Timestamptz
   updated_at       DateTime            @updatedAt @db.Timestamptz
 
-  community Community     @relation(fields: [community_id], references: [id], onDelete: Cascade)
-  author    Profile       @relation(fields: [author_id], references: [id])
-  category  PostCategory? @relation(fields: [category_id], references: [id], onDelete: SetNull)
-  comments  Comment[]
-  likes     Like[]
-  poll      Poll?
+  community     Community     @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  author        Profile       @relation(fields: [author_id], references: [id])
+  category      PostCategory? @relation(fields: [category_id], references: [id], onDelete: SetNull)
+  comments      Comment[]
+  likes         Like[]
+  poll          Poll?
+  agent_runs    AgentRun[]
+  agent_replies AgentReply[]
 
   @@index([community_id, is_pinned, last_activity_at])
   @@index([category_id])
@@ -301,11 +312,13 @@ model Comment {
   pinned_at  DateTime? @db.Timestamptz
   created_at DateTime  @default(now()) @db.Timestamptz
 
-  post    Post      @relation(fields: [post_id], references: [id], onDelete: Cascade)
-  author  Profile   @relation(fields: [author_id], references: [id])
-  parent  Comment?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade)
-  replies Comment[] @relation("CommentReplies")
-  likes   Like[]
+  post          Post         @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  author        Profile      @relation(fields: [author_id], references: [id])
+  parent        Comment?     @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies       Comment[]    @relation("CommentReplies")
+  likes         Like[]
+  agent_runs    AgentRun[]
+  agent_replies AgentReply[]
 
   @@index([post_id, created_at])
   @@map("comments")
@@ -331,19 +344,22 @@ model Like {
 }
 
 model Notification {
-  id         String    @id @default(uuid()) @db.Uuid
-  user_id    String    @db.Uuid // recipient
-  actor_id   String    @db.Uuid // who triggered it
-  kind       String // 'like' | 'comment' | 'reply' | 'course_published' | 'lesson_added'
-  community_id String? @db.Uuid // null on rows created before notifications were tenant-scoped
-  post_id    String?   @db.Uuid
-  comment_id String?   @db.Uuid
-  course_id  String?   @db.Uuid
-  read_at    DateTime? @db.Timestamptz
-  created_at DateTime  @default(now()) @db.Timestamptz
+  id           String    @id @default(uuid()) @db.Uuid
+  user_id      String    @db.Uuid // recipient
+  actor_id     String?   @db.Uuid // who triggered it; null when the actor is Co-Host
+  actor_kind   String    @default("user") // 'user' | 'agent'
+  course_id    String?   @db.Uuid
+  kind         String // 'like' | 'comment' | 'reply' | 'mention' | 'agent_answer' | 'agent_escalation'
+  /// The community the activity happened in; null only for legacy rows that couldn't be backfilled.
+  community_id String?   @db.Uuid
+  post_id      String?   @db.Uuid
+  comment_id   String?   @db.Uuid
+  read_at      DateTime? @db.Timestamptz
+  created_at   DateTime  @default(now()) @db.Timestamptz
 
-  user  Profile @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: Cascade)
-  actor Profile @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: Cascade)
+  user      Profile    @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: Cascade)
+  actor     Profile?   @relation("NotificationActor", fields: [actor_id], references: [id], onDelete: Cascade)
+  community Community? @relation(fields: [community_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, read_at, created_at])
   @@index([user_id, community_id, created_at])
@@ -474,9 +490,11 @@ model Lesson {
   created_at         DateTime @default(now()) @db.Timestamptz
   updated_at         DateTime @updatedAt @db.Timestamptz
 
-  module    Module           @relation(fields: [module_id], references: [id], onDelete: Cascade)
-  resources Resource[]
-  progress  LessonProgress[]
+  module        Module           @relation(fields: [module_id], references: [id], onDelete: Cascade)
+  resources     Resource[]
+  progress      LessonProgress[]
+  agent_runs    AgentRun[]
+  agent_replies AgentReply[]
 
   @@index([module_id, sort_order])
   @@map("lessons")
@@ -657,4 +675,202 @@ model UserActivityDay {
   @@id([user_id, day])
   @@index([day])
   @@map("user_activity_days")
+}
+
+// Co-Host (AI assistant). Plan: ~/.claude/plans/i-wanted-to-take-temporal-pumpkin.md
+// ------------------------------------------------------------------
+
+/// Per-community Co-Host settings. No row = Co-Host off for that community.
+model CommunityAgent {
+  id                   String   @id @default(uuid()) @db.Uuid
+  community_id         String   @unique @db.Uuid
+  enabled              Boolean  @default(false)
+  display_name         String   @default("Co-Host")
+  /// Creator's standing instructions ("answer in Pidgin when asked in Pidgin", ...).
+  teaching_rules       String?
+  default_visibility   String   @default("private") // private|public
+  allow_public_answers Boolean  @default(true)
+  min_level_to_ask     Int      @default(1)
+  /// Monthly answer cap override; null = the plan's default.
+  monthly_answer_cap   Int?
+  created_at           DateTime @default(now()) @db.Timestamptz
+  updated_at           DateTime @updatedAt @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+
+  @@map("community_agents")
+}
+
+/// Generic background-job queue (claimed with FOR UPDATE SKIP LOCKED + a row lease).
+model Job {
+  id           String    @id @default(uuid()) @db.Uuid
+  kind         String // agent_run|index_source
+  payload      Json
+  community_id String?   @db.Uuid
+  status       String    @default("queued") // queued|running|done|dead
+  run_after    DateTime  @default(now()) @db.Timestamptz
+  attempts     Int       @default(0)
+  max_attempts Int       @default(3)
+  lease_until  DateTime? @db.Timestamptz
+  last_error   String?
+  /// Same key = same job; a second enqueue is a no-op.
+  dedupe_key   String?   @unique
+  created_at   DateTime  @default(now()) @db.Timestamptz
+  updated_at   DateTime  @updatedAt @db.Timestamptz
+
+  @@index([status, run_after])
+  @@map("jobs")
+}
+
+/// One Co-Host execution: the audit record (who asked, where, what it cost).
+model AgentRun {
+  id                 String    @id @default(uuid()) @db.Uuid
+  community_id       String    @db.Uuid
+  principal_id       String    @db.Uuid
+  principal_role     String?
+  agent              String // answerer|operator|curator|briefer|mcp
+  surface            String // post|comment|lesson|desk|mcp|schedule
+  anchor_post_id     String?   @db.Uuid
+  anchor_comment_id  String?   @db.Uuid
+  anchor_lesson_id   String?   @db.Uuid
+  parent_reply_id    String?   @db.Uuid
+  input_text         String
+  visibility         String    @default("private") // private|public
+  status             String    @default("queued") // queued|running|succeeded|failed|refused|capped|canceled
+  /// Times the asker pressed Retry (one allowed).
+  retries            Int       @default(0)
+  model              String?
+  input_tokens       Int       @default(0)
+  output_tokens      Int       @default(0)
+  cache_read_tokens  Int       @default(0)
+  cache_write_tokens Int       @default(0)
+  cost_micro_usd     Int       @default(0)
+  latency_ms         Int?
+  /// Bounded log of tool calls: [{ tool, input, ok, ms }].
+  tool_trace         Json      @default("[]")
+  error_code         String?
+  error_message      String?
+  mcp_client_id      String?
+  created_at         DateTime  @default(now()) @db.Timestamptz
+  started_at         DateTime? @db.Timestamptz
+  finished_at        DateTime? @db.Timestamptz
+
+  community      Community   @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  principal      Profile     @relation("AgentRunPrincipal", fields: [principal_id], references: [id], onDelete: Cascade)
+  anchor_post    Post?       @relation(fields: [anchor_post_id], references: [id], onDelete: Cascade)
+  anchor_comment Comment?    @relation(fields: [anchor_comment_id], references: [id], onDelete: Cascade)
+  anchor_lesson  Lesson?     @relation(fields: [anchor_lesson_id], references: [id], onDelete: Cascade)
+  reply          AgentReply?
+
+  @@index([community_id, created_at])
+  @@index([principal_id, created_at])
+  @@index([anchor_post_id])
+  @@map("agent_runs")
+}
+
+/// The answer bubble attached to the post, comment or lesson that tagged @cohost.
+model AgentReply {
+  id                String   @id @default(uuid()) @db.Uuid
+  run_id            String   @unique @db.Uuid
+  community_id      String   @db.Uuid
+  asker_id          String   @db.Uuid
+  anchor_post_id    String?  @db.Uuid
+  anchor_comment_id String?  @db.Uuid
+  anchor_lesson_id  String?  @db.Uuid
+  visibility        String // private|public
+  outcome           String // answer|not_found|refused
+  body_md           String
+  /// [{ kind, id, title, href }]
+  citations         Json     @default("[]")
+  /// Every course the run READ (not just what it cited). Sharing a private
+  /// answer is refused unless all of these are open to every member.
+  source_course_ids String[] @default([]) @db.Uuid
+  state             String   @default("visible") // visible|hidden|pinned
+  edited_by         String?  @db.Uuid
+  helpful_count     Int      @default(0)
+  created_at        DateTime @default(now()) @db.Timestamptz
+  updated_at        DateTime @updatedAt @db.Timestamptz
+
+  run            AgentRun             @relation(fields: [run_id], references: [id], onDelete: Cascade)
+  community      Community            @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  asker          Profile              @relation("AgentReplyAsker", fields: [asker_id], references: [id], onDelete: Cascade)
+  anchor_post    Post?                @relation(fields: [anchor_post_id], references: [id], onDelete: Cascade)
+  anchor_comment Comment?             @relation(fields: [anchor_comment_id], references: [id], onDelete: Cascade)
+  anchor_lesson  Lesson?              @relation(fields: [anchor_lesson_id], references: [id], onDelete: Cascade)
+  feedback       AgentReplyFeedback[]
+
+  @@index([anchor_post_id, state])
+  @@index([anchor_comment_id])
+  @@index([anchor_lesson_id, visibility])
+  @@map("agent_replies")
+}
+
+model AgentReplyFeedback {
+  id         String   @id @default(uuid()) @db.Uuid
+  reply_id   String   @db.Uuid
+  user_id    String   @db.Uuid
+  rating     Int // 1 helpful, -1 not helpful
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  reply AgentReply @relation(fields: [reply_id], references: [id], onDelete: Cascade)
+  user  Profile    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([reply_id, user_id])
+  @@map("agent_reply_feedback")
+}
+
+/// Atomic monthly counters for Co-Host caps and cost reporting.
+model AgentUsageMonthly {
+  id             String @id @default(uuid()) @db.Uuid
+  community_id   String @db.Uuid
+  period         String // YYYY-MM (UTC)
+  answers        Int    @default(0)
+  runs           Int    @default(0)
+  cost_micro_usd Int    @default(0)
+
+  community Community @relation(fields: [community_id], references: [id], onDelete: Cascade)
+
+  @@unique([community_id, period])
+  @@map("agent_usage_monthly")
+}
+
+/// Something Co-Host can answer from: a lesson, a post, an event, the About page.
+model KnowledgeSource {
+  id           String   @id @default(uuid()) @db.Uuid
+  community_id String   @db.Uuid
+  kind         String // lesson|post|event|about
+  ref_id       String   @db.Uuid
+  /// Set for lessons, so retrieval can filter by the asker's course access.
+  course_id    String?  @db.Uuid
+  title        String
+  content_hash String
+  indexed_at   DateTime @default(now()) @db.Timestamptz
+
+  community Community        @relation(fields: [community_id], references: [id], onDelete: Cascade)
+  chunks    KnowledgeChunk[]
+
+  @@unique([community_id, kind, ref_id])
+  @@map("knowledge_sources")
+}
+
+/// A searchable slice of a source. `fts` is a generated tsvector (see the migration).
+model KnowledgeChunk {
+  id           String                   @id @default(uuid()) @db.Uuid
+  source_id    String                   @db.Uuid
+  community_id String                   @db.Uuid
+  course_id    String?                  @db.Uuid
+  lesson_id    String?                  @db.Uuid
+  chunk_index  Int
+  content      String
+  tokens       Int
+  /// { headings: string[] }
+  locator      Json                     @default("{}")
+  fts          Unsupported("tsvector")?
+  created_at   DateTime                 @default(now()) @db.Timestamptz
+
+  source KnowledgeSource @relation(fields: [source_id], references: [id], onDelete: Cascade)
+
+  @@index([community_id, course_id])
+  @@index([source_id, chunk_index])
+  @@map("knowledge_chunks")
 }

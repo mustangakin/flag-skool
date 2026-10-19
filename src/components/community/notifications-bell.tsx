@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Bell } from 'lucide-react'
+import { Bell, Sparkles } from 'lucide-react'
 import { getNotifications, markNotificationsRead, type NotificationView } from '@/actions/notifications'
 import { useOnClickOutside } from '@/hooks/use-on-click-outside'
 import { Avatar } from '@/components/ui/avatar'
@@ -76,7 +76,13 @@ export function NotificationsBell({ slug }: { slug: string }) {
                     {!n.read && (
                       <span aria-label="Unread" className="absolute left-1.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-accent" />
                     )}
-                    <Avatar src={n.actorAvatar} name={n.actorName} size="sm" />
+                    {n.actorIsAgent ? (
+                      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-fg text-bg">
+                        <Sparkles size={16} />
+                      </span>
+                    ) : (
+                      <Avatar src={n.actorAvatar} name={n.actorName} size="sm" />
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-fg">
                         <span className="font-semibold">{n.actorName}</span> {n.text}

@@ -52,7 +52,8 @@ export async function middleware(request: NextRequest) {
 
   if (PROTECTED_PATHS.some((p) => path.startsWith(p)) && !user) {
     const redirectUrl = new URL('/login', request.url)
-    redirectUrl.searchParams.set('redirectTo', path)
+    // Keep the query string: OAuth consent links carry their authorization id in it.
+    redirectUrl.searchParams.set('redirectTo', path + request.nextUrl.search)
     // Carry over any auth cookies that getUser() rotated/cleared onto the
     // redirect response — otherwise the browser keeps a stale (single-use)
     // refresh token and stays wedged in a logged-out loop.

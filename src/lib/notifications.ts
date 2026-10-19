@@ -3,7 +3,7 @@ import 'server-only'
 import { prisma } from '@/lib/prisma'
 import type { ClassroomNotificationKind } from '@/lib/notification-text'
 
-/** Rows per createMany â€” keeps a fan-out to a large community within query limits. */
+/** Rows per createMany — keeps a fan-out to a large community within query limits. */
 const FANOUT_CHUNK = 1000
 
 /**
@@ -12,7 +12,7 @@ const FANOUT_CHUNK = 1000
  * keeps at most one UNREAD notification per (kind, course), so an admin adding
  * ten lessons in a row produces one bell item, not ten.
  *
- * Never throws â€” a notification failure must not fail the publish that caused it.
+ * Never throws — a notification failure must not fail the publish that caused it.
  */
 export async function notifyClassroomUpdate(input: {
   communityId: string
@@ -48,3 +48,5 @@ export async function notifyClassroomUpdate(input: {
     console.error('[notifyClassroomUpdate] failed', err instanceof Error ? err.message : err)
   }
 }
+
+export { notificationHref, notificationText } from '@/lib/notification-text'

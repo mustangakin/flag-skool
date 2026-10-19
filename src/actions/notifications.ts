@@ -12,7 +12,10 @@ export type NotificationView = {
   id: string
   actorName: string
   actorAvatar: string | null
+  /** True when Co-Host (the AI assistant) is the actor. */
+  actorIsAgent: boolean
   text: string
+  /** Where the item opens, in the community it happened in. Null when there's nothing to open. */
   href: string | null
   read: boolean
   createdAt: string
@@ -52,9 +55,12 @@ export async function getNotifications(slug: string): Promise<{ items: Notificat
         kind: true,
         post_id: true,
         course_id: true,
+        comment_id: true,
         read_at: true,
         created_at: true,
+        actor_kind: true,
         actor: { select: { full_name: true, avatar_url: true } },
+        community: { select: { slug: true, agent: { select: { display_name: true } } } },
       },
     }),
     prisma.notification.count({ where: { ...where, read_at: null } }),
@@ -73,10 +79,11 @@ export async function getNotifications(slug: string): Promise<{ items: Notificat
       const course = n.course_id ? courseById.get(n.course_id) : undefined
       return {
         id: n.id,
-        actorName: n.actor.full_name ?? 'Someone',
-        actorAvatar: n.actor.avatar_url,
-        text: notificationText(n.kind, course?.title),
-        href: notificationHref({ communitySlug: slug, postId: n.post_id, courseSlug: course?.slug ?? null }),
+        actorName: n.actor_kind === 'agent' ? (n.community?.agent?.display_name ?? 'Co-Host') : (n.actor?.full_name ?? 'Someone'),
+        actorAvatar: n.actor?.avatar_url ?? null,
+        actorIsAgent: n.actor_kind === 'agent',
+        text: notificationText(n.kind, course?.title ?? { onComment: n.comment_id !== null }),
+        href: notificationHref({ communitySlug: n.community?.slug ?? slug, postId: n.post_id, courseSlug: course?.slug ?? null }),
         read: n.read_at !== null,
         createdAt: n.created_at.toISOString(),
       }

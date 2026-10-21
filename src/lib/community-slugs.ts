@@ -32,6 +32,7 @@ export const NON_COMMUNITY_SEGMENTS = new Set([
   'twitter-image',
   'apple-icon',
   'icon',
+  'platform',
 ])
 
 /** True when a first path segment names a real community (not a reserved app route). */

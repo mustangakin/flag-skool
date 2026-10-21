@@ -97,6 +97,14 @@ model Profile {
   // retention window. See prisma/migrations/01_manual_supabase_profile_archive.sql.
   archived_at DateTime? @db.Timestamptz
 
+  // Flag School staff ("super admin"). Grants the /platform console. Never
+  // derived from `role` — set only via scripts/grant-platform-admin.ts.
+  is_platform_admin Boolean @default(false)
+
+  // Opt-in email digest (off until the member turns it on).
+  digest_opt_in       Boolean   @default(false)
+  digest_last_sent_at DateTime? @db.Timestamptz
+
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
@@ -119,6 +127,8 @@ model Profile {
   chat_messages      ChatMessage[]        @relation("ChatSender")
   community_admin_of CommunityAdmin[]     @relation("CommunityAdminUser")
   poll_votes         PollVote[]
+  audit_actions      PlatformAuditLog[] @relation("AuditActor")
+  activity_days      UserActivityDay[]
   agent_runs         AgentRun[]           @relation("AgentRunPrincipal")
   agent_replies      AgentReply[]         @relation("AgentReplyAsker")
   agent_feedback     AgentReplyFeedback[]
@@ -163,13 +173,25 @@ model Community {
   subscription_token  String? // Paystack email_token (needed to cancel the subscription)
   subscription_status String? // trialing|active|past_due|canceled
 
-  // Payouts: the owner's Paystack subaccount receives the member's share of each
-  // paid join; the platform keeps its plan fee. Settlement goes to their bank.
+  // Payouts (collect-then-disburse): members pay into the platform's Paystack
+  // balance; staff disburse the owner's share to this transfer recipient.
+  // `paystack_subaccount_code` is legacy (split payments) and no longer used.
   paystack_subaccount_code String?
+  payout_recipient_code    String?
   payout_bank_code         String?
   payout_account_number    String?
   payout_account_name      String?
   payout_business_name     String?
+
+  // Platform moderation: active | flagged (under review) | removed (soft-deleted).
+  status      String    @default("active")
+  flag_reason String?
+  flagged_at  DateTime? @db.Timestamptz
+  removed_at  DateTime? @db.Timestamptz
+
+  // Run by Flag School itself (e.g. the creators' network): exempt from
+  // billing, trials, Discover and moderation.
+  is_platform_owned Boolean @default(false)
 
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @updatedAt @db.Timestamptz
@@ -182,6 +204,8 @@ model Community {
   courses           Course[]
   events            Event[]
   admins            CommunityAdmin[]
+  payouts           Payout[]
+  audit_logs        PlatformAuditLog[]
   notifications     Notification[]
   agent             CommunityAgent?
   agent_runs        AgentRun[]
@@ -189,6 +213,7 @@ model Community {
   agent_usage       AgentUsageMonthly[]
   knowledge_sources KnowledgeSource[]
 
+  @@index([status])
   @@map("communities")
 }
 
@@ -323,6 +348,7 @@ model Notification {
   user_id      String    @db.Uuid // recipient
   actor_id     String?   @db.Uuid // who triggered it; null when the actor is Co-Host
   actor_kind   String    @default("user") // 'user' | 'agent'
+  course_id    String?   @db.Uuid
   kind         String // 'like' | 'comment' | 'reply' | 'mention' | 'agent_answer' | 'agent_escalation'
   /// The community the activity happened in; null only for legacy rows that couldn't be backfilled.
   community_id String?   @db.Uuid
@@ -513,7 +539,11 @@ model Payment {
   community_id       String?        @db.Uuid
   kind               String         @default("course") // 'course' | 'membership' | 'subscription'
   amount_kobo        Int
-  platform_fee_kobo  Int? // split fee the platform kept (paid membership joins)
+  platform_fee_kobo  Int? // plan fee the platform keeps (paid membership joins, community courses)
+  processing_fee_kobo Int? // Paystack's charge fee, deducted from the owner's share
+  // Taken with TEST keys. Set by scripts/paystack-live-cutover.ts; excluded from
+  // owner balances and platform money stats so test money is never paid out.
+  is_test            Boolean        @default(false)
   currency           String         @default("NGN")
   paystack_reference String         @unique
   paystack_status    PaystackStatus @default(pending)
@@ -588,6 +618,65 @@ model PollVote {
 }
 
 // ------------------------------------------------------------------
+// Platform (super-admin) console
+// ------------------------------------------------------------------
+
+/**
+ * One disbursement of a community owner's earnings from the platform's Paystack
+ * balance to their transfer recipient. Ledger: owner balance = owner share of
+ * matured successful payments − payouts not failed/reversed.
+ */
+model Payout {
+  id             String    @id @default(uuid()) @db.Uuid
+  community_id   String    @db.Uuid
+  amount_kobo    Int
+  status         String    @default("pending") // pending|processing|success|failed|reversed
+  reference      String    @unique
+  recipient_code String
+  transfer_code  String?
+  failure_reason String?
+  initiated_by   String    @db.Uuid
+  is_test        Boolean   @default(false) // made with TEST keys; excluded from balances
+  created_at     DateTime  @default(now()) @db.Timestamptz
+  completed_at   DateTime? @db.Timestamptz
+
+  community Community @relation(fields: [community_id], references: [id])
+
+  @@index([community_id, status])
+  @@index([created_at])
+  @@map("payouts")
+}
+
+/** Append-only record of every staff action (flag, remove, restore, payout). */
+model PlatformAuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actor_id     String   @db.Uuid
+  community_id String?  @db.Uuid
+  action       String // flag|unflag|remove|restore|payout_initiated|payout_failed|payout_marked_success
+  reason       String?
+  metadata     Json?
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  actor     Profile    @relation("AuditActor", fields: [actor_id], references: [id])
+  community Community? @relation(fields: [community_id], references: [id], onDelete: SetNull)
+
+  @@index([community_id, created_at])
+  @@index([created_at])
+  @@map("platform_audit_logs")
+}
+
+/** One row per user per (Lagos) calendar day they were active — powers DAU/WAU/MAU. */
+model UserActivityDay {
+  user_id String   @db.Uuid
+  day     DateTime @db.Date
+
+  user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, day])
+  @@index([day])
+  @@map("user_activity_days")
+}
+
 // Co-Host (AI assistant). Plan: ~/.claude/plans/i-wanted-to-take-temporal-pumpkin.md
 // ------------------------------------------------------------------
 

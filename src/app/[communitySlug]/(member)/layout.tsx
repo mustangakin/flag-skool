@@ -118,7 +118,8 @@ export default async function CommunityLayout({
     discoveryCategory: community.discovery_category,
     affiliatePct: community.affiliate_pct,
     plan: community.plan,
-    payoutConnected: Boolean(community.paystack_subaccount_code),
+    isPlatformOwned: community.is_platform_owned,
+    payoutConnected: Boolean(community.payout_recipient_code),
     // Bank details only reach the owner's browser.
     payoutBusinessName: isOwner ? community.payout_business_name : null,
     payoutAccountName: isOwner ? community.payout_account_name : null,
@@ -140,6 +141,7 @@ export default async function CommunityLayout({
   const trialDaysLeft = daysUntil(community.trial_ends_at)
   const showTrialBanner =
     isOwner &&
+    !community.is_platform_owned &&
     community.subscription_status !== 'active' &&
     community.subscription_status !== 'canceled' &&
     trialDaysLeft !== null &&
@@ -161,6 +163,11 @@ export default async function CommunityLayout({
         community={{ name: community.name, slug: community.slug, iconPath: community.icon_path }}
         memberCommunities={memberOf}
       />
+      {community.status === 'flagged' && (
+        <div role="status" className="border-b border-danger/30 bg-danger/10 px-4 py-2.5 text-center text-sm text-danger">
+          This community is under review by Flag Skool. New joins and payouts are paused.
+        </div>
+      )}
       {showTrialBanner && trialDaysLeft !== null && (
         <TrialBanner slug={community.slug} daysLeft={trialDaysLeft} />
       )}

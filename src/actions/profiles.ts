@@ -315,6 +315,7 @@ export async function deleteAccount(input: unknown): Promise<SaveResult> {
       youtube_url: null,
       linkedin_url: null,
       online_visible: false,
+      digest_opt_in: false,
       paystack_authorization_code: null,
       card_last4: null,
       card_brand: null,

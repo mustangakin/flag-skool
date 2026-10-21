@@ -4,13 +4,14 @@ import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { requireCommunityOwner } from '@/lib/guards'
-import { transactionFeePct } from '@/lib/plans'
+import { canDisbursePayouts } from '@/lib/community-status'
+import { getOwnerBalance } from '@/lib/payouts/balance'
+import { PAYOUT_HOLD_DAYS } from '@/lib/payouts/ledger'
 import {
   isPaystackConfigured,
   listBanks,
   resolveAccountNumber,
-  createSubaccount,
-  updateSubaccount,
+  createTransferRecipient,
 } from '@/lib/paystack'
 
 type Result = { success: true } | { success: false; error: string }
@@ -63,10 +64,11 @@ const connectSchema = z.object({
 })
 
 /**
- * Connect (or update) the community's payout bank. Creates a Paystack subaccount
- * whose `percentage_charge` is the platform fee for the community's plan — so on
- * a split, the platform keeps that %, the owner's subaccount receives the rest
- * and Paystack settles it to their bank.
+ * Connect (or change) the bank the community's earnings are disbursed to.
+ * Owner-only: this decides where the money goes. Registers a Paystack transfer
+ * recipient (a new one on every change — recipients' bank details are
+ * immutable). Blocked while the community is flagged so a scammer under review
+ * can't swap in a fresh account.
  */
 export async function connectPayoutAccount(
   input: z.infer<typeof connectSchema>,
@@ -76,37 +78,26 @@ export async function connectPayoutAccount(
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   const { community } = ctx.value
 
+  if (!canDisbursePayouts(community)) {
+    return { success: false, error: 'Payout details are locked while this community is under review.' }
+  }
+
   const parsed = connectSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid details.' }
   const { businessName, bankCode, accountNumber } = parsed.data
 
-  const feePct = transactionFeePct(community.plan)
-
   try {
     const resolved = await resolveAccountNumber(accountNumber, bankCode)
-
-    let subaccountCode = community.paystack_subaccount_code
-    if (subaccountCode) {
-      await updateSubaccount(subaccountCode, {
-        business_name: businessName,
-        settlement_bank: bankCode,
-        account_number: accountNumber,
-        percentage_charge: feePct,
-      })
-    } else {
-      const sub = await createSubaccount({
-        business_name: businessName,
-        settlement_bank: bankCode,
-        account_number: accountNumber,
-        percentage_charge: feePct,
-      })
-      subaccountCode = sub.subaccount_code
-    }
+    const recipient = await createTransferRecipient({
+      name: resolved.account_name,
+      account_number: accountNumber,
+      bank_code: bankCode,
+    })
 
     await prisma.community.update({
       where: { id: community.id },
       data: {
-        paystack_subaccount_code: subaccountCode,
+        payout_recipient_code: recipient.recipient_code,
         payout_bank_code: bankCode,
         payout_account_number: accountNumber,
         payout_account_name: resolved.account_name,
@@ -121,26 +112,67 @@ export async function connectPayoutAccount(
   return { success: true }
 }
 
-/** Earnings summary for the Payouts tab: owner's net take, platform fees, paying members. */
+export type OwnerPayoutRow = {
+  id: string
+  amountKobo: number
+  status: string
+  createdAt: string
+  failureReason: string | null
+}
+
+export type PayoutSummary = {
+  earnedKobo: number
+  onHoldKobo: number
+  availableKobo: number
+  paidOutKobo: number
+  inFlightKobo: number
+  platformFeesKobo: number
+  payingMembers: number
+  holdDays: number
+  frozen: boolean
+  payouts: OwnerPayoutRow[]
+}
+
+/** Earnings + payout history for the Payouts tab. */
 export async function getPayoutSummary(): Promise<
-  | { success: true; netEarnedKobo: number; platformFeesKobo: number; payingMembers: number }
-  | { success: false; error: string }
+  { success: true; value: PayoutSummary } | { success: false; error: string }
 > {
   const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
 
-  const agg = await prisma.payment.aggregate({
-    where: { community_id: community.id, kind: 'membership', paystack_status: 'success' },
-    _sum: { amount_kobo: true, platform_fee_kobo: true },
-    _count: { _all: true },
-  })
-  const gross = agg._sum.amount_kobo ?? 0
-  const fees = agg._sum.platform_fee_kobo ?? 0
+  const [balance, fees, payingMembers, payouts] = await Promise.all([
+    getOwnerBalance(community.id),
+    prisma.payment.aggregate({
+      where: { community_id: community.id, paystack_status: 'success', is_test: false },
+      _sum: { platform_fee_kobo: true },
+    }),
+    prisma.payment.count({
+      where: { community_id: community.id, kind: 'membership', paystack_status: 'success', is_test: false },
+    }),
+    prisma.payout.findMany({
+      where: { community_id: community.id },
+      orderBy: { created_at: 'desc' },
+      take: 10,
+      select: { id: true, amount_kobo: true, status: true, created_at: true, failure_reason: true },
+    }),
+  ])
+
   return {
     success: true,
-    netEarnedKobo: gross - fees,
-    platformFeesKobo: fees,
-    payingMembers: agg._count._all,
+    value: {
+      ...balance,
+      platformFeesKobo: fees._sum.platform_fee_kobo ?? 0,
+      payingMembers,
+      holdDays: PAYOUT_HOLD_DAYS,
+      frozen: !canDisbursePayouts(community),
+      payouts: payouts.map((p) => ({
+        id: p.id,
+        amountKobo: p.amount_kobo,
+        status: p.status,
+        createdAt: p.created_at.toISOString(),
+        failureReason: p.failure_reason,
+      })),
+    },
   }
 }

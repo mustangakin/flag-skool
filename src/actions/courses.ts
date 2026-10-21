@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { prisma } from '@/lib/prisma'
+import { notifyClassroomUpdate } from '@/lib/notifications'
 import { createCourseSchema, updateCourseSchema } from '@/lib/validations/course'
 import { slugify } from '@/lib/utils'
 import { requireCommunityAdmin } from '@/lib/guards'
@@ -206,6 +207,14 @@ export async function publishCourse(id: string): Promise<ActionState> {
   }
 
   await prisma.course.update({ where: { id }, data: { status: 'published' } })
+  if (course.community_id && course.status !== 'published') {
+    await notifyClassroomUpdate({
+      communityId: course.community_id,
+      actorId: user.id,
+      courseId: course.id,
+      kind: 'course_published',
+    })
+  }
   revalidatePath('/admin/courses')
   revalidatePath(`/courses/${course.slug}`)
   return null

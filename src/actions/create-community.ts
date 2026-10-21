@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { slugify } from '@/lib/utils'
 import { RESERVED_COMMUNITY_SLUGS } from '@/lib/validations/community'
 import { PLAN_IDS, PLAN_INTERVALS, TRIAL_DAYS } from '@/lib/plans'
+import { syncCreatorsNetworkMembership } from '@/lib/creators-network-sync'
 
 type CreateResult = { success: true; slug: string } | { success: false; error: string }
 
@@ -111,6 +112,14 @@ export async function createCommunity(input: CreateCommunityInput): Promise<Crea
     })
   } catch {
     return { success: false, error: 'Could not create the community. Please try again.' }
+  }
+
+  // Every community owner joins the private creators' network. Outside the
+  // create transaction and non-fatal: the network is a perk, never a blocker.
+  try {
+    await syncCreatorsNetworkMembership(prisma, user.id)
+  } catch (err) {
+    console.error('[createCommunity] creators network sync failed', err instanceof Error ? err.message : err)
   }
 
   // Phase C wires the recurring Paystack subscription + card capture. Until live

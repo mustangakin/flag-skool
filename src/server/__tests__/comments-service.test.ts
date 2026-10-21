@@ -67,6 +67,27 @@ describe('createComment service', () => {
     })
   })
 
+  test('notifies the reply author and post author with distinct kinds', async () => {
+    db.commentFindUnique.mockResolvedValue({ post_id: POST_ID, author_id: 'parent-author' })
+    await createComment(principal(), { postId: POST_ID, parentId: POST_ID, body: 'a reply' })
+    expect(db.notificationCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({ user_id: 'parent-author', kind: 'reply' }),
+    })
+    expect(db.notificationCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({ user_id: 'author', kind: 'comment' }),
+    })
+    expect(db.notificationCreate).toHaveBeenCalledTimes(2)
+  })
+
+  test('deduplicates a reply notification when the parent author also owns the post', async () => {
+    db.commentFindUnique.mockResolvedValue({ post_id: POST_ID, author_id: 'author' })
+    await createComment(principal(), { postId: POST_ID, parentId: POST_ID, body: 'a reply' })
+    expect(db.notificationCreate).toHaveBeenCalledTimes(1)
+    expect(db.notificationCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({ user_id: 'author', kind: 'reply' }),
+    })
+  })
+
   test('fires the content event with the visibility option', async () => {
     await createComment(principal(), { postId: POST_ID, body: '@cohost help' }, { cohostVisibility: 'public' })
     expect(events.emit).toHaveBeenCalledWith(

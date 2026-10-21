@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireCommunityAdmin } from '@/lib/guards'
+import { notifyClassroomUpdate } from '@/lib/notifications'
 import { slugify } from '@/lib/utils'
 import { can } from '@/lib/community-roles'
 import { COURSE_PRICE_OWNER_ONLY, changesCoursePricing } from '@/lib/course-pricing-guard'
@@ -57,8 +58,10 @@ export async function createCommunityCourse(input: AdminCourseInput): Promise<Re
     _max: { sort_order: true },
   })
 
+  let createdId: string
   try {
-    await prisma.course.create({
+    const created = await prisma.course.create({
+      select: { id: true },
       data: {
         creator_id: userId,
         community_id: community.id,
@@ -71,8 +74,13 @@ export async function createCommunityCourse(input: AdminCourseInput): Promise<Re
         ...fields,
       },
     })
+    createdId = created.id
   } catch {
     return { success: false, error: 'Could not create the course.' }
+  }
+
+  if (data.published) {
+    await notifyClassroomUpdate({ communityId: community.id, actorId: userId, courseId: createdId, kind: 'course_published' })
   }
 
   revalidatePath('/[communitySlug]/classroom', 'page')
@@ -91,7 +99,7 @@ export async function updateCommunityCourse(id: string, input: AdminCourseInput)
   // Ownership check: the course must belong to this community.
   const course = await prisma.course.findFirst({
     where: { id, community_id: ctx.value.community.id },
-    select: { id: true, access_type: true, price_ngn: true },
+    select: { id: true, access_type: true, price_ngn: true, status: true },
   })
   if (!course) return { success: false, error: 'Course not found.' }
 
@@ -119,6 +127,15 @@ export async function updateCommunityCourse(id: string, input: AdminCourseInput)
     return { success: false, error: 'Could not save the course.' }
   }
 
+  if (data.published && course.status !== 'published') {
+    await notifyClassroomUpdate({
+      communityId: ctx.value.community.id,
+      actorId: ctx.value.userId,
+      courseId: id,
+      kind: 'course_published',
+    })
+  }
+
   revalidatePath('/[communitySlug]/classroom', 'page')
   return { success: true }
 }
@@ -129,7 +146,7 @@ export async function setCourseStatus(id: string, published: boolean): Promise<R
 
   const course = await prisma.course.findFirst({
     where: { id, community_id: ctx.value.community.id },
-    select: { id: true },
+    select: { id: true, status: true },
   })
   if (!course) return { success: false, error: 'Course not found.' }
 
@@ -137,6 +154,16 @@ export async function setCourseStatus(id: string, published: boolean): Promise<R
     where: { id },
     data: { status: published ? 'published' : 'draft' },
   })
+
+  // Only a draft → published transition is news; re-publishing isn't.
+  if (published && course.status !== 'published') {
+    await notifyClassroomUpdate({
+      communityId: ctx.value.community.id,
+      actorId: ctx.value.userId,
+      courseId: id,
+      kind: 'course_published',
+    })
+  }
 
   revalidatePath('/[communitySlug]/classroom', 'page')
   await requestIndex({ kind: 'course', refId: id, communityId: ctx.value.community.id })

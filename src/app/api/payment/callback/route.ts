@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     const tx = await verifyTransaction(reference)
     const payment = await prisma.payment.findUnique({ where: { paystack_reference: reference } })
     if (tx.status === 'success' && payment && tx.amount === payment.amount_kobo) {
-      await grantAccessForPayment(payment, { channel: tx.channel ?? null })
+      await grantAccessForPayment(payment, { channel: tx.channel ?? null, processingFeeKobo: tx.fees ?? null })
       return NextResponse.redirect(new URL(`/${slug}/community`, url.origin))
     }
   } catch {

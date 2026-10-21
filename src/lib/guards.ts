@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentCommunity } from '@/lib/community'
 import { hasRole, type CommunityRole } from '@/lib/community-roles'
+import { isCommunityRemoved } from '@/lib/community-status'
 import { resolvePrincipal, type Principal } from '@/server/principal'
 
 export type MemberContext = {
@@ -48,7 +49,8 @@ export async function principalFromSession(communityId?: string): Promise<GuardR
   const community = communityId
     ? await prisma.community.findUnique({ where: { id: communityId } })
     : await getCurrentCommunity()
-  if (!community) return { ok: false, error: 'Community not found.' }
+  // Soft-deleted (removed) communities behave as if they don't exist.
+  if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
 
   return resolvePrincipal(user.id, community, 'web')
 }
@@ -78,6 +80,29 @@ export function requireCommunityAdmin(communityId?: string): Promise<GuardResult
 /** Owner only: money (payouts, pricing, billing, affiliates) and ownership. */
 export function requireCommunityOwner(communityId?: string): Promise<GuardResult<AdminContext>> {
   return requireCommunityRole('owner', communityId)
+}
+
+export type PlatformAdminContext = { userId: string; name: string }
+
+/**
+ * Flag School staff gate for the /platform console and every platform action.
+ * Uses the dedicated `is_platform_admin` flag — never `Profile.role`, which
+ * creators also carry.
+ */
+export async function requirePlatformAdmin(): Promise<GuardResult<PlatformAdminContext>> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { ok: false, error: 'You must be signed in.' }
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: user.id },
+    select: { is_platform_admin: true, full_name: true },
+  })
+  if (!profile?.is_platform_admin) return { ok: false, error: 'Platform admin access required.' }
+
+  return { ok: true, value: { userId: user.id, name: profile.full_name ?? 'Admin' } }
 }
 
 /**

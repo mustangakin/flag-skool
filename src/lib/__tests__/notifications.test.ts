@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { notificationHref, notificationText } from '@/lib/notifications'
+import { notificationHref, notificationText } from '@/lib/notification-text'
 
 describe('notificationText', () => {
   test('tells a post like from a comment like', () => {

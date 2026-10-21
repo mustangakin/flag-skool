@@ -7,7 +7,7 @@ import type { Community } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { requireCommunityOwner } from '@/lib/guards'
-import { PLAN_IDS, PLAN_INTERVALS, toPlanId, transactionFeePct } from '@/lib/plans'
+import { PLAN_IDS, PLAN_INTERVALS, toPlanId } from '@/lib/plans'
 import {
   isPaystackConfigured,
   initializeTransaction,
@@ -15,7 +15,6 @@ import {
   refundTransaction,
   createSubscription,
   disableSubscription,
-  updateSubaccount,
   subscriptionPlanCode,
 } from '@/lib/paystack'
 import { appUrl } from '@/lib/app-url'
@@ -25,6 +24,7 @@ type Result = { success: true } | { success: false; error: string }
 /** Small refundable charge used only to capture a reusable card authorization. */
 const CARD_CAPTURE_KOBO = 5000 // ₦50
 const NOT_CONFIGURED = 'Payments are not configured yet. Add your Paystack keys first.'
+const PLATFORM_OWNED = 'This community is run by Flag Skool and has no plan billing.'
 
 /** Begin card capture: a small charge (refunded) that yields a reusable authorization. */
 export async function startCardSetup(): Promise<{ success: true; url: string } | { success: false; error: string }> {
@@ -32,6 +32,7 @@ export async function startCardSetup(): Promise<{ success: true; url: string } |
   if (!ctx.ok) return { success: false, error: ctx.error }
   if (!isPaystackConfigured()) return { success: false, error: NOT_CONFIGURED }
   const { community } = ctx.value
+  if (community.is_platform_owned) return { success: false, error: PLATFORM_OWNED }
 
   const supabase = await createClient()
   const {
@@ -145,11 +146,17 @@ const changePlanSchema = z.object({
   interval: z.enum(PLAN_INTERVALS),
 })
 
-/** Switch plan/interval; re-subscribes on the new plan and re-tiers the payout fee. */
+/**
+ * Switch plan/interval and re-subscribe on the new plan. The transaction-fee %
+ * is applied per payment at checkout (collect-then-disburse), so there's no
+ * Paystack subaccount to re-tier any more.
+ */
 export async function changePlan(input: z.infer<typeof changePlanSchema>): Promise<Result> {
   const ctx = await requireCommunityOwner()
   if (!ctx.ok) return { success: false, error: ctx.error }
   const { community } = ctx.value
+
+  if (community.is_platform_owned) return { success: false, error: PLATFORM_OWNED }
 
   const parsed = changePlanSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: 'Invalid plan selection.' }
@@ -160,17 +167,6 @@ export async function changePlan(input: z.infer<typeof changePlanSchema>): Promi
       where: { id: community.id },
       data: { plan, plan_interval: interval },
     })
-
-    // Keep the payout subaccount's fee in step with the new plan.
-    if (community.paystack_subaccount_code && isPaystackConfigured()) {
-      try {
-        await updateSubaccount(community.paystack_subaccount_code, {
-          percentage_charge: transactionFeePct(plan),
-        })
-      } catch {
-        /* non-fatal */
-      }
-    }
 
     // If a card is on file, move the subscription onto the new plan now.
     const fresh = await prisma.community.findUnique({ where: { id: community.id } })

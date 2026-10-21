@@ -23,8 +23,23 @@ export async function touchLastSeen(): Promise<void> {
   const last = profile?.last_seen_at?.getTime() ?? 0
   if (Date.now() - last < THROTTLE_MS) return
 
-  await prisma.profile.update({
-    where: { id: user.id },
-    data: { last_seen_at: new Date() },
-  })
+  const now = new Date()
+  await prisma.$transaction([
+    prisma.profile.update({
+      where: { id: user.id },
+      data: { last_seen_at: now },
+    }),
+    // One row per user per Lagos calendar day — the platform console's
+    // DAU/WAU/MAU source. skipDuplicates makes repeat pings a no-op.
+    prisma.userActivityDay.createMany({
+      data: [{ user_id: user.id, day: lagosDay(now) }],
+      skipDuplicates: true,
+    }),
+  ])
+}
+
+/** Midnight (as a UTC date) of `when`'s calendar day in Africa/Lagos. */
+function lagosDay(when: Date): Date {
+  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(when) // YYYY-MM-DD
+  return new Date(`${ymd}T00:00:00Z`)
 }

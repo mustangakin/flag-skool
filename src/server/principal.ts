@@ -1,6 +1,7 @@
 import 'server-only'
 
 import type { Community } from '@prisma/client'
+import { isCommunityRemoved } from '@/lib/community-status'
 import { prisma } from '@/lib/prisma'
 import { getCommunityAdminRole } from '@/lib/community'
 import { hasRole, type CommunityRole } from '@/lib/community-roles'
@@ -60,7 +61,7 @@ export async function resolvePrincipal(
     typeof communityOrId === 'string'
       ? await prisma.community.findUnique({ where: { id: communityOrId } })
       : communityOrId
-  if (!community) return { ok: false, error: 'Community not found.' }
+  if (!community || isCommunityRemoved(community)) return { ok: false, error: 'Community not found.' }
 
   const [membership, role] = await Promise.all([
     prisma.membership.findUnique({

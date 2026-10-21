@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { formatNaira } from '@/lib/utils'
 import { DISCOVER_CATEGORIES } from '@/lib/discover-categories'
+import { CREATORS_NETWORK_SLUG } from '@/lib/creators-network'
 
 export { DISCOVER_CATEGORIES }
 
@@ -23,32 +24,54 @@ function priceLabel(priceKobo: number): string {
   return priceKobo <= 0 ? 'Free' : `${formatNaira(priceKobo)}/month`
 }
 
-type DiscoverArgs = { category?: string | null; query?: string | null }
+export type DiscoverArgs = {
+  category?: string | null
+  query?: string | null
+  viewerId?: string | null
+}
 
 /**
  * Publicly listed communities for the Discover directory. Batches member counts
  * with a single groupBy (no N+1). Ordered by member count (trending first).
+ * Platform-owned / creators' network communities are only visible to community owners.
  */
 export async function getDiscoverCommunities({
   category,
   query,
+  viewerId,
 }: DiscoverArgs = {}): Promise<DiscoverCommunity[]> {
-  const where: Prisma.CommunityWhereInput = { discovery_listed: true }
+  const isOwner = viewerId
+    ? (await prisma.community.count({
+        where: { owner_id: viewerId, status: { not: 'removed' }, is_platform_owned: false },
+      })) > 0
+    : false
+
+  const conditions: Prisma.CommunityWhereInput[] = [
+    { status: 'active' },
+    {
+      OR: [
+        { discovery_listed: true, is_platform_owned: false },
+        ...(isOwner ? [{ is_platform_owned: true }, { slug: CREATORS_NETWORK_SLUG }] : []),
+      ],
+    },
+  ]
 
   if (category && category !== 'Trending') {
-    where.discovery_category = category
+    conditions.push({ discovery_category: category })
   }
   if (query && query.trim()) {
     const q = query.trim()
-    where.OR = [
-      { name: { contains: q, mode: 'insensitive' } },
-      { description: { contains: q, mode: 'insensitive' } },
-      { keywords: { contains: q, mode: 'insensitive' } },
-    ]
+    conditions.push({
+      OR: [
+        { name: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+        { keywords: { contains: q, mode: 'insensitive' } },
+      ],
+    })
   }
 
   const communities = await prisma.community.findMany({
-    where,
+    where: { AND: conditions },
     select: {
       id: true,
       slug: true,

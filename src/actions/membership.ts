@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentCommunity } from '@/lib/community'
 import { ensureProfile } from '@/lib/profile'
+import { canAcceptNewMembers } from '@/lib/community-status'
 
 type JoinResult = { success: true } | { success: false; error: string }
 
@@ -36,7 +37,7 @@ export async function joinFree(): Promise<JoinResult> {
     return { success: false, error: 'Community not found.' }
   }
 
-  if (!community.doors_open) {
+  if (!canAcceptNewMembers(community)) {
     return { success: false, error: 'This community is not accepting new members right now.' }
   }
 

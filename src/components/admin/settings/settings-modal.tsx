@@ -32,7 +32,8 @@ export function SettingsModal({ community, role }: SettingsModalProps) {
   const params = useSearchParams()
 
   const isOwner = can(role, 'manageMoney')
-  const tabs = SETTINGS_TABS.filter((t) => isOwner || !t.ownerOnly)
+  // Money tabs: owner only, and never for Flag School's own communities (no billing/payouts).
+  const tabs = SETTINGS_TABS.filter((t) => !t.ownerOnly || (isOwner && !community.isPlatformOwned))
   const raw = params.get('settings')
   const open = raw !== null && can(role, 'manage')
   const activeTab: SettingsTabKey = tabs.some((t) => t.key === raw) ? (raw as SettingsTabKey) : 'general'
@@ -143,8 +144,6 @@ function subscribeNoop() {
   return () => {}
 }
 
-// Every tab is implemented. Payouts/Billing are deliberate coming-soon stubs:
-// they need the platform money layer (Stripe Connect / Paystack subaccounts).
 function TabContent({
   tab,
   community,

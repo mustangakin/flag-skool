@@ -9,6 +9,9 @@ export const RESERVED_COMMUNITY_SLUGS = new Set([
   'community', 'classroom', 'calendar', 'members', 'leaderboards', 'chat', 'map',
   'auth', 'forgot-password', 'reset-password',
   'opengraph-image', 'twitter-image', 'apple-icon', 'icon',
+  'platform',
+  // Platform-owned community (see lib/creators-network.ts) — no tenant may claim it.
+  'creators-network',
   'oauth', 'mcp',
 ])
 

@@ -1,4 +1,14 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/seo'
+
+// Satori can't fetch relative URLs, so the crest's shield is inlined as a data URI.
+// A static process.cwd() join keeps the file in Vercel's output trace.
+let shieldDataUri: string | undefined
+function brandShieldDataUri(): string {
+  shieldDataUri ??= `data:image/png;base64,${readFileSync(join(process.cwd(), 'public/brand/shield.png')).toString('base64')}`
+  return shieldDataUri
+}
 
 /** Share-card size used by every opengraph-image/twitter-image route. */
 export const OG_SIZE = { width: 1200, height: 630 }
@@ -9,7 +19,6 @@ const OG_COLORS = {
   fg: '#111111',
   muted: '#5c5c5c',
   accent: '#dc2626',
-  accentFg: '#ffffff',
   border: '#e5e1d8',
 }
 
@@ -67,22 +76,8 @@ export function OgCard({ title, subtitle = BRAND_TAGLINE, coverUrl }: OgCardProp
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 64,
-              height: 64,
-              borderRadius: 16,
-              background: OG_COLORS.accent,
-              color: OG_COLORS.accentFg,
-              fontSize: 40,
-              fontWeight: 800,
-            }}
-          >
-            F
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+          <img src={brandShieldDataUri()} width={72} height={72} />
           <div style={{ display: 'flex', fontSize: 34, fontWeight: 800, color: fg, letterSpacing: -1 }}>
             {BRAND_NAME}
           </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
-import { BrandMark } from '@/components/layout/brand-mark'
+import Link from 'next/link'
+import { BrandCrest, BrandMark } from '@/components/layout/brand-mark'
 import { PARENT_COMPANY } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         aria-label="About Flag Skool"
         className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex"
       >
-        <BrandMark />
+        <Link href="/" className="self-start rounded-md">
+          <BrandCrest className="h-36 w-auto" priority />
+        </Link>
 
         <div className="max-w-md">
           <p className="text-balance font-display text-display-lg text-fg">Learn from creators who build.</p>

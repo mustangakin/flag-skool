@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { RotateCcw } from 'lucide-react'
-import { BrandGlyph } from '@/components/layout/brand-mark'
+import { BrandCrest } from '@/components/layout/brand-mark'
 import { buttonClasses } from '@/components/ui/button-classes'
 
 type ErrorScreenProps = {
@@ -19,7 +19,7 @@ export function ErrorScreen({ error, reset }: ErrorScreenProps) {
 
   return (
     <main className="flex min-h-[70vh] flex-col items-start justify-center px-4 py-16 sm:items-center sm:text-center">
-      <BrandGlyph className="size-9" />
+      <BrandCrest className="h-28 w-auto" />
       <h1 className="mt-6 text-title-lg text-fg">Something went wrong on our side</h1>
       <p className="mt-2 max-w-md text-fg-muted">
         Your work is safe. Try again, and if it keeps happening, send us the reference below.

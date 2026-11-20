@@ -35,7 +35,7 @@ function homeJsonLd() {
       '@id': `${base}/#organization`,
       name: BRAND_NAME,
       url: base,
-      logo: `${base}/apple-icon`,
+      logo: `${base}/apple-icon.png`,
       description: DEFAULT_DESCRIPTION,
       areaServed: 'Africa',
       parentOrganization: { '@type': 'Organization', name: PARENT_COMPANY },

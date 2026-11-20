@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { BrandGlyph } from '@/components/layout/brand-mark'
+import { BrandCrest } from '@/components/layout/brand-mark'
 import { buttonClasses } from '@/components/ui/button-classes'
 
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-start justify-center bg-bg px-4 py-16 sm:items-center sm:text-center">
-      <BrandGlyph className="size-9" />
+      <BrandCrest className="h-28 w-auto" />
       <p className="stat mt-6 text-stat text-fg-subtle">404</p>
       <h1 className="mt-2 text-title-lg text-fg">We couldn&apos;t find that page</h1>
       <p className="mt-2 max-w-md text-fg-muted">

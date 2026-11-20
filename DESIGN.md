@@ -84,7 +84,7 @@ Components use only the semantic utilities: `bg-bg`, `bg-surface(-2|-3)`, `bg-si
 ## Icons
 
 - lucide only: no hand-drawn SVGs and no emoji as UI icons.
-- Brand marks are the exceptions: the Flag glyph (`BrandGlyph`), Zoom/Meet/YouTube glyphs, and the upload progress ring.
+- Brand marks are the exceptions: the Flag Skool crest (`BrandGlyph` = shield only, for small sizes; `BrandCrest` = full crest, where it has room, assets in `public/brand/`), Zoom/Meet/YouTube glyphs, and the upload progress ring.
 - Emoji are fine when they are **user data**, such as post-category emoji and post bodies.
 - Icon-only buttons need `aria-label`, and decorative icons get `aria-hidden`.
 

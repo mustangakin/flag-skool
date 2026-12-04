@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getUserCommunities, mergeUserCommunities, type SwitcherCommunity } from '@/lib/community'
 import { getDiscoverCommunities } from '@/lib/discover'
+import { CREATORS_NETWORK_SLUG } from '@/lib/creators-network'
 import { BASE_OPEN_GRAPH } from '@/lib/seo'
 import { SiteHeader } from '@/components/layout/site-header'
 import { getNavUser } from '@/lib/nav-user'
@@ -47,7 +48,10 @@ export default async function DiscoverPage({ searchParams }: PageProps) {
     user ? getNavUser(user.id) : Promise.resolve(null),
     getDiscoverCommunities({ category, query, viewerId: user?.id ?? null }),
     user
-      ? getUserCommunities(user.id).then(mergeUserCommunities)
+      ? getUserCommunities(user.id).then((groups) =>
+          // The creators' network lives in the sidebar only, not on Discover.
+          mergeUserCommunities(groups).filter((c) => c.slug !== CREATORS_NETWORK_SLUG),
+        )
       : Promise.resolve([] as SwitcherCommunity[]),
   ])
 

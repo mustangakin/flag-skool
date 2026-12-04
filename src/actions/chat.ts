@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
+import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/guards'
 import { computeLevel } from '@/lib/gamification'
 
@@ -98,6 +99,26 @@ export async function getThreads(communityId?: string): Promise<ThreadSummary[]>
     }),
   )
   return summaries
+}
+
+/**
+ * Unread incoming messages across all of the viewer's threads, for the header
+ * badge. Threads are not tied to a community, so this is a global count.
+ */
+export async function getUnreadChatCount(): Promise<number> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return 0
+
+  return prisma.chatMessage.count({
+    where: {
+      read_at: null,
+      sender_id: { not: user.id },
+      thread: { OR: [{ a_id: user.id }, { b_id: user.id }] },
+    },
+  })
 }
 
 async function assertParticipant(threadId: string, userId: string): Promise<boolean> {

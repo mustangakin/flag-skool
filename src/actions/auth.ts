@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { ensureProfile } from '@/lib/profile'
 import { authConfirmUrl } from '@/lib/app-url'
 import { safeRedirectPath } from '@/lib/safe-redirect'
+import { PROFILE_INCOMPLETE_KEY } from '@/lib/onboarding'
 import { loginSchema, signupSchema } from '@/lib/validations/auth'
 
 type AuthState = {
@@ -74,7 +75,7 @@ export async function signup(
       email: parsed.data.email,
       password: parsed.data.password,
       email_confirm: true,
-      user_metadata: { full_name: parsed.data.full_name },
+      user_metadata: { full_name: parsed.data.full_name, [PROFILE_INCOMPLETE_KEY]: true },
     })
     if (createError) {
       const already = /already|exists|registered/i.test(createError.message)
@@ -101,7 +102,7 @@ export async function signup(
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        data: { full_name: parsed.data.full_name },
+        data: { full_name: parsed.data.full_name, [PROFILE_INCOMPLETE_KEY]: true },
         emailRedirectTo: authConfirmUrl(formData.get('redirectTo')),
       },
     })

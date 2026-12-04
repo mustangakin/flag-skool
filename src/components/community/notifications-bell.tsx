@@ -6,6 +6,7 @@ import { Bell, Sparkles } from 'lucide-react'
 import { getNotifications, markNotificationsRead, type NotificationView } from '@/actions/notifications'
 import { useOnClickOutside } from '@/hooks/use-on-click-outside'
 import { Avatar } from '@/components/ui/avatar'
+import { CountBadge } from '@/components/ui/count-badge'
 import { relativeTime } from '@/lib/time'
 
 const POLL_MS = 30_000
@@ -54,11 +55,7 @@ export function NotificationsBell({ slug }: { slug: string }) {
         className="relative grid size-10 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
       >
         <Bell aria-hidden />
-        {unread > 0 && (
-          <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold leading-none text-accent-fg tabular-nums ring-2 ring-bg">
-            {unread > 9 ? '9+' : unread}
-          </span>
-        )}
+        <CountBadge count={unread} />
       </button>
 
       {open && (

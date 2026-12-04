@@ -21,6 +21,8 @@ export function CategoryPills({ categories }: CategoryPillsProps) {
     const next = new URLSearchParams(params.toString())
     if (categorySlug) next.set('category', categorySlug)
     else next.delete('category')
+    // A new filter starts from its first page.
+    next.delete('page')
     const qs = next.toString()
     const base = `/${slug}/community`
     router.push(qs ? `${base}?${qs}` : base)

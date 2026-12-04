@@ -39,6 +39,15 @@ export const updateProfileSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
 
+export const SOCIAL_LINK_KEYS = ['website', 'twitter', 'instagram', 'youtube', 'linkedin'] as const
+
+/** New members finish onboarding only once their profile has at least one social link. */
+export function hasSocialLink(values: Partial<Record<(typeof SOCIAL_LINK_KEYS)[number], string | null>>): boolean {
+  return SOCIAL_LINK_KEYS.some((key) => Boolean(values[key]?.trim()))
+}
+
+export const SOCIAL_LINK_REQUIRED = 'Add at least one social link to finish setting up your profile.'
+
 export const accountSchema = z.object({
   timezone: z.string().trim().min(1).max(64),
   onlineVisible: z.boolean(),

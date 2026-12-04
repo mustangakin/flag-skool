@@ -27,15 +27,19 @@ export async function resolveUniqueHandle(fullName?: string | null): Promise<str
  *
  * `full_name` is only written when provided. A handle is generated on create, and
  * backfilled on an existing row that is still missing one.
+ *
+ * `fillOnly` (OAuth sign-ins): name and avatar from the identity provider only
+ * fill empty fields, so they never overwrite what the member edited in-app.
  */
 export async function ensureProfile(
   userId: string,
   fullName?: string | null,
+  { avatarUrl, fillOnly = false }: { avatarUrl?: string | null; fillOnly?: boolean } = {},
 ): Promise<EnsureProfileResult> {
   try {
     const existing = await prisma.profile.findUnique({
       where: { id: userId },
-      select: { id: true, handle: true },
+      select: { id: true, handle: true, full_name: true, avatar_url: true },
     })
 
     if (!existing) {
@@ -43,6 +47,7 @@ export async function ensureProfile(
         data: {
           id: userId,
           full_name: fullName ?? null,
+          avatar_url: avatarUrl ?? null,
           role: 'student',
           handle: await resolveUniqueHandle(fullName),
         },
@@ -50,8 +55,9 @@ export async function ensureProfile(
       return { ok: true }
     }
 
-    const data: { full_name?: string; handle?: string } = {}
-    if (fullName) data.full_name = fullName
+    const data: { full_name?: string; avatar_url?: string; handle?: string } = {}
+    if (fullName && (!fillOnly || !existing.full_name)) data.full_name = fullName
+    if (avatarUrl && (!fillOnly || !existing.avatar_url)) data.avatar_url = avatarUrl
     if (!existing.handle) data.handle = await resolveUniqueHandle(fullName)
     if (Object.keys(data).length > 0) {
       await prisma.profile.update({ where: { id: userId }, data })

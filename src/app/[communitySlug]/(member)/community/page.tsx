@@ -21,6 +21,7 @@ import { CategoryPills } from '@/components/feed/category-pills'
 import { FeedList } from '@/components/feed/feed-list'
 import { SetupChecklist, type SetupStep } from '@/components/community/setup-checklist'
 import { TimeAgo } from '@/components/ui/time-ago'
+import { parsePageParam } from '@/lib/pagination'
 
 export const metadata: Metadata = {
   title: 'Community',
@@ -28,12 +29,13 @@ export const metadata: Metadata = {
 
 type PageProps = {
   params: Promise<{ communitySlug: string }>
-  searchParams: Promise<{ category?: string }>
+  searchParams: Promise<{ category?: string; page?: string }>
 }
 
 export default async function CommunityFeedPage({ params, searchParams }: PageProps) {
   const { communitySlug } = await params
-  const { category: categorySlug = null } = await searchParams
+  const { category: categorySlug = null, page: pageParam } = await searchParams
+  const requestedPage = parsePageParam(pageParam)
 
   const community = await getCommunityBySlug(communitySlug)
   if (!community) return null
@@ -46,7 +48,7 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
       orderBy: { sort_order: 'asc' },
       select: { id: true, name: true, slug: true, emoji: true, admin_only_posting: true },
     }),
-    getFeed({ categorySlug }, community.id),
+    getFeed({ categorySlug, page: requestedPage }, community.id),
     getLeaderboard('30d', community.id),
     getNextUpcomingEvent(community.id),
     getMemberAvatars(community.id),
@@ -145,8 +147,9 @@ export default async function CommunityFeedPage({ params, searchParams }: PagePr
 
         <FeedList
           pinned={feed.pinned}
-          initialPosts={feed.posts}
-          initialCursor={feed.nextCursor}
+          posts={feed.posts}
+          page={feed.page}
+          totalPages={feed.totalPages}
           categorySlug={categorySlug}
           viewer={viewer ? { id: viewer.id, canModerate: hasRole(role, 'moderator') } : undefined}
         />

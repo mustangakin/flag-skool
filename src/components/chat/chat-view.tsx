@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { relativeTime } from '@/lib/time'
 import { fieldControlClasses } from '@/components/ui/field'
+import { CHAT_READ_EVENT } from '@/lib/chat-events'
 
 const POLL_MS = 5000
 
@@ -28,11 +29,14 @@ export function ChatView({ threads, initialThreadId }: ChatViewProps) {
   useEffect(() => {
     if (!activeId) return
     let active = true
-    async function load() {
+    async function load(announceRead = false) {
       const msgs = await getMessages(activeId as string)
-      if (active) setMessages(msgs)
+      if (!active) return
+      setMessages(msgs)
+      // getMessages marked this thread read: let the header badge catch up now.
+      if (announceRead) window.dispatchEvent(new Event(CHAT_READ_EVENT))
     }
-    const first = setTimeout(load, 0)
+    const first = setTimeout(() => load(true), 0)
     const id = setInterval(load, POLL_MS)
     return () => {
       active = false

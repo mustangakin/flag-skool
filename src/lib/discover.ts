@@ -33,7 +33,9 @@ export type DiscoverArgs = {
 /**
  * Publicly listed communities for the Discover directory. Batches member counts
  * with a single groupBy (no N+1). Ordered by member count (trending first).
- * Platform-owned / creators' network communities are only visible to community owners.
+ * Platform-owned communities are only visible to community owners. The creators'
+ * network is never listed: owners reach it from their sidebar, where it appears
+ * because they are auto-added as members.
  */
 export async function getDiscoverCommunities({
   category,
@@ -48,10 +50,11 @@ export async function getDiscoverCommunities({
 
   const conditions: Prisma.CommunityWhereInput[] = [
     { status: 'active' },
+    { slug: { not: CREATORS_NETWORK_SLUG } },
     {
       OR: [
         { discovery_listed: true, is_platform_owned: false },
-        ...(isOwner ? [{ is_platform_owned: true }, { slug: CREATORS_NETWORK_SLUG }] : []),
+        ...(isOwner ? [{ is_platform_owned: true }] : []),
       ],
     },
   ]

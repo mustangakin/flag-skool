@@ -64,10 +64,12 @@ export type CommentView = {
   author: AuthorView
 }
 
-export type FeedCursor = { lastActivityAt: string; id: string }
-
 export type FeedPage = {
   posts: PostView[]
+  /** Pinned posts: on page 1 only. */
   pinned: PostView[]
-  nextCursor: FeedCursor | null
+  /** The page returned (out-of-range requests are clamped), 1-based. */
+  page: number
+  /** At least 1, even for an empty feed. */
+  totalPages: number
 }

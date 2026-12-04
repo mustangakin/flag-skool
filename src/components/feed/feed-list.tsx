@@ -1,48 +1,39 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { getFeed } from '@/actions/posts'
 import { PostCard, type FeedViewer } from '@/components/feed/post-card'
 import { useCommunitySlug } from '@/hooks/use-community-slug'
 import { MessagesSquare } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import type { FeedCursor, PostView } from '@/types/feed'
+import { Pagination } from '@/components/ui/pagination'
+import type { PostView } from '@/types/feed'
 
 type FeedListProps = {
+  /** Pinned posts; the server sends them on page 1 only. */
   pinned: PostView[]
-  initialPosts: PostView[]
-  initialCursor: FeedCursor | null
+  posts: PostView[]
+  page: number
+  totalPages: number
   categorySlug: string | null
   viewer?: FeedViewer
 }
 
-export function FeedList({ pinned, initialPosts, initialCursor, categorySlug, viewer }: FeedListProps) {
-  const [posts, setPosts] = useState<PostView[]>(initialPosts)
-  const [cursor, setCursor] = useState<FeedCursor | null>(initialCursor)
-  // useState only reads its initial value once, so a router.refresh() after
-  // creating a post (#4) would hand us fresh props that never render. Reset to
-  // the server's first page whenever it sends a new one.
-  const [serverPosts, setServerPosts] = useState(initialPosts)
-  if (serverPosts !== initialPosts) {
-    setServerPosts(initialPosts)
-    setPosts(initialPosts)
-    setCursor(initialCursor)
-  }
-  const [isPending, startTransition] = useTransition()
+/**
+ * One page of the community feed with a numbered pager below. The page lives in
+ * the URL (`?page=2`), so every page is server-rendered from props: a
+ * router.refresh() after posting (#4) re-renders it with fresh data.
+ */
+export function FeedList({ pinned, posts, page, totalPages, categorySlug, viewer }: FeedListProps) {
   const slug = useCommunitySlug()
 
-  function loadMore() {
-    startTransition(async () => {
-      const page = await getFeed({ categorySlug, cursor })
-      setPosts((prev) => [...prev, ...page.posts])
-      setCursor(page.nextCursor)
-    })
+  function hrefFor(target: number): string {
+    const params = new URLSearchParams()
+    if (categorySlug) params.set('category', categorySlug)
+    if (target > 1) params.set('page', String(target))
+    const qs = params.toString()
+    return `/${slug}/community${qs ? `?${qs}` : ''}`
   }
 
-  const isEmpty = pinned.length === 0 && posts.length === 0
-
-  if (isEmpty) {
+  if (pinned.length === 0 && posts.length === 0) {
     return (
       <div className="rounded-card border border-dashed border-border-strong">
         <EmptyState
@@ -66,13 +57,7 @@ export function FeedList({ pinned, initialPosts, initialCursor, categorySlug, vi
         ))}
       </div>
 
-      {cursor && (
-        <div className="text-center">
-          <Button variant="secondary" onClick={loadMore} isLoading={isPending}>
-            Load more
-          </Button>
-        </div>
-      )}
+      <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} label="Feed pages" />
     </div>
   )
 }

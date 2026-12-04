@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { MessageCircle, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { AccountMenu } from '@/components/layout/account-menu'
 import { Modal } from '@/components/ui/modal'
 import { NotificationsBell } from '@/components/community/notifications-bell'
+import { ChatButton } from '@/components/community/chat-button'
 import { SearchBar } from '@/components/community/search-bar'
 import { CommunitySwitcher } from '@/components/community/community-switcher'
 import type { SwitcherCommunity } from '@/lib/community'
@@ -65,9 +65,7 @@ export function CommunityTopNav({ user, community, memberCommunities }: Communit
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           <MobileSearch slug={community.slug} />
-          <Link href={`/${community.slug}/chat`} aria-label="Chats" className={iconButtonClasses}>
-            <MessageCircle aria-hidden />
-          </Link>
+          <ChatButton slug={community.slug} />
           <NotificationsBell slug={community.slug} />
           <span className="ml-1.5">
             <AccountMenu

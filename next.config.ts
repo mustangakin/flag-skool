@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'fastly.picsum.photos' },
       // Supabase storage (community assets, course thumbnails, avatars).
       { protocol: 'https', hostname: '*.supabase.co' },
+      // Google profile photos, copied to profiles.avatar_url on Google sign-in.
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       // YouTube posters for linked videos (About gallery).
       { protocol: 'https', hostname: 'i.ytimg.com' },
     ],

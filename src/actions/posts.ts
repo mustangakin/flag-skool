@@ -23,10 +23,10 @@ import {
 import { videoExtension } from '@/lib/video'
 import { toPollView } from '@/lib/poll'
 import { pinLimitError, updatePostSchema, votePollSchema } from '@/lib/validations/post'
-import type { FeedCursor, FeedPage, PollView, PostView } from '@/types/feed'
+import type { FeedPage, PollView, PostView } from '@/types/feed'
 import type { CommunityRole } from '@/lib/community-roles'
 
-const FEED_PAGE_SIZE = 20
+const FEED_PAGE_SIZE = 10
 
 const MEDIA_BUCKET = 'community-assets'
 const MEDIA_CACHE_SECONDS = String(60 * 60 * 24 * 365)
@@ -178,52 +178,48 @@ async function userPollVotesMap(userId: string, pollIds: string[]): Promise<Map<
 
 type GetFeedArgs = {
   categorySlug?: string | null
-  cursor?: FeedCursor | null
+  /** 1-based; out-of-range values are clamped to the nearest real page. */
+  page?: number
 }
 
 /**
- * Cursor-paginated community feed. Pinned posts are fetched separately and
- * returned only on the first page (cursor null); the paginated body excludes
- * them and is ordered by last activity (keyset on last_activity_at, id).
+ * Page-numbered community feed, FEED_PAGE_SIZE posts per page. Pinned posts are
+ * fetched separately, returned on page 1 only and not counted in the page size;
+ * the numbered pages exclude them and are ordered by last activity.
  */
 export async function getFeed(
-  { categorySlug, cursor }: GetFeedArgs = {},
+  { categorySlug, page: requestedPage = 1 }: GetFeedArgs = {},
   communityId?: string,
 ): Promise<FeedPage> {
   const ctx = await requireMember(communityId)
-  if (!ctx.ok) return { posts: [], pinned: [], nextCursor: null }
+  if (!ctx.ok) return { posts: [], pinned: [], page: 1, totalPages: 1 }
   const { community, userId } = ctx.value
 
   const categoryFilter = categorySlug
     ? { category: { slug: categorySlug, community_id: community.id } }
     : {}
+  const bodyWhere = { community_id: community.id, is_pinned: false, ...categoryFilter }
 
-  const pinned = cursor
-    ? []
-    : await prisma.post.findMany({
-        where: { community_id: community.id, is_pinned: true, ...categoryFilter },
-        orderBy: [{ pinned_at: 'desc' }, { created_at: 'desc' }],
-        include: postInclude,
-      })
+  const total = await prisma.post.count({ where: bodyWhere })
+  const totalPages = Math.max(1, Math.ceil(total / FEED_PAGE_SIZE))
+  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), totalPages)
 
-  const keyset = cursor
-    ? {
-        OR: [
-          { last_activity_at: { lt: new Date(cursor.lastActivityAt) } },
-          { last_activity_at: new Date(cursor.lastActivityAt), id: { lt: cursor.id } },
-        ],
-      }
-    : {}
-
-  const rows = await prisma.post.findMany({
-    where: { community_id: community.id, is_pinned: false, ...categoryFilter, ...keyset },
-    orderBy: [{ last_activity_at: 'desc' }, { id: 'desc' }],
-    take: FEED_PAGE_SIZE + 1,
-    include: postInclude,
-  })
-
-  const hasMore = rows.length > FEED_PAGE_SIZE
-  const pageRows = hasMore ? rows.slice(0, FEED_PAGE_SIZE) : rows
+  const [pinned, pageRows] = await Promise.all([
+    page === 1
+      ? prisma.post.findMany({
+          where: { community_id: community.id, is_pinned: true, ...categoryFilter },
+          orderBy: [{ pinned_at: 'desc' }, { created_at: 'desc' }],
+          include: postInclude,
+        })
+      : Promise.resolve([]),
+    prisma.post.findMany({
+      where: bodyWhere,
+      orderBy: [{ last_activity_at: 'desc' }, { id: 'desc' }],
+      skip: (page - 1) * FEED_PAGE_SIZE,
+      take: FEED_PAGE_SIZE,
+      include: postInclude,
+    }),
+  ])
 
   const allRows = [...pinned, ...pageRows]
   const pollIds = allRows.flatMap((p) => (p.poll ? [p.poll.id] : []))
@@ -234,14 +230,11 @@ export async function getFeed(
   ])
   const view = (p: (typeof allRows)[number]) => ({ ...toPostView(p, liked, pollVotes), cohostAnswered: answered.has(p.id) })
 
-  const last = pageRows[pageRows.length - 1]
-  const nextCursor: FeedCursor | null =
-    hasMore && last ? { lastActivityAt: last.last_activity_at.toISOString(), id: last.id } : null
-
   return {
     posts: pageRows.map(view),
     pinned: pinned.map(view),
-    nextCursor,
+    page,
+    totalPages,
   }
 }
 

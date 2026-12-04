@@ -161,18 +161,21 @@ export function LinksEditor({ initialLinks }: { initialLinks: CommunityLink[] })
                     <ChevronDown size={16} aria-hidden />
                   </button>
                 </div>
-                <select
-                  aria-label="Link emoji"
-                  value={draft.emoji}
-                  onChange={(e) => update(draft.key, { emoji: e.target.value })}
-                  className={`${fieldControlClasses} h-10 w-16 shrink-0 px-2 text-center md:text-sm`}
-                >
-                  {LINK_EMOJIS.map((emoji) => (
-                    <option key={emoji || 'none'} value={emoji}>
-                      {emoji || '—'}
-                    </option>
-                  ))}
-                </select>
+                {/* Width lives on a wrapper: fieldControlClasses' w-full would override a w-* on the select. */}
+                <div className="w-16 shrink-0">
+                  <select
+                    aria-label="Link emoji"
+                    value={draft.emoji}
+                    onChange={(e) => update(draft.key, { emoji: e.target.value })}
+                    className={`${fieldControlClasses} h-10 px-2 text-center md:text-sm`}
+                  >
+                    {LINK_EMOJIS.map((emoji) => (
+                      <option key={emoji || 'none'} value={emoji}>
+                        {emoji || '—'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <input
                   aria-label="Link label"
                   placeholder="Start Here"
@@ -191,15 +194,17 @@ export function LinksEditor({ initialLinks }: { initialLinks: CommunityLink[] })
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pl-8">
-                <select
-                  aria-label="Link goes to"
-                  value={draft.destination}
-                  onChange={(e) => update(draft.key, { destination: e.target.value as Destination })}
-                  className={`${fieldControlClasses} h-10 w-36 shrink-0 px-3 md:text-sm`}
-                >
-                  <option value="web">Web page</option>
-                  <option value="classroom">Classroom</option>
-                </select>
+                <div className="w-36 shrink-0">
+                  <select
+                    aria-label="Link goes to"
+                    value={draft.destination}
+                    onChange={(e) => update(draft.key, { destination: e.target.value as Destination })}
+                    className={`${fieldControlClasses} h-10 px-3 md:text-sm`}
+                  >
+                    <option value="web">Web page</option>
+                    <option value="classroom">Classroom</option>
+                  </select>
+                </div>
 
                 {draft.destination === 'web' ? (
                   <input

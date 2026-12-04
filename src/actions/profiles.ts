@@ -13,8 +13,11 @@ import {
   deleteAccountSchema,
   deletedHandle,
   DELETED_MEMBER_NAME,
+  hasSocialLink,
+  SOCIAL_LINK_REQUIRED,
   updateProfileSchema,
 } from '@/lib/validations/profile'
+import { needsOnboarding, PROFILE_INCOMPLETE_KEY } from '@/lib/onboarding'
 import { optimizeImageUpload } from '@/lib/image-upload'
 import { AVATAR_BUCKET, avatarPathsToRemove } from '@/lib/avatar'
 
@@ -150,6 +153,12 @@ export async function updateProfile(input: unknown): Promise<SaveResult> {
 
   const data = parsed.data
 
+  // New accounts must add at least one social link to finish onboarding.
+  const onboarding = needsOnboarding(user.user_metadata)
+  if (onboarding && !hasSocialLink(data)) {
+    return { success: false, error: SOCIAL_LINK_REQUIRED }
+  }
+
   // Enforce handle uniqueness (case-insensitive already lowercased) if set.
   if (data.handle) {
     const taken = await prisma.profile.findFirst({
@@ -176,6 +185,14 @@ export async function updateProfile(input: unknown): Promise<SaveResult> {
     })
   } catch {
     return { success: false, error: 'Could not save your profile.' }
+  }
+
+  if (onboarding) {
+    const { error: flagError } = await supabase.auth.updateUser({ data: { [PROFILE_INCOMPLETE_KEY]: false } })
+    if (flagError) {
+      console.error('[profile] could not finish onboarding', flagError.message)
+      return { success: false, error: 'Profile saved, but we could not finish setup. Please try again.' }
+    }
   }
 
   revalidatePath('/settings/profile')
